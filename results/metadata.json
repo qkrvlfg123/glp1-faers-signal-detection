@@ -1,0 +1,47 @@
+{
+  "analysis_run": {
+    "analyses": [
+      "primary",
+      "recent",
+      "nonglp1_background"
+    ],
+    "n_rows": 204,
+    "python": "3.14.5",
+    "thresholds": {
+      "chi2_cut": 4.0,
+      "ic025_cut": 0.0,
+      "min_cases": 3,
+      "prr_cut": 2.0,
+      "ror_lower_cut": 1.0,
+      "z_975": 1.959963984540054
+    }
+  },
+  "collection": {
+    "api_last_updated": "2026-10-28",
+    "collected_at_utc": {
+      "first": "2026-12-04T09:57:49Z",
+      "last": "2026-12-04T10:02:33Z",
+      "n_cache_files": 198
+    },
+    "config_fingerprint": "35df666d3a6b515d",
+    "drug_field": "patient.drug.activesubstance.activesubstancename.exact",
+    "endpoint": "https://api.fda.gov/drug/event.json",
+    "n_from_cache_this_run": 0,
+    "n_http_this_run": 198,
+    "n_queries": 198,
+    "reaction_field": "patient.reaction.reactionmeddrapt.exact",
+    "recent_span": "receivedate:[20230101 TO 20991231]",
+    "source": "openFDA Drug Adverse Event API",
+    "user_agent": "glp1-faers-signal-detection/1.0 (+openFDA public API)"
+  },
+  "crosscheck_chi2_p_vs_scipy": {
+    "max_abs_diff_chi2_p": 4.163336342344337e-15,
+    "n_compared": 204,
+    "scipy_available": true,
+    "worst_at": [
+      "recent",
+      "liraglutide",
+      "ctrl_neg_traffic_accident"
+    ]
+  }
+}

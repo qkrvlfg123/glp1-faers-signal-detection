@@ -1,0 +1,673 @@
+{
+  "by_drug": {
+    "dulaglutide": {
+      "label_ko": "둘라글루타이드",
+      "n_discordant": 1,
+      "n_insufficient": 0,
+      "n_outcomes_tested": 14,
+      "n_reports": 89477,
+      "n_signal_all3": 8,
+      "top_ror": [
+        {
+          "a": 2009,
+          "label": "위배출지연",
+          "outcome": "gastric_emptying",
+          "ror": 40.130900793285065,
+          "ror_lower": 38.26108422433776
+        },
+        {
+          "a": 1902,
+          "label": "췌장염",
+          "outcome": "pancreatitis",
+          "ror": 6.04471202592558,
+          "ror_lower": 5.773021139293668
+        },
+        {
+          "a": 10607,
+          "label": "오심",
+          "outcome": "nausea",
+          "ror": 3.472637267234948,
+          "ror_lower": 3.4025286984283962
+        }
+      ]
+    },
+    "liraglutide": {
+      "label_ko": "리라글루타이드",
+      "n_discordant": 2,
+      "n_insufficient": 0,
+      "n_outcomes_tested": 14,
+      "n_reports": 36730,
+      "n_signal_all3": 10,
+      "top_ror": [
+        {
+          "a": 620,
+          "label": "위배출지연",
+          "outcome": "gastric_emptying",
+          "ror": 26.95123261672669,
+          "ror_lower": 24.849881742533412
+        },
+        {
+          "a": 1967,
+          "label": "췌장염",
+          "outcome": "pancreatitis",
+          "ror": 15.80175067066597,
+          "ror_lower": 15.091520943720468
+        },
+        {
+          "a": 386,
+          "label": "담석",
+          "outcome": "cholelithiasis",
+          "ror": 6.869558895270343,
+          "ror_lower": 6.210382582954594
+        }
+      ]
+    },
+    "semaglutide": {
+      "label_ko": "세마글루타이드",
+      "n_discordant": 3,
+      "n_insufficient": 0,
+      "n_outcomes_tested": 14,
+      "n_reports": 111027,
+      "n_signal_all3": 10,
+      "top_ror": [
+        {
+          "a": 4551,
+          "label": "위배출지연",
+          "outcome": "gastric_emptying",
+          "ror": 94.68232678412663,
+          "ror_lower": 91.34600772581824
+        },
+        {
+          "a": 6473,
+          "label": "변비",
+          "outcome": "constipation",
+          "ror": 6.058956757857175,
+          "ror_lower": 5.906607148608303
+        },
+        {
+          "a": 2244,
+          "label": "췌장염",
+          "outcome": "pancreatitis",
+          "ror": 5.7616829977972195,
+          "ror_lower": 5.522427030070197
+        }
+      ]
+    },
+    "tirzepatide": {
+      "label_ko": "터제파타이드",
+      "n_discordant": 4,
+      "n_insufficient": 0,
+      "n_outcomes_tested": 14,
+      "n_reports": 181060,
+      "n_signal_all3": 7,
+      "top_ror": [
+        {
+          "a": 1879,
+          "label": "위배출지연",
+          "outcome": "gastric_emptying",
+          "ror": 18.046591534185268,
+          "ror_lower": 17.186796968796006
+        },
+        {
+          "a": 7625,
+          "label": "변비",
+          "outcome": "constipation",
+          "ror": 4.311802652489364,
+          "ror_lower": 4.212365643295602
+        },
+        {
+          "a": 19737,
+          "label": "오심",
+          "outcome": "nausea",
+          "ror": 3.183379076589309,
+          "ror_lower": 3.1361304362849847
+        }
+      ]
+    }
+  },
+  "by_outcome": {
+    "acute_kidney_injury": {
+      "a_by_drug": {
+        "dulaglutide": 1149,
+        "liraglutide": 1113,
+        "semaglutide": 1604,
+        "tirzepatide": 815
+      },
+      "category": "신장",
+      "label_ko": "급성 신손상",
+      "n_drugs_signal_all3": 1,
+      "ror_by_drug": {
+        "dulaglutide": 0.8552305065882491,
+        "liraglutide": 2.0594760229239837,
+        "semaglutide": 0.9641464240927619,
+        "tirzepatide": 0.2956357751128135
+      }
+    },
+    "alopecia": {
+      "a_by_drug": {
+        "dulaglutide": 434,
+        "liraglutide": 336,
+        "semaglutide": 1169,
+        "tirzepatide": 3066
+      },
+      "category": "피부",
+      "label_ko": "탈모",
+      "n_drugs_signal_all3": 0,
+      "ror_by_drug": {
+        "dulaglutide": 0.5160685976517935,
+        "liraglutide": 0.9795116522243489,
+        "semaglutide": 1.1297835356104518,
+        "tirzepatide": 1.840717561153792
+      }
+    },
+    "cholecystitis": {
+      "a_by_drug": {
+        "dulaglutide": 155,
+        "liraglutide": 185,
+        "semaglutide": 671,
+        "tirzepatide": 394
+      },
+      "category": "담도",
+      "label_ko": "담낭염",
+      "n_drugs_signal_all3": 2,
+      "ror_by_drug": {
+        "dulaglutide": 1.5346430640800004,
+        "liraglutide": 4.493881566734581,
+        "semaglutide": 5.491522901880527,
+        "tirzepatide": 1.9398186999153568
+      }
+    },
+    "cholelithiasis": {
+      "a_by_drug": {
+        "dulaglutide": 278,
+        "liraglutide": 386,
+        "semaglutide": 964,
+        "tirzepatide": 820
+      },
+      "category": "담도",
+      "label_ko": "담석",
+      "n_drugs_signal_all3": 4,
+      "ror_by_drug": {
+        "dulaglutide": 2.0041053933019906,
+        "liraglutide": 6.869558895270343,
+        "semaglutide": 5.74762549210681,
+        "tirzepatide": 2.9620842555997746
+      }
+    },
+    "constipation": {
+      "a_by_drug": {
+        "dulaglutide": 2420,
+        "liraglutide": 1189,
+        "semaglutide": 6473,
+        "tirzepatide": 7625
+      },
+      "category": "위장관",
+      "label_ko": "변비",
+      "n_drugs_signal_all3": 4,
+      "ror_by_drug": {
+        "dulaglutide": 2.671653243004418,
+        "liraglutide": 3.20500145675299,
+        "semaglutide": 6.058956757857175,
+        "tirzepatide": 4.311802652489364
+      }
+    },
+    "depression": {
+      "a_by_drug": {
+        "dulaglutide": 723,
+        "liraglutide": 569,
+        "semaglutide": 2301,
+        "tirzepatide": 2108
+      },
+      "category": "정신건강",
+      "label_ko": "우울",
+      "n_drugs_signal_all3": 0,
+      "ror_by_drug": {
+        "dulaglutide": 0.6155232981380543,
+        "liraglutide": 1.191308676079272,
+        "semaglutide": 1.606822344801778,
+        "tirzepatide": 0.8907031448500031
+      }
+    },
+    "diarrhoea": {
+      "a_by_drug": {
+        "dulaglutide": 6220,
+        "liraglutide": 2318,
+        "semaglutide": 8785,
+        "tirzepatide": 11312
+      },
+      "category": "위장관",
+      "label_ko": "설사",
+      "n_drugs_signal_all3": 4,
+      "ror_by_drug": {
+        "dulaglutide": 2.372761086159526,
+        "liraglutide": 2.1315244570659386,
+        "semaglutide": 2.737380591188959,
+        "tirzepatide": 2.1244012162971884
+      }
+    },
+    "gastric_emptying": {
+      "a_by_drug": {
+        "dulaglutide": 2009,
+        "liraglutide": 620,
+        "semaglutide": 4551,
+        "tirzepatide": 1879
+      },
+      "category": "위장관",
+      "label_ko": "위배출지연",
+      "n_drugs_signal_all3": 4,
+      "ror_by_drug": {
+        "dulaglutide": 40.130900793285065,
+        "liraglutide": 26.95123261672669,
+        "semaglutide": 94.68232678412663,
+        "tirzepatide": 18.046591534185268
+      }
+    },
+    "nausea": {
+      "a_by_drug": {
+        "dulaglutide": 10607,
+        "liraglutide": 4448,
+        "semaglutide": 15568,
+        "tirzepatide": 19737
+      },
+      "category": "위장관",
+      "label_ko": "오심",
+      "n_drugs_signal_all3": 4,
+      "ror_by_drug": {
+        "dulaglutide": 3.472637267234948,
+        "liraglutide": 3.5381457099641738,
+        "semaglutide": 4.234505845963833,
+        "tirzepatide": 3.183379076589309
+      }
+    },
+    "off_label_use": {
+      "a_by_drug": {
+        "dulaglutide": 2128,
+        "liraglutide": 2250,
+        "semaglutide": 13625,
+        "tirzepatide": 10379
+      },
+      "category": "오남용",
+      "label_ko": "허가외 사용",
+      "n_drugs_signal_all3": 1,
+      "ror_by_drug": {
+        "dulaglutide": 0.4490464772405403,
+        "liraglutide": 1.206132659893619,
+        "semaglutide": 2.604831143102535,
+        "tirzepatide": 1.1247561871086198
+      }
+    },
+    "pancreatitis": {
+      "a_by_drug": {
+        "dulaglutide": 1902,
+        "liraglutide": 1967,
+        "semaglutide": 2244,
+        "tirzepatide": 1845
+      },
+      "category": "췌장",
+      "label_ko": "췌장염",
+      "n_drugs_signal_all3": 4,
+      "ror_by_drug": {
+        "dulaglutide": 6.04471202592558,
+        "liraglutide": 15.80175067066597,
+        "semaglutide": 5.7616829977972195,
+        "tirzepatide": 2.850546877903765
+      }
+    },
+    "suicidal_ideation": {
+      "a_by_drug": {
+        "dulaglutide": 96,
+        "liraglutide": 151,
+        "semaglutide": 825,
+        "tirzepatide": 509
+      },
+      "category": "정신건강",
+      "label_ko": "자살생각",
+      "n_drugs_signal_all3": 0,
+      "ror_by_drug": {
+        "dulaglutide": 0.24489186210975722,
+        "liraglutide": 0.9441732207751513,
+        "semaglutide": 1.7189039021001515,
+        "tirzepatide": 0.6428784191557589
+      }
+    },
+    "thyroid_neoplasm": {
+      "a_by_drug": {
+        "dulaglutide": 142,
+        "liraglutide": 173,
+        "semaglutide": 209,
+        "tirzepatide": 162
+      },
+      "category": "갑상선",
+      "label_ko": "갑상선 종양",
+      "n_drugs_signal_all3": 3,
+      "ror_by_drug": {
+        "dulaglutide": 2.2299671301725383,
+        "liraglutide": 6.669642363719246,
+        "semaglutide": 2.6550646245856706,
+        "tirzepatide": 1.2525433548701141
+      }
+    },
+    "vomiting": {
+      "a_by_drug": {
+        "dulaglutide": 5977,
+        "liraglutide": 2597,
+        "semaglutide": 10351,
+        "tirzepatide": 9395
+      },
+      "category": "위장관",
+      "label_ko": "구토",
+      "n_drugs_signal_all3": 4,
+      "ror_by_drug": {
+        "dulaglutide": 3.1579434556786845,
+        "liraglutide": 3.3404274462615438,
+        "semaglutide": 4.575170823158446,
+        "tirzepatide": 2.4219052185864633
+      }
+    }
+  },
+  "controls": {
+    "negative": [
+      {
+        "a": 229,
+        "drug": "semaglutide",
+        "outcome": "ctrl_neg_traffic_accident",
+        "ror": 1.0373072899895817,
+        "ror_lower": 0.9108476988229022,
+        "status": "no_signal"
+      },
+      {
+        "a": 51,
+        "drug": "semaglutide",
+        "outcome": "ctrl_neg_tooth_fracture",
+        "ror": 0.8757787061929652,
+        "ror_lower": 0.6651176420532244,
+        "status": "no_signal"
+      },
+      {
+        "a": 151,
+        "drug": "tirzepatide",
+        "outcome": "ctrl_neg_traffic_accident",
+        "ror": 0.4167242508969284,
+        "ror_lower": 0.35516048714298504,
+        "status": "no_signal"
+      },
+      {
+        "a": 28,
+        "drug": "tirzepatide",
+        "outcome": "ctrl_neg_tooth_fracture",
+        "ror": 0.2931511294101617,
+        "ror_lower": 0.20230778510909075,
+        "status": "no_signal"
+      },
+      {
+        "a": 159,
+        "drug": "dulaglutide",
+        "outcome": "ctrl_neg_traffic_accident",
+        "ror": 0.8928504565415748,
+        "ror_lower": 0.7639858728500891,
+        "status": "no_signal"
+      },
+      {
+        "a": 30,
+        "drug": "dulaglutide",
+        "outcome": "ctrl_neg_tooth_fracture",
+        "ror": 0.6385952350249702,
+        "ror_lower": 0.4462522628354915,
+        "status": "no_signal"
+      },
+      {
+        "a": 89,
+        "drug": "liraglutide",
+        "outcome": "ctrl_neg_traffic_accident",
+        "ror": 1.2192904484847882,
+        "ror_lower": 0.9900892937375064,
+        "status": "no_signal"
+      },
+      {
+        "a": 13,
+        "drug": "liraglutide",
+        "outcome": "ctrl_neg_tooth_fracture",
+        "ror": 0.6747882813035782,
+        "ror_lower": 0.39165680742546544,
+        "status": "no_signal"
+      }
+    ],
+    "negative_any_signal": false,
+    "positive": [
+      {
+        "a": 19456,
+        "drug": "semaglutide",
+        "outcome": "ctrl_pos_nausea_vomiting",
+        "ror": 4.1906378510328866,
+        "status": "signal"
+      },
+      {
+        "a": 23993,
+        "drug": "tirzepatide",
+        "outcome": "ctrl_pos_nausea_vomiting",
+        "ror": 3.0165384640097836,
+        "status": "signal"
+      },
+      {
+        "a": 12696,
+        "drug": "dulaglutide",
+        "outcome": "ctrl_pos_nausea_vomiting",
+        "ror": 3.242085289754871,
+        "status": "signal"
+      },
+      {
+        "a": 5375,
+        "drug": "liraglutide",
+        "outcome": "ctrl_pos_nausea_vomiting",
+        "ror": 3.344697215597771,
+        "status": "signal"
+      }
+    ],
+    "positive_all_signal": true
+  },
+  "faers_last_updated": "2026-10-28",
+  "n_cells_primary_study": 56,
+  "n_discordant": 10,
+  "n_insufficient": 0,
+  "n_no_signal": 11,
+  "n_reports_total": 21054159,
+  "n_signal_all3": 35,
+  "shift_vs_primary": {
+    "nonglp1_background": {
+      "dulaglutide": {
+        "label_ko": "둘라글루타이드",
+        "max_ror_ratio": 1.5882677675269317,
+        "median_ror_ratio": 1.0206085880650035,
+        "min_ror_ratio": 0.9925776567836055,
+        "n_compared": 17,
+        "negative_control_ratio_gt1": false,
+        "negative_controls": [
+          {
+            "label": "[음성대조] 교통사고",
+            "outcome": "ctrl_neg_traffic_accident",
+            "ratio": 0.9953968822725324,
+            "ror_primary": 0.8928504565415748,
+            "ror_sens": 0.8887405607770907
+          },
+          {
+            "label": "[음성대조] 치아 파절",
+            "outcome": "ctrl_neg_tooth_fracture",
+            "ratio": 0.9925776567836055,
+            "ror_primary": 0.6385952350249702,
+            "ror_sens": 0.6338553620142607
+          }
+        ]
+      },
+      "liraglutide": {
+        "label_ko": "리라글루타이드",
+        "max_ror_ratio": 1.7678990346925219,
+        "median_ror_ratio": 1.0221551161720812,
+        "min_ror_ratio": 0.9916155395818673,
+        "n_compared": 17,
+        "negative_control_ratio_gt1": false,
+        "negative_controls": [
+          {
+            "label": "[음성대조] 교통사고",
+            "outcome": "ctrl_neg_traffic_accident",
+            "ratio": 0.9945631953775146,
+            "ror_primary": 1.2192904484847882,
+            "ror_sens": 1.2126614045383137
+          },
+          {
+            "label": "[음성대조] 치아 파절",
+            "outcome": "ctrl_neg_tooth_fracture",
+            "ratio": 0.9916155395818673,
+            "ror_primary": 0.6747882813035782,
+            "ror_sens": 0.6691305456683685
+          }
+        ]
+      },
+      "semaglutide": {
+        "label_ko": "세마글루타이드",
+        "max_ror_ratio": 1.2527317252282923,
+        "median_ror_ratio": 1.0152683677821495,
+        "min_ror_ratio": 0.9917025283436877,
+        "n_compared": 17,
+        "negative_control_ratio_gt1": false,
+        "negative_controls": [
+          {
+            "label": "[음성대조] 교통사고",
+            "outcome": "ctrl_neg_traffic_accident",
+            "ratio": 0.9947478242173976,
+            "ror_primary": 1.0373072899895817,
+            "ror_sens": 1.0318591697619814
+          },
+          {
+            "label": "[음성대조] 치아 파절",
+            "outcome": "ctrl_neg_tooth_fracture",
+            "ratio": 0.9917025283436877,
+            "ror_primary": 0.8757787061929652,
+            "ror_sens": 0.8685119572011272
+          }
+        ]
+      },
+      "tirzepatide": {
+        "label_ko": "터제파타이드",
+        "max_ror_ratio": 1.6125438211781142,
+        "median_ror_ratio": 1.0237159251946157,
+        "min_ror_ratio": 0.9971162710670756,
+        "n_compared": 17,
+        "negative_control_ratio_gt1": false,
+        "negative_controls": [
+          {
+            "label": "[음성대조] 교통사고",
+            "outcome": "ctrl_neg_traffic_accident",
+            "ratio": 0.9999651541578605,
+            "ror_primary": 0.4167242508969284,
+            "ror_sens": 0.4167097297894659
+          },
+          {
+            "label": "[음성대조] 치아 파절",
+            "outcome": "ctrl_neg_tooth_fracture",
+            "ratio": 0.9971162710670756,
+            "ror_primary": 0.2931511294101617,
+            "ror_sens": 0.29230576101656214
+          }
+        ]
+      }
+    },
+    "recent": {
+      "dulaglutide": {
+        "label_ko": "둘라글루타이드",
+        "max_ror_ratio": 3.4542827848121247,
+        "median_ror_ratio": 1.42473689000502,
+        "min_ror_ratio": 0.623247134540519,
+        "n_compared": 17,
+        "negative_control_ratio_gt1": false,
+        "negative_controls": [
+          {
+            "label": "[음성대조] 교통사고",
+            "outcome": "ctrl_neg_traffic_accident",
+            "ratio": 1.1635585761389033,
+            "ror_primary": 0.8928504565415748,
+            "ror_sens": 1.0388838059184846
+          },
+          {
+            "label": "[음성대조] 치아 파절",
+            "outcome": "ctrl_neg_tooth_fracture",
+            "ratio": 0.623247134540519,
+            "ror_primary": 0.6385952350249702,
+            "ror_sens": 0.39800265036054194
+          }
+        ]
+      },
+      "liraglutide": {
+        "label_ko": "리라글루타이드",
+        "max_ror_ratio": 2.6741606391906,
+        "median_ror_ratio": 1.1908519031821545,
+        "min_ror_ratio": 0.4322436551617721,
+        "n_compared": 17,
+        "negative_control_ratio_gt1": true,
+        "negative_controls": [
+          {
+            "label": "[음성대조] 교통사고",
+            "outcome": "ctrl_neg_traffic_accident",
+            "ratio": 1.1908519031821545,
+            "ror_primary": 1.2192904484847882,
+            "ror_sens": 1.4519943511099327
+          },
+          {
+            "label": "[음성대조] 치아 파절",
+            "outcome": "ctrl_neg_tooth_fracture",
+            "ratio": 1.0551416933499036,
+            "ror_primary": 0.6747882813035782,
+            "ror_sens": 0.7119972497873286
+          }
+        ]
+      },
+      "semaglutide": {
+        "label_ko": "세마글루타이드",
+        "max_ror_ratio": 2.3192687283703908,
+        "median_ror_ratio": 1.1650541261299336,
+        "min_ror_ratio": 0.638081856657967,
+        "n_compared": 17,
+        "negative_control_ratio_gt1": true,
+        "negative_controls": [
+          {
+            "label": "[음성대조] 교통사고",
+            "outcome": "ctrl_neg_traffic_accident",
+            "ratio": 1.1650541261299336,
+            "ror_primary": 1.0373072899895817,
+            "ror_sens": 1.2085191382670217
+          },
+          {
+            "label": "[음성대조] 치아 파절",
+            "outcome": "ctrl_neg_tooth_fracture",
+            "ratio": 1.6058533626288904,
+            "ror_primary": 0.8757787061929652,
+            "ror_sens": 1.406372180258752
+          }
+        ]
+      },
+      "tirzepatide": {
+        "label_ko": "터제파타이드",
+        "max_ror_ratio": 2.3989537531171825,
+        "median_ror_ratio": 1.245713225479572,
+        "min_ror_ratio": 0.48824313412880616,
+        "n_compared": 17,
+        "negative_control_ratio_gt1": true,
+        "negative_controls": [
+          {
+            "label": "[음성대조] 교통사고",
+            "outcome": "ctrl_neg_traffic_accident",
+            "ratio": 1.1541183930259777,
+            "ror_primary": 0.4167242508969284,
+            "ror_sens": 0.48094912278011737
+          },
+          {
+            "label": "[음성대조] 치아 파절",
+            "outcome": "ctrl_neg_tooth_fracture",
+            "ratio": 1.3475838398338111,
+            "ror_primary": 0.2931511294101617,
+            "ror_sens": 0.3950457246221642
+          }
+        ]
+      }
+    }
+  }
+}

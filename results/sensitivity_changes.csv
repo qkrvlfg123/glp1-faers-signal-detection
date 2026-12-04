@@ -1,0 +1,19 @@
+analysis,drug,drug_label,outcome,outcome_label,primary_status,primary_ror,primary_a,sens_status,sens_ror,sens_a
+recent,dulaglutide,둘라글루타이드,acute_kidney_injury,급성 신손상,no_signal,0.855231,1149,discordant,1.27515,376
+recent,dulaglutide,둘라글루타이드,cholecystitis,담낭염,discordant,1.53464,155,signal,5.30109,99
+recent,dulaglutide,둘라글루타이드,depression,우울,no_signal,0.615523,723,discordant,1.41366,340
+recent,liraglutide,리라글루타이드,acute_kidney_injury,급성 신손상,signal,2.05948,1113,discordant,1.65164,136
+recent,liraglutide,리라글루타이드,ctrl_neg_tooth_fracture,[음성대조] 치아 파절,no_signal,0.674788,13,insufficient,0.711997,2
+recent,liraglutide,리라글루타이드,depression,우울,discordant,1.19131,569,signal,2.24108,150
+recent,liraglutide,리라글루타이드,suicidal_ideation,자살생각,no_signal,0.944173,151,signal,2.34731,60
+recent,semaglutide,세마글루타이드,acute_kidney_injury,급성 신손상,no_signal,0.964146,1604,discordant,1.17834,1192
+recent,semaglutide,세마글루타이드,ctrl_neg_tooth_fracture,[음성대조] 치아 파절,no_signal,0.875779,51,discordant,1.40637,48
+recent,semaglutide,세마글루타이드,ctrl_neg_traffic_accident,[음성대조] 교통사고,no_signal,1.03731,229,discordant,1.20852,183
+recent,semaglutide,세마글루타이드,depression,우울,discordant,1.60682,2301,signal,2.51304,2006
+recent,semaglutide,세마글루타이드,off_label_use,허가외 사용,signal,2.60483,13625,discordant,1.6621,11831
+recent,semaglutide,세마글루타이드,suicidal_ideation,자살생각,discordant,1.7189,825,signal,2.50878,766
+recent,tirzepatide,터제파타이드,alopecia,탈모,discordant,1.84072,3066,signal,2.52789,3046
+recent,tirzepatide,터제파타이드,cholecystitis,담낭염,discordant,1.93982,394,signal,3.30848,391
+recent,tirzepatide,터제파타이드,depression,우울,no_signal,0.890703,2108,discordant,1.30393,2079
+recent,tirzepatide,터제파타이드,off_label_use,허가외 사용,discordant,1.12476,10379,no_signal,0.621544,9598
+recent,tirzepatide,터제파타이드,thyroid_neoplasm,갑상선 종양,discordant,1.25254,162,signal,3.00479,162
