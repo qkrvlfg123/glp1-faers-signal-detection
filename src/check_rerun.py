@@ -1,0 +1,105 @@
+"""재실행 일치 검증 — 같은 입력으로 두 번 돌려 같은 결과가 나오는지 확인한다.
+
+    python src/check_rerun.py
+
+하는 일
+    1. src/ 와 data/cache/ 를 임시 폴더로 복사한다.
+    2. 그 안에서 `fetch_counts.py --offline` 과 `analyze.py` 를 처음부터 다시 돌린다.
+       네트워크를 쓰지 않으므로 캐시에 담긴 2026-10-28 응답이 그대로 재사용된다.
+    3. 새로 만든 results/ 파일과 저장소의 results/ 파일을 sha256 으로 비교한다.
+
+counts.json 은 "이번 실행에서 네트워크를 몇 번 탔는지"를 메타에 적는다.
+처음 수집한 실행은 198/0, 캐시만 쓴 실행은 0/198 이므로 이 두 키는 당연히 달라진다.
+그래서 counts.json 은 데이터 부분(`analyses`)만 비교하고, 달라진 메타 키는 이름을 적어 보여 준다.
+나머지 파일은 바이트가 완전히 같아야 통과한다.
+
+종료코드 0 = 일치, 1 = 불일치.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+ROOT = Path(__file__).resolve().parents[1]
+BYTE_EQUAL = ["signals.json", "signals.csv", "summary.json",
+              "sensitivity_changes.csv", "metadata.json"]
+# 실행마다 당연히 달라지는 키. 이유를 적어 둔다.
+VOLATILE_META = {
+    "n_http_this_run": "이번 실행에서 네트워크를 탄 횟수",
+    "n_from_cache_this_run": "이번 실행에서 캐시를 쓴 횟수",
+}
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run(cmd: list[str], cwd: Path) -> None:
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=env)
+    if r.returncode != 0:
+        print(r.stdout)
+        print(r.stderr, file=sys.stderr)
+        raise SystemExit(f"실행 실패: {' '.join(cmd)}")
+
+
+def main() -> int:
+    ok = True
+    with tempfile.TemporaryDirectory(prefix="glp1_rerun_") as tmpdir:
+        tmp = Path(tmpdir)
+        shutil.copytree(ROOT / "src", tmp / "src")
+        shutil.copytree(ROOT / "data" / "cache", tmp / "data" / "cache")
+        (tmp / "results").mkdir(parents=True, exist_ok=True)
+
+        print("재실행 중 (캐시만 사용, 네트워크 없음) ...")
+        run([sys.executable, "-I", "src/fetch_counts.py", "--offline"], tmp)
+        run([sys.executable, "-I", "src/analyze.py"], tmp)
+
+        print("\n## 바이트 비교")
+        for name in BYTE_EQUAL:
+            a, b = ROOT / "results" / name, tmp / "results" / name
+            if not b.exists():
+                print(f"  [실패] {name}: 재실행 산출물이 없다")
+                ok = False
+                continue
+            ha, hb = sha256(a), sha256(b)
+            same = ha == hb
+            ok &= same
+            print(f"  [{'일치' if same else '불일치'}] {name}  {ha[:16]} / {hb[:16]}")
+
+        print("\n## counts.json")
+        old = json.loads((ROOT / "results" / "counts.json").read_text(encoding="utf-8"))
+        new = json.loads((tmp / "results" / "counts.json").read_text(encoding="utf-8"))
+        data_same = old["analyses"] == new["analyses"]
+        ok &= data_same
+        n = sum(len(v["counts"]) for v in old["analyses"].values())
+        print(f"  [{'일치' if data_same else '불일치'}] analyses (건수 {n}개와 질의 문자열)")
+        diff = [k for k in set(old["metadata"]) | set(new["metadata"])
+                if old["metadata"].get(k) != new["metadata"].get(k)]
+        for k in sorted(diff):
+            tag = "예상된 차이" if k in VOLATILE_META else "예상 못한 차이"
+            note = VOLATILE_META.get(k, "")
+            print(f"  [{tag}] metadata.{k}: {old['metadata'].get(k)} -> "
+                  f"{new['metadata'].get(k)}  {note}")
+            if k not in VOLATILE_META:
+                ok = False
+
+    print("\n" + ("재실행 일치 확인" if ok else "재실행 결과가 다르다"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

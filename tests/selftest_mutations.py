@@ -1,0 +1,308 @@
+"""검증 도구의 역방향 시험 — 일부러 어긋나게 바꿔 FAIL 이 나는지 확인한다.
+
+    python tests/selftest_mutations.py       # 표준 라이브러리만 쓴다
+
+테스트가 전부 통과한다는 사실만으로는 그 테스트가 무언가를 실제로 막고 있는지 알 수 없다.
+이 스크립트는 저장소를 임시 폴더로 복사해 한 곳씩 틀리게 바꾸고,
+`tests/test_disproportionality.py` 또는 `src/check_rerun.py` 를 그대로 돌려
+**어긋남이 FAIL 로 보고되는지** 확인한다. 보고되지 않는 변경은 덮이지 않는 범위이므로 표에 남긴다.
+
+원본 파일은 바꾸지 않는다. 모든 변경은 임시 폴더에서만 적용된다.
+종료코드 0 = 모든 사례가 잡혔다, 1 = 잡히지 않은 사례가 있다.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+ROOT = Path(__file__).resolve().parents[1]
+COPY = ["src", "tests", "results", "data", "README.md"]
+
+TEST_RUNNER = ("tests", "tests/test_disproportionality.py")
+RERUN_RUNNER = ("재실행", "src/check_rerun.py")
+
+
+# --------------------------------------------------------------------------- 바꾸는 방법
+
+def patch_text(tmp: Path, rel: str, old: str, new: str) -> None:
+    p = tmp / rel
+    src = p.read_text(encoding="utf-8")
+    n = src.count(old)
+    assert n == 1, f"{rel}: 바꿀 대상이 1개가 아니다 ({n}개)"
+    p.write_text(src.replace(old, new), encoding="utf-8", newline="\n")
+
+
+def patch_json(tmp: Path, rel: str, fn) -> None:
+    p = tmp / rel
+    obj = json.loads(p.read_text(encoding="utf-8"))
+    fn(obj)
+    p.write_text(json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                 encoding="utf-8", newline="\n")
+
+
+def patch_csv(tmp: Path, rel: str, fn) -> None:
+    p = tmp / rel
+    with open(p, encoding="utf-8", newline="") as fh:
+        r = csv.DictReader(fh)
+        cols, rows = list(r.fieldnames), list(r)
+    fn(rows)
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(cols)
+        for row in rows:
+            w.writerow([row[c] for c in cols])
+
+
+def find_row(rows, analysis, drug, outcome):
+    for row in rows:
+        if (row["analysis"], row["drug"], row["outcome"]) == (analysis, drug, outcome):
+            return row
+    raise AssertionError(f"없는 조합: {analysis}/{drug}/{outcome}")
+
+
+# --------------------------------------------------------------------------- 사례
+
+def m_ror_formula(tmp):
+    patch_text(tmp, "src/disproportionality.py",
+               "    est = (a * d) / (b * c)",
+               "    est = (a * d) / (b * c) * 1.01")
+
+
+def m_prr_formula(tmp):
+    patch_text(tmp, "src/disproportionality.py",
+               "    est = (a / n1) / (c / n0)",
+               "    est = (a / n1) / (c / n0) + 0.05")
+
+
+def m_yates(tmp):
+    patch_text(tmp, "src/disproportionality.py",
+               "stat += (max(abs(obs[i][j] - exp) - 0.5, 0.0) ** 2) / exp",
+               "stat += (max(abs(obs[i][j] - exp) - 0.0, 0.0) ** 2) / exp")
+
+
+def m_ic_prior(tmp):
+    patch_text(tmp, "src/disproportionality.py", "_GAMMA11 = 1.0", "_GAMMA11 = 25.0")
+
+
+def m_ic_variance(tmp):
+    patch_text(tmp, "src/disproportionality.py",
+               "        + (n - n_1 + _BETA - _BETA1) / ((n_1 + _BETA1) * (1.0 + n + _BETA))",
+               "        + 0.0 * (n - n_1 + _BETA - _BETA1) / ((n_1 + _BETA1) * (1.0 + n + _BETA))")
+
+
+def m_z_quantile(tmp):
+    patch_text(tmp, "src/disproportionality.py",
+               "Z_975 = 1.959963984540054", "Z_975 = 1.645")
+
+
+def m_min_cases(tmp):
+    patch_text(tmp, "src/config.py", "MIN_CASES = 3", "MIN_CASES = 1")
+
+
+def m_prr_cut(tmp):
+    patch_text(tmp, "src/config.py", "PRR_CUT = 2.0", "PRR_CUT = 1.2")
+
+
+def m_cells_subtraction(tmp):
+    patch_text(tmp, "src/disproportionality.py",
+               "    c = n_event - a\n", "    c = n_event - a + 1\n")
+
+
+def m_result_ror(tmp):
+    def fn(rows):
+        r = find_row(rows, "primary", "semaglutide", "pancreatitis")
+        r["ror"] = f"{float(r['ror']) * 1.2:.6g}"
+    patch_csv(tmp, "results/signals.csv", fn)
+
+
+def m_result_cell_a(tmp):
+    def fn(rows):
+        r = find_row(rows, "primary", "semaglutide", "alopecia")
+        r["a"] = str(int(r["a"]) + 500)
+    patch_csv(tmp, "results/signals.csv", fn)
+
+
+def m_result_status(tmp):
+    def fn(rows):
+        r = find_row(rows, "primary", "semaglutide", "acute_kidney_injury")
+        r["status"] = "signal"
+    patch_csv(tmp, "results/signals.csv", fn)
+
+
+def m_control_flag(tmp):
+    def fn(rows):
+        r = find_row(rows, "primary", "semaglutide", "ctrl_neg_tooth_fracture")
+        r["signal_all3"] = "1"
+    patch_csv(tmp, "results/signals.csv", fn)
+
+
+def m_summary_count(tmp):
+    patch_json(tmp, "results/summary.json",
+               lambda o: o.__setitem__("n_signal_all3", o["n_signal_all3"] + 1))
+
+
+def m_counts_value(tmp):
+    def fn(o):
+        o["analyses"]["primary"]["counts"]["DE:semaglutide:nausea"] += 7
+    patch_json(tmp, "results/counts.json", fn)
+
+
+def m_cache_total(tmp):
+    """캐시 응답 하나의 건수를 바꾼다 (counts.json 과 대조되어야 한다)."""
+    counts = json.loads((tmp / "results" / "counts.json").read_text(encoding="utf-8"))
+    search = counts["analyses"]["primary"]["queries"]["E:alopecia"]
+    sys.path.insert(0, str(tmp / "src"))
+    from openfda_client import cache_key          # 임시 폴더 쪽 모듈
+    path = tmp / "data" / "cache" / f"{cache_key(search)}.json"
+    patch_json(path.relative_to(tmp) and tmp, str(path.relative_to(tmp)),
+               lambda o: o.__setitem__("total", o["total"] + 1))
+
+
+def m_cache_missing(tmp):
+    counts = json.loads((tmp / "results" / "counts.json").read_text(encoding="utf-8"))
+    search = counts["analyses"]["primary"]["queries"]["E:pancreatitis"]
+    sys.path.insert(0, str(tmp / "src"))
+    from openfda_client import cache_key
+    (tmp / "data" / "cache" / f"{cache_key(search)}.json").unlink()
+
+
+def m_readme_ror(tmp):
+    """README 가 인용한 ROR 값을 하나 바꾼다."""
+    rows = list(csv.DictReader(open(tmp / "results" / "signals.csv", encoding="utf-8")))
+    r = find_row(rows, "primary", "semaglutide", "gastric_emptying")
+    shown = f"{float(r['ror']):.2f}"
+    patch_text(tmp, "README.md", shown, "12.34")
+
+
+def m_readme_date(tmp):
+    patch_text(tmp, "README.md", "2026-10-28", "2026-09-30")
+
+
+def m_rerun_nondeterministic(tmp):
+    """analyze.py 가 실행 시각을 결과에 넣게 만든다 (재실행 비교가 깨져야 한다)."""
+    patch_text(tmp, "src/analyze.py",
+               '            "n_rows": len(res["rows"]),',
+               '            "n_rows": len(res["rows"]),\n'
+               '            "ran_at": __import__("time").time_ns(),')
+
+
+def m_rerun_cache_change(tmp):
+    """캐시 응답을 바꿔 재실행 결과가 달라지게 만든다."""
+    m_cache_total(tmp)
+
+
+CASES = [
+    ("ROR 식에 1.01 배", m_ror_formula, TEST_RUNNER),
+    ("PRR 식에 0.05 더함", m_prr_formula, TEST_RUNNER),
+    ("카이제곱 Yates 보정 제거", m_yates, TEST_RUNNER),
+    ("IC 사전분포 gamma11 1 -> 25", m_ic_prior, TEST_RUNNER),
+    ("IC 분산의 한 항 제거", m_ic_variance, TEST_RUNNER),
+    ("정규분위수 1.96 -> 1.645", m_z_quantile, TEST_RUNNER),
+    ("MIN_CASES 3 -> 1", m_min_cases, TEST_RUNNER),
+    ("PRR_CUT 2.0 -> 1.2", m_prr_cut, TEST_RUNNER),
+    ("2x2 칸 뺄셈 c 에 +1", m_cells_subtraction, TEST_RUNNER),
+    ("결과 CSV 의 ROR 1.2 배", m_result_ror, TEST_RUNNER),
+    ("결과 CSV 의 a 칸 +500", m_result_cell_a, TEST_RUNNER),
+    ("결과 CSV 의 판정 뒤집기", m_result_status, TEST_RUNNER),
+    ("음성 대조에 신호 표시", m_control_flag, TEST_RUNNER),
+    ("summary.json 신호 수 +1", m_summary_count, TEST_RUNNER),
+    ("counts.json 건수 +7", m_counts_value, TEST_RUNNER),
+    ("캐시 응답 건수 +1", m_cache_total, TEST_RUNNER),
+    ("캐시 파일 1개 삭제", m_cache_missing, TEST_RUNNER),
+    ("README 의 ROR 값 변경", m_readme_ror, TEST_RUNNER),
+    ("README 의 FAERS 갱신일 변경", m_readme_date, TEST_RUNNER),
+    ("analyze.py 가 실행 시각을 결과에 넣음", m_rerun_nondeterministic, RERUN_RUNNER),
+    ("캐시 응답 변경 (재실행 비교)", m_rerun_cache_change, RERUN_RUNNER),
+]
+
+# 테스트가 덮지 못한다고 미리 아는 범위. 거짓 안심을 막기 위해 같이 출력한다.
+NOT_COVERED = [
+    "config.py 의 label_ko / origin 같은 설명 문구 (계산에 쓰이지 않는다)",
+    "MedDRA PT 선정 자체의 타당성 (다른 PT 를 넣었어야 하는지는 코드로 알 수 없다)",
+    "openFDA 가 돌려준 건수가 FAERS 원본과 맞는지 (API 를 신뢰하는 지점)",
+    "figures/ 그림의 모양 (수치 출처는 signals.csv 로 대조되지만 그림 자체는 눈으로 봐야 한다)",
+]
+
+
+# --------------------------------------------------------------------------- 실행
+
+def prepare(tmp: Path) -> None:
+    for name in COPY:
+        src = ROOT / name
+        if src.is_dir():
+            shutil.copytree(src, tmp / name)
+        elif src.exists():
+            shutil.copy2(src, tmp / name)
+    for junk in (tmp / "tests" / "__pycache__", tmp / "src" / "__pycache__"):
+        shutil.rmtree(junk, ignore_errors=True)
+
+
+def run_case(name: str, mutate, runner) -> tuple[bool, str]:
+    label, script = runner
+    with tempfile.TemporaryDirectory(prefix="glp1_selftest_") as tmpdir:
+        tmp = Path(tmpdir)
+        prepare(tmp)
+        try:
+            mutate(tmp)
+        except AssertionError as e:
+            return False, f"변경 적용 실패: {e}"
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+        r = subprocess.run([sys.executable, "-I", script], cwd=tmp,
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=env)
+        caught = r.returncode != 0
+        detail = first_failure(r.stdout + "\n" + r.stderr) if caught else "통과해 버렸다"
+        return caught, f"[{label}] {detail}"
+
+
+def first_failure(text: str) -> str:
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith(("FAIL:", "ERROR:")) or "[불일치]" in s or "예상 못한 차이" in s:
+            return s[:110]
+    for line in reversed(text.splitlines()):
+        if line.strip():
+            return line.strip()[:110]
+    return "출력 없음"
+
+
+def main() -> int:
+    if not (ROOT / "README.md").exists():
+        print("README.md 가 없어 README 대조 사례는 건너뛴다\n")
+    cases = [c for c in CASES
+             if (ROOT / "README.md").exists() or not c[0].startswith("README")]
+
+    print(f"역방향 시험 {len(cases)}개\n")
+    missed = []
+    for i, (name, mutate, runner) in enumerate(cases, 1):
+        caught, detail = run_case(name, mutate, runner)
+        mark = "잡힘" if caught else "놓침"
+        print(f"  {i:2d}. [{mark}] {name}\n          {detail}")
+        if not caught:
+            missed.append(name)
+
+    print(f"\n잡힘 {len(cases) - len(missed)} / {len(cases)}")
+    if missed:
+        print("놓친 사례:")
+        for m in missed:
+            print(f"  - {m}")
+    print("\n이 시험이 덮지 않는 범위:")
+    for n in NOT_COVERED:
+        print(f"  - {n}")
+    return 1 if missed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

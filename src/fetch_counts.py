@@ -26,6 +26,12 @@ import json
 import sys
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):      # 콘솔이 cp949 일 때 한글 출력이 깨지는 것 방지
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import config as C

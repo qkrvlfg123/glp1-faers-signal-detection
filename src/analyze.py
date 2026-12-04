@@ -276,8 +276,15 @@ def write_outputs(res: dict) -> None:
         for r in res["changes"]:
             w.writerow([fmt(r[k]) for k in ch_cols])
 
+    # 수집 메타 중 "이번 실행에서 네트워크를 몇 번 탔는지"는 실행마다 달라지므로 빼 둔다.
+    # (그 값은 results/counts.json 에 그대로 남아 있다.) 덕분에 metadata.json 은
+    # 같은 캐시로 다시 돌리면 바이트까지 같아진다 - src/check_rerun.py 가 그것을 확인한다.
+    collection = {k: v for k, v in res["counts_metadata"].items()
+                  if k not in ("n_http_this_run", "n_from_cache_this_run")}
     meta = {
-        "collection": res["counts_metadata"],
+        "collection": collection,
+        "collection_note": "실행마다 달라지는 n_http_this_run, n_from_cache_this_run 은 "
+                           "results/counts.json 에 있다",
         "analysis_run": {
             "python": platform.python_version(),
             "thresholds": {
