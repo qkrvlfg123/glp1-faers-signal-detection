@@ -18,7 +18,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 2종, 테스트 27+17개, 역방향 시험 21+20개, 재실행 바이트 일치 |
+| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 59개, 재실행 바이트 일치 12개 파일 |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
 - 수치 옆의 **(코드)** 는 이 저장소의 스크립트와 `results/` 의 파일로 확인되는 값,
@@ -44,6 +44,7 @@
 - [6. 한계](#6-한계)
 - [7. 재현 방법](#7-재현-방법)
 - [8. 기획서 문항에 근거를 붙인 표](#8-기획서-문항에-근거를-붙인-표)
+- [9. 시기 보정을 시도하고 실패한 기록](#9-시기-보정을-시도하고-실패한-기록)
 - [부록 A. 폴더 구조](#부록-a-폴더-구조)
 - [부록 B. 수치와 파일의 대응](#부록-b-수치와-파일의-대응)
 - [참고문헌](#참고문헌)
@@ -435,18 +436,98 @@ sha256 만 남겼다. 표에 없는 항목은 0 이 아니라 `null` 이다 — 
 
 ---
 
+## 9. 시기 보정을 시도하고 실패한 기록
+
+4.5절의 `recent` 민감도에서 ROR 이 올라갔는데 **음성 대조도 같이 올라갔다.** 그 상승이
+약물-이상반응 관계가 아니라 자료 구성 탓이라는 뜻이어서 결론에서 뺐다.
+그걸 제대로 보정해 보려고 시기를 층으로 나눠 Mantel-Haenszel 로 합산했다
+(규칙은 코드보다 먼저 [`SPEC_민감도.md`](SPEC_민감도.md) 에 적었다).
+
+**결과는 실패다.** 성공 기준을 먼저 박아 두었고 그 기준에 미달했다.
+
+| 기준 | 내용 | 결과 |
+|---|---|---|
+| C1 | 음성 대조 8칸 모두 신호 아님 | **미달** — 세마글루타이드×교통사고가 신호로 잡힘 (MH 1.240, 하한 1.088) |
+| C2 | 음성 대조 중앙 변동 0.90~1.10 | **미달** — 1.165 |
+| C3 | `recent` 로 재면 1.10 초과 | 통과 — 1.164 |
+| C4 | 양성 대조 4칸 모두 신호 | 통과 |
+| C5 | 층 합계 = 1단계 합계 | 통과 — 68칸 전부 일치 |
+
+C2(1.165)가 C3(1.164)와 거의 같다. **층으로 나눈 것이 기간을 자른 것과 다르지 않았다.**
+
+### 왜 실패했는가
+
+시기는 교란 요인이 아니라 **상쇄 요인**이었다. 세마글루타이드 × 교통사고(음성 대조)를 보면
+층마다 교차비가 전부 1 을 넘는데, 층을 나누기 전 값만 1.037 로 1 근처다.
+
+| 층 | a | 층 교차비 |
+|---|---|---|
+| ~2016 | 1 | 11.63 |
+| 2017~2020 | 15 | 1.204 |
+| 2021~2023 | 54 | 1.474 |
+| 2024~2026 | 159 | 1.172 |
+| **합산 (MH)** | 229 | **1.240** |
+| 층 나누기 전 | 229 | 1.037 |
+
+교통사고 신고 비중은 줄고(0.260% → 0.173%) GLP-1 신고 비중은 늘어(0.23% → 6.99%),
+두 변화가 우연히 지워져 1단계 값이 1 에 가까웠던 것이다. 층화는 그 상쇄를 걷어내
+**원래 있던 편향을 드러냈다.** 보정이 아니라 노출이다 (`figures/fig9_strata_or.png`).
+
+56칸 중 51칸에서 Breslow-Day 가 유의했다(p < 0.05). 층마다 교차비가 다르므로
+합산값 하나로 말할 수 없다는 뜻이기도 하다.
+
+### 교란이 어디 있는지만 좁혔다
+
+남은 가설은 비교군과 GLP-1 신고가 **신고자 유형**에서 다르다는 것이었다
+(4.6절: GLP-1 소비자 신고 비중 58~91%). 대조 항목만 신고자 유형으로 층화해 확인했다.
+
+| 층화 기준 | 음성 대조 중앙 변동 | 음성 대조 거짓 신호 |
+|---|---|---|
+| 시기 (4층) | 1.165 | 1칸 |
+| 신고자 유형 (2층) | **0.874** | **0칸** |
+
+신고자 쪽이 1 에 더 가깝고 거짓 신호도 없앴다. 다만 **0.874 도 ±10% 밖이다.**
+신고자 구성이 교란의 일부지만 전부는 아니다. 이건 교란의 위치를 좁힌 것이지 해결이 아니다.
+
+### 이 절이 1단계 결론에 주는 영향
+
+**1단계 결론은 그대로 둔다.** 1단계는 전체 기간 crude ROR 을 쓰고, 그 값은
+음성 대조 8칸이 모두 신호 아님을 만족한다. 시기 보정을 적용하지 않은 것은
+보정이 음성 대조를 더 나쁘게 만들었기 때문이다.
+
+바꿔 말하면 **4.5절에서 `recent` 결과를 뺀 판단이 옳았다는 것이 추가로 확인됐다.**
+기간을 자르든 층으로 나누든, 시기를 건드리면 음성 대조가 움직인다.
+
+### 합산식을 직접 구현했으므로 따로 검산했다
+
+statsmodels 를 쓸 수 없어 **참값을 넣고 만든 자료에서 그 값이 돌아오는지**로 확인했다
+(`src/validate_mh.py`, seed 20261204, 20,000회).
+
+| 기준 | 값 | 허용 |
+|---|---|---|
+| M1 `ln(OR_MH)` 편향 | −0.0022 | \|편향\| < 0.01 |
+| M2 RBG 표준오차 / 표본표준편차 | 1.0113 | 0.97~1.03 |
+| M3 95% 구간 포함률 | 0.9528 | 0.94~0.96 |
+| M4 동질일 때 Breslow-Day 기각률 | 0.0513 | 0.04~0.06 |
+| M5 이질일 때 기각률 (역방향) | 1.0000 | > 0.80 |
+
+이 저장소에서 난수를 쓰는 유일한 곳이고, 그래서 seed 를 박았다([D16](DECISIONS.md), [D25](DECISIONS.md)).
+
+---
+
 ## 부록 A. 폴더 구조
 
 ```
 SPEC.md                         수집 전에 정한 목표·규칙·판정 기준 (1단계)
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
-DECISIONS.md                    판단 기록 21건 (버린 대안 포함)
+SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
+DECISIONS.md                    판단 기록 25건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서
   데이터점검.md                  원자료 점검 (식별 필드, 결측, 신고 구성)
   출처대조.md                    STEP 1 표 3 을 논문과 대조한 기록
   퀴즈문항.md                    문항 6개·정답·근거 (생성물, 손으로 고치지 않음)
-  트러블슈팅.md                  막혔던 지점 14가지와 조치
+  트러블슈팅.md                  막혔던 지점 16가지와 조치
 src/
   config.py                     약물·이상반응군·임계값 정의 (유일한 출처)
   openfda_client.py             API 호출, 응답 캐시, 404=0건 처리
@@ -460,17 +541,26 @@ src/
   verify_step1.py               저장된 표를 같은 PDF 로 재대조
   quiz_config.py                문항 문장과 판정 규칙 (정답은 없다)
   make_quiz_items.py            정답 산출 + 금지 표현 검사 → results/quiz_items.*
+  mantel_haenszel.py            층 합산·RBG 구간·Breslow-Day (표준 라이브러리만)
+  validate_mh.py                위 식의 몬테카를로 검산 (seed 20261204)
+  fetch_strata.py               층별 2x2 수집 (질의 360개)
+  analyze_strata.py             층 합산·C1~C5 판정
+  diagnose_comparator.py        신고자 유형 층화 진단 (질의 40개)
+  make_figures_strata.py        그림 8~9
 tests/
   test_disproportionality.py    계산·결과·README 회귀 테스트 27개
   selftest_mutations.py         위 테스트의 역방향 시험 21개
   test_quiz_items.py            문항·정답·출처 회귀 테스트 17개
   selftest_quiz_mutations.py    위 테스트의 역방향 시험 20개
+  test_strata.py                층 합산·검산·실패 기록 테스트 18개
+  selftest_strata_mutations.py  위 테스트의 역방향 시험 18개
 data/
   cache/                        openFDA 응답 287개 (질의 문자열·건수·수집시각)
   sources/step1_table3.json     STEP 1 표 3 (수치 + 인용문 + PDF sha256)
 results/                        counts / signals / summary / sensitivity / metadata /
-                                data_checks / quiz_items
-figures/                        fig1~fig7
+                                data_checks / quiz_items / strata_* /
+                                mh_validation / comparator_diagnosis
+figures/                        fig1~fig9
 ```
 
 ## 부록 B. 수치와 파일의 대응
@@ -487,6 +577,10 @@ figures/                        fig1~fig7
 | 모든 건수의 출처 질의 | `results/counts.json` → `analyses.*.queries`, `data/cache/*.json` |
 | 89.7% / 86.4%, 항목별 비율 (1절·8절) | `data/sources/step1_table3.json` → `rows.*` |
 | 문항 6개의 정답과 근거 (8절) | `results/quiz_items.json` → `items` |
+| C1~C5 판정, 음성 대조 변동 (9절) | `results/strata_summary.json` → `criteria` |
+| 층별 교차비 표 (9절) | `results/strata_mh.json` → `rows[].per_stratum` |
+| M1~M5 검산값, seed (9절) | `results/mh_validation.json` → `checks` |
+| 신고자 층화 0.874 (9절) | `results/comparator_diagnosis.json` |
 
 `tests/test_disproportionality.py` 의 README 대조 테스트가 이 대응을 자동으로 확인한다.
 README 의 숫자를 고치면 테스트가 FAIL 한다. 문항 쪽은 `tests/test_quiz_items.py` 가
@@ -497,6 +591,9 @@ README 의 숫자를 고치면 테스트가 FAIL 한다. 문항 쪽은 `tests/te
 - van Puijenbroek EP, et al. **A comparison of measures of disproportionality for signal detection in spontaneous reporting systems for adverse drug reactions.** Pharmacoepidemiol Drug Saf. 2002;11(1):3-10.
 - Evans SJ, Waller PC, Davis S. **Use of proportional reporting ratios (PRRs) for signal generation from spontaneous adverse drug reaction reports.** Pharmacoepidemiol Drug Saf. 2001;10(6):483-6.
 - Bate A, et al. **A Bayesian neural network method for adverse drug reaction signal generation.** Eur J Clin Pharmacol. 1998;54(4):315-21.
+- Mantel N, Haenszel W. **Statistical aspects of the analysis of data from retrospective studies of disease.** J Natl Cancer Inst. 1959;22(4):719-48.
+- Robins J, Breslow N, Greenland S. **Estimators of the Mantel-Haenszel variance consistent in both sparse data and large-strata limiting models.** Biometrics. 1986;42(2):311-23.
+- Breslow NE, Day NE. **Statistical Methods in Cancer Research, Volume I.** IARC Scientific Publications No. 32, 1980. 4.4절 (동질성 검정)
 - Norén GN, Hopstadius J, Bate A. **Shrinkage observed-to-expected ratios for robust and transparent large-scale pattern discovery.** Stat Methods Med Res. 2013;22(1):57-69.
 - Wilding JPH, Batterham RL, Calanna S, et al. **Once-Weekly Semaglutide in Adults with Overweight or Obesity.** N Engl J Med. 2021;384(11):989-1002. doi:10.1056/NEJMoa2032183 — 8절의 발생률 출처 (표 3)
 - openFDA. **Drug Adverse Event API reference.** https://open.fda.gov/apis/drug/event/
