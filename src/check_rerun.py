@@ -3,8 +3,9 @@
     python src/check_rerun.py
 
 하는 일
-    1. src/ 와 data/cache/ 를 임시 폴더로 복사한다.
-    2. 그 안에서 `fetch_counts.py --offline` 과 `analyze.py` 를 처음부터 다시 돌린다.
+    1. src/, data/cache/, data/sources/ 를 임시 폴더로 복사한다.
+    2. 그 안에서 `fetch_counts.py --offline`, `analyze.py`, `make_quiz_items.py` 를
+       처음부터 다시 돌린다.
        네트워크를 쓰지 않으므로 캐시에 담긴 2026-10-28 응답이 그대로 재사용된다.
        이때 PYTHONHASHSEED 를 저장소 결과를 만든 실행과 다른 값으로 준다. 이 분석에는 난수가
        없지만, set·dict 순회 순서가 결과에 섞여 있으면 해시 시드가 바뀔 때 드러난다.
@@ -36,7 +37,10 @@ for _s in (sys.stdout, sys.stderr):
 
 ROOT = Path(__file__).resolve().parents[1]
 BYTE_EQUAL = ["signals.json", "signals.csv", "summary.json",
-              "sensitivity_changes.csv", "metadata.json"]
+              "sensitivity_changes.csv", "metadata.json",
+              "quiz_items.json", "quiz_items.csv"]
+# results/ 밖의 산출물. 문항표 본문도 같아야 한다
+DOC_EQUAL = ["docs/퀴즈문항.md"]
 # 실행마다 당연히 달라지는 키. 이유를 적어 둔다.
 VOLATILE_META = {
     "n_http_this_run": "이번 실행에서 네트워크를 탄 횟수",
@@ -68,11 +72,15 @@ def main() -> int:
         tmp = Path(tmpdir)
         shutil.copytree(ROOT / "src", tmp / "src")
         shutil.copytree(ROOT / "data" / "cache", tmp / "data" / "cache")
+        shutil.copytree(ROOT / "data" / "sources", tmp / "data" / "sources")
+        shutil.copy2(ROOT / "SPEC_문항.md", tmp / "SPEC_문항.md")
         (tmp / "results").mkdir(parents=True, exist_ok=True)
+        (tmp / "docs").mkdir(parents=True, exist_ok=True)
 
         print(f"재실행 중 (캐시만 사용, 네트워크 없음, PYTHONHASHSEED={HASHSEED}) ...")
         run([sys.executable, "-I", "src/fetch_counts.py", "--offline"], tmp)
         run([sys.executable, "-I", "src/analyze.py"], tmp)
+        run([sys.executable, "-I", "src/make_quiz_items.py"], tmp)
 
         print("\n## 바이트 비교")
         for name in BYTE_EQUAL:
@@ -86,7 +94,19 @@ def main() -> int:
             ok &= same
             print(f"  [{'일치' if same else '불일치'}] {name}  {ha[:16]} / {hb[:16]}")
 
-        print("\n## counts.json")
+        print("\n## 문항표 (results/ 밖)")
+        for rel in DOC_EQUAL:
+            a, b = ROOT / rel, tmp / rel
+            if not b.exists():
+                print(f"  [실패] {rel}: 재실행 산출물이 없다")
+                ok = False
+                continue
+            ha, hb = sha256(a), sha256(b)
+            same = ha == hb
+            ok &= same
+            print(f"  [{'일치' if same else '불일치'}] {rel}  {ha[:16]} / {hb[:16]}")
+
+        print("## counts.json")
         old = json.loads((ROOT / "results" / "counts.json").read_text(encoding="utf-8"))
         new = json.loads((tmp / "results" / "counts.json").read_text(encoding="utf-8"))
         data_same = old["analyses"] == new["analyses"]
