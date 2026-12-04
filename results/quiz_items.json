@@ -1,0 +1,224 @@
+{
+ "generated_from": {
+  "faers": "results/signals.csv (analysis=primary, kind=study)",
+  "faers_last_updated": "2026-10-28",
+  "step1": {
+   "arm_drug": "semaglutide 2.4 mg once weekly, N = 1306",
+   "arm_placebo": "placebo, N = 655",
+   "authors": "Wilding JPH, Batterham RL, Calanna S, et al.",
+   "doi": "10.1056/NEJMoa2032183",
+   "journal": "N Engl J Med",
+   "note": "on-treatment period. 백분율은 논문에 인쇄된 값이다 (다시 계산하지 않았다).",
+   "pages": "989-1002",
+   "table": "Table 3. Adverse Events (p.998)",
+   "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity",
+   "volume": "384",
+   "year": 2021
+  },
+  "step1_pdf_sha256": "24b37b83695332ec56374e2d0d4745d149daa935e2140dbe3e6beb93050f706f"
+ },
+ "items": [
+  {
+   "answer": "X",
+   "basis": "step1",
+   "claim": "위고비 임상시험에서 이상반응을 보고한 사람의 비율은 위약군보다 크게 높았다.",
+   "evidence": {
+    "cut": 10.0,
+    "diff_pp": 3.3,
+    "drug_pct": 89.7,
+    "placebo_pct": 86.4
+   },
+   "faers_outcome": null,
+   "id": "Q1",
+   "plan_ref": "기획서 \"부작용 발생률 89.7%\"",
+   "row": "any_ae",
+   "rule": "diff_pp",
+   "source": "data/sources/step1_table3.json#rows.any_ae",
+   "teaches": "89.7% 는 \"어떤 이상반응이든 하나라도\" 기준이고, 위약군도 86.4% 다.",
+   "why": "전체 이상반응은 위고비군 89.7%, 위약군 86.4% 로 차이가 3.3%p 다. 기준으로 정한 10.0%p 보다 작다."
+  },
+  {
+   "answer": "O",
+   "basis": "step1",
+   "claim": "오심은 위고비군에서 위약군의 2배 이상 비율로 나타났다.",
+   "evidence": {
+    "cut": 2.0,
+    "drug_pct": 44.2,
+    "placebo_pct": 17.4,
+    "ratio": 2.54
+   },
+   "faers_outcome": null,
+   "id": "Q2",
+   "plan_ref": "기획서 방해요소 \"구토\"",
+   "row": "nausea",
+   "rule": "ratio",
+   "source": "data/sources/step1_table3.json#rows.nausea",
+   "teaches": "위장관 반응은 위약과 차이가 분명하다.",
+   "why": "오심은 위고비군 44.2%, 위약군 17.4% 로 2.54배다. 기준으로 정한 2.0배보다 크다."
+  },
+  {
+   "answer": "X",
+   "basis": "both",
+   "claim": "탈모는 위고비 임상시험(STEP 1) 이상반응 표에 오른 항목이다.",
+   "evidence": {
+    "faers": {
+     "n_drugs": 4,
+     "n_signal": 0,
+     "per_drug": {
+      "dulaglutide": {
+       "a": 434,
+       "ror": 0.516069,
+       "ror_lower": 0.469573,
+       "status": "no_signal"
+      },
+      "liraglutide": {
+       "a": 336,
+       "ror": 0.979512,
+       "ror_lower": 0.879668,
+       "status": "no_signal"
+      },
+      "semaglutide": {
+       "a": 1169,
+       "ror": 1.12978,
+       "ror_lower": 1.06633,
+       "status": "discordant"
+      },
+      "tirzepatide": {
+       "a": 3066,
+       "ror": 1.84072,
+       "ror_lower": 1.77567,
+       "status": "discordant"
+      }
+     }
+    },
+    "in_table": false
+   },
+   "faers_outcome": "alopecia",
+   "id": "Q3",
+   "plan_ref": "기획서 방해요소 \"탈모\"",
+   "row": "alopecia",
+   "rule": "in_table",
+   "source": "data/sources/step1_table3.json#rows.alopecia + results/signals.csv",
+   "teaches": "표 3 에 없고, 자발신고에서도 신호가 서지 않는다.",
+   "why": "탈모는 STEP 1 표 3 에 없다. 10% 이상 보고 항목도, 안전중점 항목도 아니다. 자발신고 쪽도 함께 보면, 자발신고에서 신호가 선 약은 4종 중 0종이다."
+  },
+  {
+   "answer": "X",
+   "basis": "step1",
+   "claim": "급성 신부전은 위고비군에서 위약군보다 더 많이 나타났다.",
+   "evidence": {
+    "drug_n": 3,
+    "drug_pct": 0.2,
+    "placebo_n": 2,
+    "placebo_pct": 0.3
+   },
+   "faers_outcome": null,
+   "id": "Q4",
+   "plan_ref": "기획서 방해요소 \"신부전\"",
+   "row": "acute_renal_failure",
+   "rule": "higher",
+   "source": "data/sources/step1_table3.json#rows.acute_renal_failure",
+   "teaches": "양쪽 모두 매우 드물고, 위약군이 오히려 조금 높다.",
+   "why": "급성 신부전은 위고비군 3명(0.2%), 위약군 2명(0.3%) 으로 위고비군이 더 많지 않다."
+  },
+  {
+   "answer": "O",
+   "basis": "both",
+   "claim": "담석증은 위고비군에서 위약군의 2배 이상 비율로 나타났다.",
+   "evidence": {
+    "cut": 2.0,
+    "drug_pct": 1.8,
+    "faers": {
+     "n_drugs": 4,
+     "n_signal": 4,
+     "per_drug": {
+      "dulaglutide": {
+       "a": 278,
+       "ror": 2.00411,
+       "ror_lower": 1.78062,
+       "status": "signal"
+      },
+      "liraglutide": {
+       "a": 386,
+       "ror": 6.86956,
+       "ror_lower": 6.21038,
+       "status": "signal"
+      },
+      "semaglutide": {
+       "a": 964,
+       "ror": 5.74763,
+       "ror_lower": 5.38943,
+       "status": "signal"
+      },
+      "tirzepatide": {
+       "a": 820,
+       "ror": 2.96208,
+       "ror_lower": 2.76329,
+       "status": "signal"
+      }
+     }
+    },
+    "placebo_pct": 0.6,
+    "ratio": 3.0
+   },
+   "faers_outcome": "cholelithiasis",
+   "id": "Q5",
+   "plan_ref": "기획서에 없던 항목",
+   "row": "cholelithiasis",
+   "rule": "ratio",
+   "source": "data/sources/step1_table3.json#rows.cholelithiasis + results/signals.csv",
+   "teaches": "기획서가 빠뜨렸지만 두 자료가 같은 방향을 가리킨다.",
+   "why": "담석증은 위고비군 1.8%, 위약군 0.6% 로 3.00배다. 기준으로 정한 2.0배보다 크다. 자발신고 쪽도 함께 보면, 자발신고에서 신호가 선 약은 4종 중 4종(세마글루타이드, 터제파타이드, 둘라글루타이드, 리라글루타이드)이다."
+  },
+  {
+   "answer": "X",
+   "basis": "faers",
+   "claim": "GLP-1 4종 모두에서 허가외 사용 신고가 다른 약보다 자주 올라온다.",
+   "evidence": {
+    "n_drugs": 4,
+    "n_signal": 1,
+    "per_drug": {
+     "dulaglutide": {
+      "a": 2128,
+      "ror": 0.449046,
+      "ror_lower": 0.430127,
+      "status": "no_signal"
+     },
+     "liraglutide": {
+      "a": 2250,
+      "ror": 1.20613,
+      "ror_lower": 1.15573,
+      "status": "discordant"
+     },
+     "semaglutide": {
+      "a": 13625,
+      "ror": 2.60483,
+      "ror_lower": 2.55828,
+      "status": "signal"
+     },
+     "tirzepatide": {
+      "a": 10379,
+      "ror": 1.12476,
+      "ror_lower": 1.10258,
+      "status": "discordant"
+     }
+    }
+   },
+   "faers_outcome": "off_label_use",
+   "id": "Q6",
+   "plan_ref": "기획서 \"비만 기준 미달 처방 68.9%, 오남용 심각\"",
+   "row": null,
+   "rule": "faers_signal_all",
+   "source": "results/signals.csv",
+   "teaches": "세마글루타이드 한 종만 신호가 서고 나머지 세 종은 서지 않는다.",
+   "why": "자발신고에서 신호가 선 약은 4종 중 1종(세마글루타이드)이다."
+  }
+ ],
+ "n_answer_o": 2,
+ "n_answer_x": 4,
+ "n_items": 6,
+ "thresholds": {
+  "diff_pp_cut": 10.0,
+  "ratio_cut": 2.0
+ }
+}
