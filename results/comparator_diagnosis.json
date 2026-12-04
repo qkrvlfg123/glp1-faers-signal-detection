@@ -1,0 +1,395 @@
+{
+ "criteria": {
+  "D1_closer_to_one": {
+   "ok": true,
+   "기준": "신고자 층화가 시기 층화보다 1 에 가까움"
+  },
+  "D2_fewer_false_signals": {
+   "ok": true,
+   "기준": "음성 대조 거짓 신호가 더 적음"
+  }
+ },
+ "hypothesis_supported": true,
+ "metadata": {
+  "config_fingerprint": "43b8cc70219888b4",
+  "faers_last_updated": "2026-10-28",
+  "layers": [
+   {
+    "codes": [
+     "5"
+    ],
+    "key": "consumer",
+    "label": "소비자 신고"
+   },
+   {
+    "codes": [
+     "1",
+     "2",
+     "3"
+    ],
+    "key": "professional",
+    "label": "의료전문가 신고"
+   }
+  ],
+  "n_queries": 40,
+  "qualification_field": "primarysource.qualification"
+ },
+ "n_neg_signals": {
+  "qual_strat": 0,
+  "time_strat": 1
+ },
+ "neg_control_median_ratio": {
+  "vs_primary_qual_strat": 0.8743170727273869,
+  "vs_primary_time_strat": 1.165061152426094
+ },
+ "rows": [
+  {
+   "bd_p": 1.443125130683145e-33,
+   "drug": "semaglutide",
+   "kind": "positive",
+   "or_mh_qual": 3.8644790151199664,
+   "or_mh_time": 4.749019206044027,
+   "outcome": "ctrl_pos_nausea_vomiting",
+   "per_layer": [
+    {
+     "a": 13965,
+     "b": 61065,
+     "c": 506375,
+     "d": 9094401,
+     "layer": "consumer",
+     "or": 4.107243226605802
+    },
+    {
+     "a": 4637,
+     "b": 29978,
+     "c": 451366,
+     "d": 9590824,
+     "layer": "professional",
+     "or": 3.286711013477075
+    }
+   ],
+   "qual_lower": 3.80338403022742,
+   "ror_primary": 4.19064,
+   "status_qual": "signal"
+  },
+  {
+   "bd_p": 0.8226810953925454,
+   "drug": "semaglutide",
+   "kind": "negative",
+   "or_mh_qual": 0.9866768720300416,
+   "or_mh_time": 1.240007946191781,
+   "outcome": "ctrl_neg_traffic_accident",
+   "per_layer": [
+    {
+     "a": 177,
+     "b": 74853,
+     "c": 22767,
+     "d": 9578009,
+     "layer": "consumer",
+     "or": 0.9947947592953995
+    },
+    {
+     "a": 52,
+     "b": 34563,
+     "c": 15711,
+     "d": 10026479,
+     "layer": "professional",
+     "or": 0.9601443534714337
+    }
+   ],
+   "qual_lower": 0.866315349831363,
+   "ror_primary": 1.03731,
+   "status_qual": "no_signal"
+  },
+  {
+   "bd_p": 0.29352158139142526,
+   "drug": "semaglutide",
+   "kind": "negative",
+   "or_mh_qual": 0.7709133736525944,
+   "or_mh_time": 1.1597953987871645,
+   "outcome": "ctrl_neg_tooth_fracture",
+   "per_layer": [
+    {
+     "a": 40,
+     "b": 74990,
+     "c": 6148,
+     "d": 9594628,
+     "layer": "consumer",
+     "or": 0.8324361270290387
+    },
+    {
+     "a": 7,
+     "b": 34608,
+     "c": 3741,
+     "d": 10038449,
+     "layer": "professional",
+     "or": 0.5427507679704213
+    }
+   ],
+   "qual_lower": 0.5787243610633468,
+   "ror_primary": 0.875779,
+   "status_qual": "no_signal"
+  },
+  {
+   "bd_p": 0.6786548060788212,
+   "drug": "tirzepatide",
+   "kind": "positive",
+   "or_mh_qual": 2.7160582916908105,
+   "or_mh_time": 3.4912070703022313,
+   "outcome": "ctrl_pos_nausea_vomiting",
+   "per_layer": [
+    {
+     "a": 21447,
+     "b": 142532,
+     "c": 498893,
+     "d": 9012934,
+     "layer": "consumer",
+     "or": 2.7183974433137847
+    },
+    {
+     "a": 1797,
+     "b": 14134,
+     "c": 454206,
+     "d": 9606668,
+     "layer": "professional",
+     "or": 2.689074938903159
+    }
+   ],
+   "qual_lower": 2.678224899583868,
+   "ror_primary": 3.01654,
+   "status_qual": "signal"
+  },
+  {
+   "bd_p": 0.0017910354603368336,
+   "drug": "tirzepatide",
+   "kind": "negative",
+   "or_mh_qual": 0.3584903725032124,
+   "or_mh_time": 0.48292683995000374,
+   "outcome": "ctrl_neg_traffic_accident",
+   "per_layer": [
+    {
+     "a": 132,
+     "b": 163847,
+     "c": 22812,
+     "d": 9489015,
+     "layer": "consumer",
+     "or": 0.33511449062413073
+    },
+    {
+     "a": 18,
+     "b": 15913,
+     "c": 15745,
+     "d": 10045129,
+     "layer": "professional",
+     "or": 0.7216610995517724
+    }
+   ],
+   "qual_lower": 0.3053287153942354,
+   "ror_primary": 0.416724,
+   "status_qual": "no_signal"
+  },
+  {
+   "bd_p": 0.15434255935020635,
+   "drug": "tirzepatide",
+   "kind": "negative",
+   "or_mh_qual": 0.23182192279572067,
+   "or_mh_time": 0.3958764171854901,
+   "outcome": "ctrl_neg_tooth_fracture",
+   "per_layer": [
+    {
+     "a": 23,
+     "b": 163956,
+     "c": 6165,
+     "d": 9505662,
+     "layer": "consumer",
+     "or": 0.21629665759830288
+    },
+    {
+     "a": 3,
+     "b": 15928,
+     "c": 3745,
+     "d": 10057129,
+     "layer": "professional",
+     "or": 0.5058039381489063
+    }
+   ],
+   "qual_lower": 0.1577395548456984,
+   "ror_primary": 0.293151,
+   "status_qual": "no_signal"
+  },
+  {
+   "bd_p": 0.10648256007310908,
+   "drug": "dulaglutide",
+   "kind": "positive",
+   "or_mh_qual": 2.8014770220153085,
+   "or_mh_time": 3.532647337876092,
+   "outcome": "ctrl_pos_nausea_vomiting",
+   "per_layer": [
+    {
+     "a": 9891,
+     "b": 63311,
+     "c": 510449,
+     "d": 9092155,
+     "layer": "consumer",
+     "or": 2.7827583979798574
+    },
+    {
+     "a": 1756,
+     "b": 12763,
+     "c": 454247,
+     "d": 9608039,
+     "layer": "professional",
+     "or": 2.910143681701587
+    }
+   ],
+   "qual_lower": 2.746945327099612,
+   "ror_primary": 3.24209,
+   "status_qual": "signal"
+  },
+  {
+   "bd_p": 0.31247738717284,
+   "drug": "dulaglutide",
+   "kind": "negative",
+   "or_mh_qual": 0.7931977883718643,
+   "or_mh_time": 1.0457571238672703,
+   "outcome": "ctrl_neg_traffic_accident",
+   "per_layer": [
+    {
+     "a": 142,
+     "b": 73060,
+     "c": 22802,
+     "d": 9579802,
+     "layer": "consumer",
+     "or": 0.8165678336407881
+    },
+    {
+     "a": 14,
+     "b": 14505,
+     "c": 15749,
+     "d": 10046537,
+     "layer": "professional",
+     "or": 0.6157064562177134
+    }
+   ],
+   "qual_lower": 0.6776052804793231,
+   "ror_primary": 0.89285,
+   "status_qual": "no_signal"
+  },
+  {
+   "bd_p": 0.0661124004796313,
+   "drug": "dulaglutide",
+   "kind": "negative",
+   "or_mh_qual": 0.5536866058607337,
+   "or_mh_time": 0.6942308337186462,
+   "outcome": "ctrl_neg_tooth_fracture",
+   "per_layer": [
+    {
+     "a": 23,
+     "b": 73179,
+     "c": 6165,
+     "d": 9596439,
+     "layer": "consumer",
+     "or": 0.4892359830005876
+    },
+    {
+     "a": 6,
+     "b": 14513,
+     "c": 3742,
+     "d": 10058544,
+     "layer": "professional",
+     "or": 1.1112848455998259
+    }
+   ],
+   "qual_lower": 0.38451075060376394,
+   "ror_primary": 0.638595,
+   "status_qual": "no_signal"
+  },
+  {
+   "bd_p": 1.6616574498240314e-25,
+   "drug": "liraglutide",
+   "kind": "positive",
+   "or_mh_qual": 3.2582375327469606,
+   "or_mh_time": 3.3494335796754795,
+   "outcome": "ctrl_pos_nausea_vomiting",
+   "per_layer": [
+    {
+     "a": 3666,
+     "b": 17788,
+     "c": 516674,
+     "d": 9137678,
+     "layer": "consumer",
+     "or": 3.6448913100827043
+    },
+    {
+     "a": 1473,
+     "b": 12056,
+     "c": 454530,
+     "d": 9608746,
+     "layer": "professional",
+     "or": 2.5828766605071873
+    }
+   ],
+   "qual_lower": 3.162863632367022,
+   "ror_primary": 3.3447,
+   "status_qual": "signal"
+  },
+  {
+   "bd_p": 0.6293340852588265,
+   "drug": "liraglutide",
+   "kind": "negative",
+   "or_mh_qual": 1.1808203981795486,
+   "or_mh_time": 1.22933849207545,
+   "outcome": "ctrl_neg_traffic_accident",
+   "per_layer": [
+    {
+     "a": 58,
+     "b": 21396,
+     "c": 22886,
+     "d": 9631466,
+     "layer": "consumer",
+     "or": 1.140822049748657
+    },
+    {
+     "a": 27,
+     "b": 13502,
+     "c": 15736,
+     "d": 10047540,
+     "layer": "professional",
+     "or": 1.2768240589787787
+    }
+   ],
+   "qual_lower": 0.954193795840647,
+   "ror_primary": 1.21929,
+   "status_qual": "no_signal"
+  },
+  {
+   "bd_p": 0.9732156761315744,
+   "drug": "liraglutide",
+   "kind": "negative",
+   "or_mh_qual": 0.5859683364308336,
+   "or_mh_time": 0.6594365434603267,
+   "outcome": "ctrl_neg_tooth_fracture",
+   "per_layer": [
+    {
+     "a": 8,
+     "b": 21446,
+     "c": 6180,
+     "d": 9648172,
+     "layer": "consumer",
+     "or": 0.5823716796638626
+    },
+    {
+     "a": 3,
+     "b": 13526,
+     "c": 3745,
+     "d": 10059531,
+     "layer": "professional",
+     "or": 0.5957688372312474
+    }
+   ],
+   "qual_lower": 0.32436617495720355,
+   "ror_primary": 0.674788,
+   "status_qual": "no_signal"
+  }
+ ]
+}

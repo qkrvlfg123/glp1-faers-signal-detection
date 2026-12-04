@@ -1,0 +1,38 @@
+{
+ "all_criteria_passed": false,
+ "criteria": {
+  "C1_neg_controls_no_signal_mh": {
+   "ok": false,
+   "기준": "음성 대조 8칸 모두 신호 아님"
+  },
+  "C2_neg_control_shift_within_10pct": {
+   "ok": false,
+   "value": 1.165061152426094,
+   "기준": "0.90 ~ 1.10"
+  },
+  "C3_recent_shift_exceeds_10pct": {
+   "ok": true,
+   "value": 1.1643034107803534,
+   "기준": "> 1.10 (보정 전에는 흔들렸다)"
+  },
+  "C4_pos_controls_signal_mh": {
+   "ok": true,
+   "기준": "양성 대조 4칸 모두 신호"
+  },
+  "C5_strata_sum_equals_primary": {
+   "mismatch": [],
+   "n_mismatch": 0,
+   "ok": true,
+   "기준": "층 합계 a = 1단계 a"
+  }
+ },
+ "faers_last_updated": "2026-10-28",
+ "n_cells": 68,
+ "n_heterogeneous": 51,
+ "n_signal_mh": 46,
+ "n_signal_primary": 35,
+ "n_strata": 4,
+ "n_study_cells": 56,
+ "neg_control_median_ratio_mh_vs_primary": 1.165061152426094,
+ "neg_control_median_ratio_recent_vs_primary": 1.1643034107803534
+}
