@@ -1,0 +1,546 @@
+{
+ "built_by": "src/build_step1_source.py",
+ "citation": {
+  "arm_drug": "semaglutide 2.4 mg once weekly, N = 1306",
+  "arm_placebo": "placebo, N = 655",
+  "authors": "Wilding JPH, Batterham RL, Calanna S, et al.",
+  "doi": "10.1056/NEJMoa2032183",
+  "journal": "N Engl J Med",
+  "note": "on-treatment period. 백분율은 논문에 인쇄된 값이다 (다시 계산하지 않았다).",
+  "pages": "989-1002",
+  "table": "Table 3. Adverse Events (p.998)",
+  "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity",
+  "volume": "384",
+  "year": 2021
+ },
+ "n_drug": 1306,
+ "n_placebo": 655,
+ "rows": {
+  "abdominal_pain": {
+   "drug": {
+    "events": 175,
+    "n": 130,
+    "pct": 10.0,
+    "per_100_person_yr": 10.3
+   },
+   "in_table": true,
+   "label_en": "Abdominal pain",
+   "label_ko": "복통",
+   "placebo": {
+    "events": 41,
+    "n": 36,
+    "pct": 5.5,
+    "per_100_person_yr": 4.9
+   },
+   "quote": "Abdominal pain 130 (10.0) 175 10.3 36 (5.5) 41 4.9"
+  },
+  "acute_pancreatitis": {
+   "drug": {
+    "events": 3,
+    "n": 3,
+    "pct": 0.2,
+    "per_100_person_yr": 0.2
+   },
+   "in_table": true,
+   "label_en": "Acute pancreatitis",
+   "label_ko": "급성 췌장염",
+   "placebo": {
+    "events": 0,
+    "n": 0,
+    "pct": null,
+    "per_100_person_yr": null
+   },
+   "quote": "Acute pancreatitis** 3 (0.2) 3 0.2 0 — —"
+  },
+  "acute_renal_failure": {
+   "drug": {
+    "events": 4,
+    "n": 3,
+    "pct": 0.2,
+    "per_100_person_yr": 0.2
+   },
+   "in_table": true,
+   "label_en": "Acute renal failure",
+   "label_ko": "급성 신부전",
+   "placebo": {
+    "events": 2,
+    "n": 2,
+    "pct": 0.3,
+    "per_100_person_yr": 0.2
+   },
+   "quote": "Acute renal failure 3 (0.2) 4 0.2 2 (0.3) 2 0.2"
+  },
+  "allergic": {
+   "drug": {
+    "events": 108,
+    "n": 96,
+    "pct": 7.4,
+    "per_100_person_yr": 6.3
+   },
+   "in_table": true,
+   "label_en": "Allergic reactions",
+   "label_ko": "알레르기 반응",
+   "placebo": {
+    "events": 63,
+    "n": 54,
+    "pct": 8.2,
+    "per_100_person_yr": 7.6
+   },
+   "quote": "Allergic reactions 96 (7.4) 108 6.3 54 (8.2) 63 7.6"
+  },
+  "alopecia": {
+   "drug": null,
+   "in_table": false,
+   "label_en": null,
+   "label_ko": "탈모",
+   "placebo": null,
+   "quote": "표 3 에 해당 행이 없다 (10% 이상 보고 항목도, 안전중점 항목도 아니다)"
+  },
+  "any_ae": {
+   "drug": {
+    "events": 9658,
+    "n": 1171,
+    "pct": 89.7,
+    "per_100_person_yr": 566.1
+   },
+   "in_table": true,
+   "label_en": "Any adverse event",
+   "label_ko": "전체 이상반응",
+   "placebo": {
+    "events": 3302,
+    "n": 566,
+    "pct": 86.4,
+    "per_100_person_yr": 398.0
+   },
+   "quote": "Any adverse event 1171 (89.7) 9658 566.1 566 (86.4) 3302 398.0"
+  },
+  "cardiovascular": {
+   "drug": {
+    "events": 134,
+    "n": 107,
+    "pct": 8.2,
+    "per_100_person_yr": 7.2
+   },
+   "in_table": true,
+   "label_en": "Cardiovascular disorders",
+   "label_ko": "심혈관",
+   "placebo": {
+    "events": 96,
+    "n": 75,
+    "pct": 11.5,
+    "per_100_person_yr": 10.5
+   },
+   "quote": "Cardiovascular disorders† 107 (8.2) 134 7.2 75 (11.5) 96 10.5"
+  },
+  "cholecystitis": {
+   "drug": null,
+   "in_table": false,
+   "label_en": null,
+   "label_ko": "담낭염",
+   "placebo": null,
+   "quote": "표 3 에 해당 행이 없다 (10% 이상 보고 항목도, 안전중점 항목도 아니다)"
+  },
+  "cholelithiasis": {
+   "drug": {
+    "events": 24,
+    "n": 23,
+    "pct": 1.8,
+    "per_100_person_yr": 1.4
+   },
+   "in_table": true,
+   "label_en": "Cholelithiasis",
+   "label_ko": "담석증",
+   "placebo": {
+    "events": 4,
+    "n": 4,
+    "pct": 0.6,
+    "per_100_person_yr": 0.5
+   },
+   "quote": "Cholelithiasis 23 (1.8) 24 1.4 4 (0.6) 4 0.5"
+  },
+  "constipation": {
+   "drug": {
+    "events": 390,
+    "n": 306,
+    "pct": 23.4,
+    "per_100_person_yr": 22.9
+   },
+   "in_table": true,
+   "label_en": "Constipation",
+   "label_ko": "변비",
+   "placebo": {
+    "events": 73,
+    "n": 62,
+    "pct": 9.5,
+    "per_100_person_yr": 8.8
+   },
+   "quote": "Constipation 306 (23.4) 390 22.9 62 (9.5) 73 8.8"
+  },
+  "depression": {
+   "drug": null,
+   "in_table": false,
+   "label_en": null,
+   "label_ko": "우울",
+   "placebo": null,
+   "quote": "표 3 에 해당 행이 없다 (10% 이상 보고 항목도, 안전중점 항목도 아니다)"
+  },
+  "diarrhea": {
+   "drug": {
+    "events": 766,
+    "n": 412,
+    "pct": 31.5,
+    "per_100_person_yr": 44.9
+   },
+   "in_table": true,
+   "label_en": "Diarrhea",
+   "label_ko": "설사",
+   "placebo": {
+    "events": 138,
+    "n": 104,
+    "pct": 15.9,
+    "per_100_person_yr": 16.6
+   },
+   "quote": "Diarrhea 412 (31.5) 766 44.9 104 (15.9) 138 16.6"
+  },
+  "discontinuation_gi": {
+   "drug": {
+    "events": 78,
+    "n": 59,
+    "pct": 4.5,
+    "per_100_person_yr": 4.6
+   },
+   "in_table": true,
+   "label_en": "Gastrointestinal disorders",
+   "label_ko": "위장관 이상반응으로 투여 중단",
+   "placebo": {
+    "events": 5,
+    "n": 5,
+    "pct": 0.8,
+    "per_100_person_yr": 0.6
+   },
+   "quote": "Gastrointestinal disorders 59 (4.5) 78 4.6 5 (0.8) 5 0.6"
+  },
+  "dyspepsia": {
+   "drug": {
+    "events": 179,
+    "n": 135,
+    "pct": 10.3,
+    "per_100_person_yr": 10.5
+   },
+   "in_table": true,
+   "label_en": "Dyspepsia",
+   "label_ko": "소화불량",
+   "placebo": {
+    "events": 30,
+    "n": 23,
+    "pct": 3.5,
+    "per_100_person_yr": 3.6
+   },
+   "quote": "Dyspepsia 135 (10.3) 179 10.5 23 (3.5) 30 3.6"
+  },
+  "fatal": {
+   "drug": {
+    "events": 1,
+    "n": 1,
+    "pct": 0.1,
+    "per_100_person_yr": 0.1
+   },
+   "in_table": true,
+   "label_en": "Fatal events",
+   "label_ko": "사망",
+   "placebo": {
+    "events": 3,
+    "n": 1,
+    "pct": 0.2,
+    "per_100_person_yr": 0.3
+   },
+   "quote": "Fatal events†‡ 1 (0.1) 1 0.1 1 (0.2) 3 0.3"
+  },
+  "gallbladder": {
+   "drug": {
+    "events": 42,
+    "n": 34,
+    "pct": 2.6,
+    "per_100_person_yr": 2.5
+   },
+   "in_table": true,
+   "label_en": "Gallbladder-related disorders",
+   "label_ko": "담낭 관련",
+   "placebo": {
+    "events": 8,
+    "n": 8,
+    "pct": 1.2,
+    "per_100_person_yr": 1.0
+   },
+   "quote": "Gallbladder-related disorders 34 (2.6) 42 2.5 8 (1.2) 8 1.0"
+  },
+  "gastroparesis": {
+   "drug": null,
+   "in_table": false,
+   "label_en": null,
+   "label_ko": "위배출지연",
+   "placebo": null,
+   "quote": "표 3 에 해당 행이 없다 (10% 이상 보고 항목도, 안전중점 항목도 아니다)"
+  },
+  "gi_disorders": {
+   "drug": {
+    "events": 4309,
+    "n": 969,
+    "pct": 74.2,
+    "per_100_person_yr": 252.6
+   },
+   "in_table": true,
+   "label_en": "Gastrointestinal disorders",
+   "label_ko": "위장관 이상반응 (안전중점)",
+   "placebo": {
+    "events": 739,
+    "n": 314,
+    "pct": 47.9,
+    "per_100_person_yr": 89.1
+   },
+   "quote": "Gastrointestinal disorders‖ 969 (74.2) 4309 252.6 314 (47.9) 739 89.1"
+  },
+  "headache": {
+   "drug": {
+    "events": 387,
+    "n": 198,
+    "pct": 15.2,
+    "per_100_person_yr": 22.7
+   },
+   "in_table": true,
+   "label_en": "Headache",
+   "label_ko": "두통",
+   "placebo": {
+    "events": 104,
+    "n": 80,
+    "pct": 12.2,
+    "per_100_person_yr": 12.5
+   },
+   "quote": "Headache 198 (15.2) 387 22.7 80 (12.2) 104 12.5"
+  },
+  "hepatic": {
+   "drug": {
+    "events": 37,
+    "n": 31,
+    "pct": 2.4,
+    "per_100_person_yr": 2.2
+   },
+   "in_table": true,
+   "label_en": "Hepatic disorders",
+   "label_ko": "간",
+   "placebo": {
+    "events": 24,
+    "n": 20,
+    "pct": 3.1,
+    "per_100_person_yr": 2.9
+   },
+   "quote": "Hepatic disorders 31 (2.4) 37 2.2 20 (3.1) 24 2.9"
+  },
+  "hepatobiliary": {
+   "drug": {
+    "events": 40,
+    "n": 33,
+    "pct": 2.5,
+    "per_100_person_yr": 2.3
+   },
+   "in_table": true,
+   "label_en": "Hepatobiliary disorders",
+   "label_ko": "간담도",
+   "placebo": {
+    "events": 5,
+    "n": 5,
+    "pct": 0.8,
+    "per_100_person_yr": 0.6
+   },
+   "quote": "Hepatobiliary disorders‖ 33 (2.5) 40 2.3 5 (0.8) 5 0.6"
+  },
+  "hypoglycemia": {
+   "drug": {
+    "events": 15,
+    "n": 8,
+    "pct": 0.6,
+    "per_100_person_yr": 0.9
+   },
+   "in_table": true,
+   "label_en": "Hypoglycemia",
+   "label_ko": "저혈당",
+   "placebo": {
+    "events": 7,
+    "n": 5,
+    "pct": 0.8,
+    "per_100_person_yr": 0.8
+   },
+   "quote": "Hypoglycemia 8 (0.6) 15 0.9 5 (0.8) 7 0.8"
+  },
+  "injection_site": {
+   "drug": {
+    "events": 99,
+    "n": 65,
+    "pct": 5.0,
+    "per_100_person_yr": 5.8
+   },
+   "in_table": true,
+   "label_en": "Injection-site reactions",
+   "label_ko": "주사부위 반응",
+   "placebo": {
+    "events": 82,
+    "n": 44,
+    "pct": 6.7,
+    "per_100_person_yr": 9.9
+   },
+   "quote": "Injection-site reactions 65 (5.0) 99 5.8 44 (6.7) 82 9.9"
+  },
+  "malignant_neoplasms": {
+   "drug": {
+    "events": 14,
+    "n": 14,
+    "pct": 1.1,
+    "per_100_person_yr": 0.8
+   },
+   "in_table": true,
+   "label_en": "Malignant neoplasms",
+   "label_ko": "악성 신생물",
+   "placebo": {
+    "events": 7,
+    "n": 7,
+    "pct": 1.1,
+    "per_100_person_yr": 0.8
+   },
+   "quote": "Malignant neoplasms† 14 (1.1) 14 0.8 7 (1.1) 7 0.8"
+  },
+  "nasopharyngitis": {
+   "drug": {
+    "events": 480,
+    "n": 281,
+    "pct": 21.5,
+    "per_100_person_yr": 28.1
+   },
+   "in_table": true,
+   "label_en": "Nasopharyngitis",
+   "label_ko": "코인두염",
+   "placebo": {
+    "events": 216,
+    "n": 133,
+    "pct": 20.3,
+    "per_100_person_yr": 26.0
+   },
+   "quote": "Nasopharyngitis 281 (21.5) 480 28.1 133 (20.3) 216 26.0"
+  },
+  "nausea": {
+   "drug": {
+    "events": 1068,
+    "n": 577,
+    "pct": 44.2,
+    "per_100_person_yr": 62.6
+   },
+   "in_table": true,
+   "label_en": "Nausea",
+   "label_ko": "오심",
+   "placebo": {
+    "events": 146,
+    "n": 114,
+    "pct": 17.4,
+    "per_100_person_yr": 17.6
+   },
+   "quote": "Nausea 577 (44.2) 1068 62.6 114 (17.4) 146 17.6"
+  },
+  "off_label_use": {
+   "drug": null,
+   "in_table": false,
+   "label_en": null,
+   "label_ko": "허가외 사용",
+   "placebo": null,
+   "quote": "표 3 에 해당 행이 없다 (10% 이상 보고 항목도, 안전중점 항목도 아니다)"
+  },
+  "psychiatric": {
+   "drug": {
+    "events": 160,
+    "n": 124,
+    "pct": 9.5,
+    "per_100_person_yr": 9.4
+   },
+   "in_table": true,
+   "label_en": "Psychiatric disorders",
+   "label_ko": "정신질환",
+   "placebo": {
+    "events": 113,
+    "n": 83,
+    "pct": 12.7,
+    "per_100_person_yr": 13.6
+   },
+   "quote": "Psychiatric disorders‖ 124 (9.5) 160 9.4 83 (12.7) 113 13.6"
+  },
+  "serious_ae": {
+   "drug": {
+    "events": 164,
+    "n": 128,
+    "pct": 9.8,
+    "per_100_person_yr": 9.6
+   },
+   "in_table": true,
+   "label_en": "Serious adverse events",
+   "label_ko": "중대한 이상반응",
+   "placebo": {
+    "events": 53,
+    "n": 42,
+    "pct": 6.4,
+    "per_100_person_yr": 6.4
+   },
+   "quote": "Serious adverse events 128 (9.8) 164 9.6 42 (6.4) 53 6.4"
+  },
+  "suicidal_ideation": {
+   "drug": null,
+   "in_table": false,
+   "label_en": null,
+   "label_ko": "자살생각",
+   "placebo": null,
+   "quote": "표 3 에 해당 행이 없다 (10% 이상 보고 항목도, 안전중점 항목도 아니다)"
+  },
+  "thyroid_neoplasm": {
+   "drug": null,
+   "in_table": false,
+   "label_en": null,
+   "label_ko": "갑상선 종양",
+   "placebo": null,
+   "quote": "표 3 에 해당 행이 없다 (10% 이상 보고 항목도, 안전중점 항목도 아니다)"
+  },
+  "uri": {
+   "drug": {
+    "events": 158,
+    "n": 114,
+    "pct": 8.7,
+    "per_100_person_yr": 9.3
+   },
+   "in_table": true,
+   "label_en": "Upper respiratory tract infection",
+   "label_ko": "상기도 감염",
+   "placebo": {
+    "events": 116,
+    "n": 80,
+    "pct": 12.2,
+    "per_100_person_yr": 14.0
+   },
+   "quote": "Upper respiratory tract infection 114 (8.7) 158 9.3 80 (12.2) 116 14.0"
+  },
+  "vomiting": {
+   "drug": {
+    "events": 636,
+    "n": 324,
+    "pct": 24.8,
+    "per_100_person_yr": 37.3
+   },
+   "in_table": true,
+   "label_en": "Vomiting",
+   "label_ko": "구토",
+   "placebo": {
+    "events": 52,
+    "n": 43,
+    "pct": 6.6,
+    "per_100_person_yr": 6.3
+   },
+   "quote": "Vomiting 324 (24.8) 636 37.3 43 (6.6) 52 6.3"
+  }
+ },
+ "source_pdf_bytes": 482854,
+ "source_pdf_sha256": "24b37b83695332ec56374e2d0d4745d149daa935e2140dbe3e6beb93050f706f"
+}
