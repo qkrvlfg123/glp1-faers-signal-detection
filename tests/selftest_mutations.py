@@ -36,11 +36,15 @@ RERUN_RUNNER = ("재실행", "src/check_rerun.py")
 
 # --------------------------------------------------------------------------- 바꾸는 방법
 
-def patch_text(tmp: Path, rel: str, old: str, new: str) -> None:
+def patch_text(tmp: Path, rel: str, old: str, new: str, all_: bool = False) -> None:
+    """파일 안의 문자열을 바꾼다. all_=False 면 바꿀 대상이 정확히 1개여야 한다."""
     p = tmp / rel
     src = p.read_text(encoding="utf-8")
     n = src.count(old)
-    assert n == 1, f"{rel}: 바꿀 대상이 1개가 아니다 ({n}개)"
+    if all_:
+        assert n >= 1, f"{rel}: 바꿀 대상이 없다"
+    else:
+        assert n == 1, f"{rel}: 바꿀 대상이 1개가 아니다 ({n}개)"
     p.write_text(src.replace(old, new), encoding="utf-8", newline="\n")
 
 
@@ -183,11 +187,11 @@ def m_readme_ror(tmp):
     rows = list(csv.DictReader(open(tmp / "results" / "signals.csv", encoding="utf-8")))
     r = find_row(rows, "primary", "semaglutide", "gastric_emptying")
     shown = f"{float(r['ror']):.2f}"
-    patch_text(tmp, "README.md", shown, "12.34")
+    patch_text(tmp, "README.md", shown, "12.34", all_=True)
 
 
 def m_readme_date(tmp):
-    patch_text(tmp, "README.md", "2026-10-28", "2026-09-30")
+    patch_text(tmp, "README.md", "2026-10-28", "2026-09-30", all_=True)
 
 
 def m_rerun_nondeterministic(tmp):
