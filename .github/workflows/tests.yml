@@ -1,0 +1,31 @@
+# 계산 테스트 · 역방향 시험 · 재실행 일치 확인을 자동 실행.
+# 전부 data/cache/ 의 응답만 쓰므로 네트워크를 타지 않고, 표준 라이브러리만 있으면 된다.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 캐시만으로 분석 재생성 (네트워크 없음)
+        run: |
+          python -I src/fetch_counts.py --offline
+          python -I src/analyze.py
+      - name: 계산·결과·README 회귀 테스트
+        run: python -I tests/test_disproportionality.py
+      - name: 재실행 일치 (결과 파일 sha256 비교)
+        run: python -I src/check_rerun.py
+      - name: 역방향 시험 (테스트가 어긋남을 잡는지)
+        run: python -I tests/selftest_mutations.py
