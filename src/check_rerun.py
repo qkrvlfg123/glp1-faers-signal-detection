@@ -6,6 +6,8 @@
     1. src/ 와 data/cache/ 를 임시 폴더로 복사한다.
     2. 그 안에서 `fetch_counts.py --offline` 과 `analyze.py` 를 처음부터 다시 돌린다.
        네트워크를 쓰지 않으므로 캐시에 담긴 2026-10-28 응답이 그대로 재사용된다.
+       이때 PYTHONHASHSEED 를 저장소 결과를 만든 실행과 다른 값으로 준다. 이 분석에는 난수가
+       없지만, set·dict 순회 순서가 결과에 섞여 있으면 해시 시드가 바뀔 때 드러난다.
     3. 새로 만든 results/ 파일과 저장소의 results/ 파일을 sha256 으로 비교한다.
 
 counts.json 은 "이번 실행에서 네트워크를 몇 번 탔는지"를 메타에 적는다.
@@ -46,8 +48,12 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# 저장소의 results/ 를 만든 실행과 일부러 다른 값. 같은 값이면 순서 의존을 못 잡는다
+HASHSEED = "424242"
+
+
 def run(cmd: list[str], cwd: Path) -> None:
-    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONHASHSEED=HASHSEED)
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
@@ -64,7 +70,7 @@ def main() -> int:
         shutil.copytree(ROOT / "data" / "cache", tmp / "data" / "cache")
         (tmp / "results").mkdir(parents=True, exist_ok=True)
 
-        print("재실행 중 (캐시만 사용, 네트워크 없음) ...")
+        print(f"재실행 중 (캐시만 사용, 네트워크 없음, PYTHONHASHSEED={HASHSEED}) ...")
         run([sys.executable, "-I", "src/fetch_counts.py", "--offline"], tmp)
         run([sys.executable, "-I", "src/analyze.py"], tmp)
 
