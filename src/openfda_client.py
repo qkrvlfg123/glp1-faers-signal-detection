@@ -1,0 +1,163 @@
+"""openFDA Drug Adverse Event API 클라이언트 — 신고 건수 조회와 응답 캐시.
+
+표준 라이브러리만 쓴다.
+
+세는 값은 질의에 걸린 **신고 건수**(`meta.results.total`) 하나다.
+openFDA 는 결과가 0건이면 HTTP 404 를 준다. 이것은 오류가 아니라 "0건"이므로 0 으로 바꿔 돌려준다.
+오류와 0건을 구분하기 위해 캐시 파일에 `http_status` 를 같이 남긴다.
+
+캐시
+----
+질의 문자열의 sha256 앞 16자를 파일명으로 `data/cache/<hash>.json` 에 저장한다.
+한 번 받은 질의는 다시 네트워크를 타지 않는다. 그래서
+
+* 두 번째 실행은 네트워크 없이 끝나고, 같은 수치가 나온다.
+* FAERS 는 매일 누적되므로, 캐시를 지우고 다시 받으면 수치가 달라진다.
+  수집일을 캐시와 `results/metadata.json` 양쪽에 남겨 어느 시점의 DB 인지 알 수 있게 한다.
+
+호출 제한
+--------
+API 키 없이 분당 240회 · 일 1,000회. 호출 사이에 `MIN_INTERVAL` 초를 둔다.
+429/5xx 는 지수적으로 기다렸다가 최대 `MAX_RETRY` 회 다시 시도한다.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+BASE_URL = "https://api.fda.gov/drug/event.json"
+USER_AGENT = "glp1-faers-signal-detection/1.0 (+openFDA public API)"
+MIN_INTERVAL = 0.30     # 초. 분당 240회 제한의 절반 수준
+MAX_RETRY = 4
+TIMEOUT = 90
+
+
+class OpenFDAError(RuntimeError):
+    pass
+
+
+def cache_key(search: str) -> str:
+    return hashlib.sha256(search.encode("utf-8")).hexdigest()[:16]
+
+
+class OpenFDAClient:
+    def __init__(self, cache_dir: str | Path, offline: bool = False):
+        self.cache_dir = Path(cache_dir)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.offline = offline
+        self.n_http = 0         # 이번 실행에서 실제로 네트워크를 탄 횟수
+        self.n_cached = 0
+        self.last_updated: str | None = None    # API 가 알려주는 DB 갱신일
+        self._last_call = 0.0
+
+    # ------------------------------------------------------------------ 공개
+
+    def count(self, search: str) -> int:
+        """`search` 질의에 걸린 신고 건수. 캐시가 있으면 캐시에서 읽는다."""
+        rec = self._load(search)
+        if rec is None:
+            if self.offline:
+                raise OpenFDAError(
+                    f"캐시에 없는 질의인데 offline 모드다: {search}\n"
+                    f"  (파일: {self._path(search)})")
+            rec = self._fetch(search)
+            self._save(search, rec)
+            self.n_http += 1
+        else:
+            self.n_cached += 1
+        if rec.get("api_last_updated"):
+            self.last_updated = rec["api_last_updated"]
+        return int(rec["total"])
+
+    # ------------------------------------------------------------------ 내부
+
+    def _path(self, search: str) -> Path:
+        return self.cache_dir / f"{cache_key(search)}.json"
+
+    def _load(self, search: str) -> dict | None:
+        p = self._path(search)
+        if not p.exists():
+            return None
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        if rec.get("search") != search:          # 해시 충돌 방어
+            raise OpenFDAError(f"캐시 파일의 질의가 다르다: {p}")
+        return rec
+
+    def _save(self, search: str, rec: dict) -> None:
+        self._path(search).write_text(
+            json.dumps(rec, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8", newline="\n")
+
+    def _throttle(self) -> None:
+        gap = time.monotonic() - self._last_call
+        if gap < MIN_INTERVAL:
+            time.sleep(MIN_INTERVAL - gap)
+        self._last_call = time.monotonic()
+
+    def _fetch(self, search: str) -> dict:
+        url = BASE_URL + "?" + urllib.parse.urlencode({"search": search, "limit": 1})
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        delay = 2.0
+        for attempt in range(1, MAX_RETRY + 1):
+            self._throttle()
+            try:
+                with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                meta = body.get("meta", {})
+                return {
+                    "search": search,
+                    "total": int(meta.get("results", {}).get("total", 0)),
+                    "http_status": 200,
+                    "api_last_updated": meta.get("last_updated"),
+                    "fetched_at": _now(),
+                }
+            except urllib.error.HTTPError as e:
+                if e.code == 404:        # 결과 0건
+                    return {
+                        "search": search,
+                        "total": 0,
+                        "http_status": 404,
+                        "api_last_updated": None,
+                        "fetched_at": _now(),
+                    }
+                if e.code in (429, 500, 502, 503, 504) and attempt < MAX_RETRY:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                raise OpenFDAError(f"HTTP {e.code} / {search}") from e
+            except (urllib.error.URLError, TimeoutError) as e:
+                if attempt < MAX_RETRY:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                raise OpenFDAError(f"네트워크 실패 / {search}") from e
+        raise OpenFDAError(f"재시도 소진 / {search}")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# --------------------------------------------------------------------------- 질의 문자열 만들기
+
+def q_and(*parts: str) -> str:
+    return " AND ".join(f"({p})" for p in parts if p)
+
+
+def q_or_field(field: str, values) -> str:
+    """같은 필드에 여러 값을 OR 로 묶는다. 신고 단위 OR 이므로 중복 집계가 없다."""
+    vals = list(values)
+    if not vals:
+        raise ValueError("빈 목록")
+    return " OR ".join(f'{field}:"{v}"' for v in vals)
+
+
+def q_not_field(field: str, values) -> str:
+    """해당 값들이 **없는** 신고. openFDA 는 `NOT` 을 지원한다."""
+    return " AND ".join(f'NOT ({field}:"{v}")' for v in values)

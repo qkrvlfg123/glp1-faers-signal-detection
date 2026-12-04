@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-04T10:01:31Z",
+  "http_status": 200,
+  "search": "(receivedate:[20230101 TO 20991231]) AND (patient.drug.activesubstance.activesubstancename.exact:\"TIRZEPATIDE\") AND (patient.reaction.reactionmeddrapt.exact:\"CHOLECYSTITIS\" OR patient.reaction.reactionmeddrapt.exact:\"CHOLECYSTITIS ACUTE\" OR patient.reaction.reactionmeddrapt.exact:\"CHOLECYSTITIS CHRONIC\")",
+  "total": 391
+}
