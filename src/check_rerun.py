@@ -4,8 +4,9 @@
 
 하는 일
     1. src/, data/cache/, data/sources/ 를 임시 폴더로 복사한다.
-    2. 그 안에서 `fetch_counts.py --offline`, `analyze.py`, `make_quiz_items.py` 를
-       처음부터 다시 돌린다.
+    2. 그 안에서 1·2·3단계 스크립트를 처음부터 다시 돌린다
+       (fetch_counts --offline → analyze → make_quiz_items → fetch_strata --offline
+        → analyze_strata → diagnose_comparator --offline).
        네트워크를 쓰지 않으므로 캐시에 담긴 2026-10-28 응답이 그대로 재사용된다.
        이때 PYTHONHASHSEED 를 저장소 결과를 만든 실행과 다른 값으로 준다. 이 분석에는 난수가
        없지만, set·dict 순회 순서가 결과에 섞여 있으면 해시 시드가 바뀔 때 드러난다.
@@ -38,7 +39,11 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[1]
 BYTE_EQUAL = ["signals.json", "signals.csv", "summary.json",
               "sensitivity_changes.csv", "metadata.json",
-              "quiz_items.json", "quiz_items.csv"]
+              "quiz_items.json", "quiz_items.csv",
+              "strata_counts.json", "strata_mh.json", "strata_mh.csv",
+              "strata_summary.json", "comparator_diagnosis.json"]
+# mh_validation.json 은 뺀다. numpy·scipy 가 필요하고 20,000회 반복이라 CI 에서 수 분 걸린다.
+# seed 가 박혀 있어 같은 환경이면 같은 파일이 나오고, 값의 범위는 tests/test_strata.py 가 본다.
 # results/ 밖의 산출물. 문항표 본문도 같아야 한다
 DOC_EQUAL = ["docs/퀴즈문항.md"]
 # 실행마다 당연히 달라지는 키. 이유를 적어 둔다.
@@ -74,6 +79,7 @@ def main() -> int:
         shutil.copytree(ROOT / "data" / "cache", tmp / "data" / "cache")
         shutil.copytree(ROOT / "data" / "sources", tmp / "data" / "sources")
         shutil.copy2(ROOT / "SPEC_문항.md", tmp / "SPEC_문항.md")
+        shutil.copy2(ROOT / "SPEC_민감도.md", tmp / "SPEC_민감도.md")
         (tmp / "results").mkdir(parents=True, exist_ok=True)
         (tmp / "docs").mkdir(parents=True, exist_ok=True)
 
@@ -81,6 +87,9 @@ def main() -> int:
         run([sys.executable, "-I", "src/fetch_counts.py", "--offline"], tmp)
         run([sys.executable, "-I", "src/analyze.py"], tmp)
         run([sys.executable, "-I", "src/make_quiz_items.py"], tmp)
+        run([sys.executable, "-I", "src/fetch_strata.py", "--offline"], tmp)
+        run([sys.executable, "-I", "src/analyze_strata.py"], tmp)
+        run([sys.executable, "-I", "src/diagnose_comparator.py", "--offline"], tmp)
 
         print("\n## 바이트 비교")
         for name in BYTE_EQUAL:

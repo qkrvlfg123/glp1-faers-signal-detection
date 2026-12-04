@@ -1,0 +1,250 @@
+"""3단계 검증의 역방향 시험 — 일부러 어긋나게 바꿔 잡히는지 확인한다.
+
+    python tests/selftest_strata_mutations.py
+
+`tests/test_strata.py` 를 그대로 돌려 FAIL 이 나는지 본다.
+원본은 바꾸지 않는다. 종료코드 0 = 모든 사례가 잡혔다.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+ROOT = Path(__file__).resolve().parents[1]
+COPY = ["src", "tests", "results", "data", "SPEC_민감도.md"]
+RUNNER = ("층화", "tests/test_strata.py")
+
+MHJ = "results/strata_mh.json"
+SUM = "results/strata_summary.json"
+VAL = "results/mh_validation.json"
+
+
+def patch_text(tmp: Path, rel: str, old: str, new: str) -> None:
+    p = tmp / rel
+    s = p.read_text(encoding="utf-8")
+    assert s.count(old) == 1, f"{rel}: 바꿀 대상이 1개가 아니다 ({s.count(old)}개)"
+    p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+
+
+def patch_json(tmp: Path, rel: str, fn) -> None:
+    p = tmp / rel
+    obj = json.loads(p.read_text(encoding="utf-8"))
+    fn(obj)
+    p.write_text(json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+                 encoding="utf-8", newline="\n")
+
+
+def patch_csv(tmp: Path, rel: str, fn) -> None:
+    p = tmp / rel
+    with open(p, encoding="utf-8", newline="") as fh:
+        r = csv.DictReader(fh)
+        cols, rows = list(r.fieldnames), list(r)
+    fn(rows)
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(cols)
+        for row in rows:
+            w.writerow([row[c] for c in cols])
+
+
+def first_study(obj):
+    for r in obj["rows"]:
+        if r["kind"] == "study" and r["or_mh"]:
+            return r
+    raise AssertionError("연구 행이 없다")
+
+
+# --------------------------------------------------------------------------- 식 건드리기
+
+def m_mh_ratio_flipped(tmp):
+    patch_text(tmp, "src/mantel_haenszel.py",
+               "or_mh = sum_r / sum_s", "or_mh = sum_r / sum_s * 1.02")
+
+
+def m_rbg_term_dropped(tmp):
+    patch_text(tmp, "src/mantel_haenszel.py",
+               "           + t2 / (2 * sum_r * sum_s)", "           + 0.0 * t2")
+
+
+def m_expected_a_coefficient(tmp):
+    patch_text(tmp, "src/mantel_haenszel.py",
+               "    C = psi * n1_ * n_1", "    C = psi * n1_ * n_1 * 1.05")
+
+
+def m_informative_always_true(tmp):
+    patch_text(tmp, "src/mantel_haenszel.py",
+               "    return n > 0 and 0 < n1_ < n and 0 < n_1 < n", "    return True")
+
+
+def m_cell_check_off(tmp):
+    patch_text(tmp, "src/mantel_haenszel.py",
+               '            raise StrataError(f"층 {i}: 칸에 음수나 정수 아닌 값이 있다 {t}")',
+               "            pass")
+
+
+# --------------------------------------------------------------------------- 설정·층 경계
+
+def m_strata_gap(tmp):
+    patch_text(tmp, "src/config.py", '"key": "S2", "from": "20170101"',
+               '"key": "S2", "from": "20180101"')
+
+
+def m_strata_overlap(tmp):
+    patch_text(tmp, "src/config.py", '"key": "S3", "from": "20210101"',
+               '"key": "S3", "from": "20201001"')
+
+
+# --------------------------------------------------------------------------- 저장된 결과
+
+def m_counts_value(tmp):
+    def fn(o):
+        o["analyses"]["S4"]["counts"]["N"] += 100
+    patch_json(tmp, "results/strata_counts.json", fn)
+
+
+def m_mh_value(tmp):
+    patch_json(tmp, MHJ, lambda o: first_study(o).update(
+        {"or_mh": first_study(o)["or_mh"] * 1.2}))
+
+
+def m_mh_status(tmp):
+    def fn(o):
+        r = first_study(o)
+        r["status_mh"] = "no_signal" if r["status_mh"] == "signal" else "signal"
+    patch_json(tmp, MHJ, fn)
+
+
+def m_strata_sum(tmp):
+    patch_json(tmp, MHJ, lambda o: o["rows"][0].update(
+        {"a_strata_sum": o["rows"][0]["a_strata_sum"] + 5}))
+
+
+def m_per_stratum_cell(tmp):
+    patch_json(tmp, MHJ, lambda o: o["rows"][0]["per_stratum"][0].update(
+        {"a": o["rows"][0]["per_stratum"][0]["a"] + 3}))
+
+
+def m_hide_failure(tmp):
+    """미달을 통과로 적는다. 가장 중요한 사례."""
+    def fn(o):
+        o["criteria"]["C1_neg_controls_no_signal_mh"]["ok"] = True
+        o["criteria"]["C2_neg_control_shift_within_10pct"]["ok"] = True
+        o["all_criteria_passed"] = True
+    patch_json(tmp, SUM, fn)
+
+
+def m_summary_median(tmp):
+    patch_json(tmp, SUM, lambda o: o.update(
+        {"neg_control_median_ratio_mh_vs_primary": 1.0}))
+
+
+def m_validation_value(tmp):
+    patch_json(tmp, VAL, lambda o: o["checks"]["M2_se_ratio"].update({"value": 1.5}))
+
+
+def m_validation_seed(tmp):
+    patch_json(tmp, VAL, lambda o: o.update({"seed": 1}))
+
+
+def m_cache_missing(tmp):
+    counts = json.loads((tmp / "results/strata_counts.json").read_text(encoding="utf-8"))
+    sys.path.insert(0, str(tmp / "src"))
+    from openfda_client import cache_key
+    search = counts["analyses"]["S3"]["queries"]["N"]
+    (tmp / "data" / "cache" / f"{cache_key(search)}.json").unlink()
+
+
+def m_diagnosis_queries(tmp):
+    patch_json(tmp, "results/comparator_diagnosis.json",
+               lambda o: o["metadata"].update({"n_queries": 20}))
+
+
+CASES = [
+    ("MH 합산값에 1.02 배", m_mh_ratio_flipped),
+    ("RBG 분산의 교차항 제거", m_rbg_term_dropped),
+    ("Breslow-Day 이차식 계수 변경", m_expected_a_coefficient),
+    ("정보 없는 층도 쓰게 바꿈", m_informative_always_true),
+    ("음수 칸 검사 끔", m_cell_check_off),
+    ("층 경계에 1년 구멍", m_strata_gap),
+    ("층 경계를 겹치게", m_strata_overlap),
+    ("층별 건수 N +100", m_counts_value),
+    ("저장된 or_mh 1.2 배", m_mh_value),
+    ("저장된 판정 뒤집기", m_mh_status),
+    ("층 합계 a +5 (C5)", m_strata_sum),
+    ("층별 칸 a +3", m_per_stratum_cell),
+    ("미달을 통과로 적음", m_hide_failure),
+    ("요약의 중앙 변동을 1.0 으로", m_summary_median),
+    ("검산 결과값 조작", m_validation_value),
+    ("검산 seed 변경", m_validation_seed),
+    ("캐시 파일 1개 삭제", m_cache_missing),
+    ("진단 질의 수 변경", m_diagnosis_queries),
+]
+
+NOT_COVERED = [
+    "층 경계를 어디로 잡아야 하는지 (연말 단위로 이어지는지만 본다)",
+    "openFDA 가 돌려준 층별 건수가 FAERS 원본과 맞는지",
+    "신고자 유형 외의 교란 (국가·중대성·병용약은 보지 않았다)",
+    "몬테카를로 자료 생성 자체가 FAERS 를 닮았는지 (자릿수만 맞췄다)",
+]
+
+
+def prepare(tmp: Path) -> None:
+    for name in COPY:
+        src = ROOT / name
+        if src.is_dir():
+            shutil.copytree(src, tmp / name)
+        elif src.exists():
+            shutil.copy2(src, tmp / name)
+    for junk in (tmp / "tests" / "__pycache__", tmp / "src" / "__pycache__"):
+        shutil.rmtree(junk, ignore_errors=True)
+
+
+def run_case(name, mutate) -> tuple[bool, str]:
+    label, script = RUNNER
+    with tempfile.TemporaryDirectory(prefix="glp1_strata_selftest_") as tmpdir:
+        tmp = Path(tmpdir)
+        prepare(tmp)
+        try:
+            mutate(tmp)
+        except AssertionError as e:
+            return False, f"변경 적용 실패: {e}"
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+        r = subprocess.run([sys.executable, "-I", script], cwd=tmp,
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=env)
+        out = (r.stdout or "") + (r.stderr or "")
+        first = next((ln.strip() for ln in out.splitlines() if ln.startswith("FAIL:")), "")
+        return r.returncode != 0, f"[{label}] {first or '종료코드 ' + str(r.returncode)}"
+
+
+def main() -> int:
+    missed = []
+    for i, (name, mutate) in enumerate(CASES, 1):
+        caught, detail = run_case(name, mutate)
+        print(f"  {i:2d}. [{'잡힘' if caught else '놓침'}] {name}")
+        print(f"          {detail}")
+        if not caught:
+            missed.append(name)
+    print(f"\n잡힘 {len(CASES) - len(missed)} / {len(CASES)}")
+    for n in missed:
+        print("  놓침:", n)
+    print("\n이 시험이 덮지 않는 범위:")
+    for n in NOT_COVERED:
+        print("  -", n)
+    return 1 if missed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
