@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-04T10:18:25Z",
+  "http_status": 200,
+  "search": "(receivedate:[20190101 TO 20191231]) AND (patient.drug.activesubstance.activesubstancename.exact:\"SEMAGLUTIDE\")",
+  "total": 1833
+}

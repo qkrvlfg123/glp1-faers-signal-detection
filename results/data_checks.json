@@ -1,0 +1,690 @@
+{
+  "metadata": {
+    "api_last_updated": "2026-10-28",
+    "n_from_cache_this_run": 1,
+    "n_http_this_run": 89,
+    "note": "건수는 모두 신고(report) 단위다. 환자 수도 복용자 수도 아니다.",
+    "qualification_codes": {
+      "1": "의사",
+      "2": "약사",
+      "3": "기타 보건의료인",
+      "4": "변호사",
+      "5": "소비자·비전문가"
+    },
+    "serious_codes": {
+      "1": "중대",
+      "2": "비중대"
+    },
+    "years_covered": [
+      2014,
+      2026
+    ]
+  },
+  "subjects": {
+    "all": {
+      "by_year": {
+        "2014": 875086,
+        "2015": 1187780,
+        "2016": 1186065,
+        "2017": 1251779,
+        "2018": 1428121,
+        "2019": 1434194,
+        "2020": 1455117,
+        "2021": 1566148,
+        "2022": 1523664,
+        "2023": 1368573,
+        "2024": 1319106,
+        "2025": 1307794,
+        "2026": 1035214
+      },
+      "country_top10": [
+        {
+          "code": "US",
+          "label": "US",
+          "n": 12027316,
+          "pct": 57.13
+        },
+        {
+          "code": "CA",
+          "label": "CA",
+          "n": 708399,
+          "pct": 3.36
+        },
+        {
+          "code": "GB",
+          "label": "GB",
+          "n": 583227,
+          "pct": 2.77
+        },
+        {
+          "code": "JP",
+          "label": "JP",
+          "n": 538436,
+          "pct": 2.56
+        },
+        {
+          "code": "FR",
+          "label": "FR",
+          "n": 471793,
+          "pct": 2.24
+        },
+        {
+          "code": "DE",
+          "label": "DE",
+          "n": 327086,
+          "pct": 1.55
+        },
+        {
+          "code": "IT",
+          "label": "IT",
+          "n": 230479,
+          "pct": 1.09
+        },
+        {
+          "code": "CN",
+          "label": "CN",
+          "n": 217467,
+          "pct": 1.03
+        },
+        {
+          "code": "EU",
+          "label": "EU",
+          "n": 199361,
+          "pct": 0.95
+        },
+        {
+          "code": "BR",
+          "label": "BR",
+          "n": 152404,
+          "pct": 0.72
+        }
+      ],
+      "duplicate_flagged": 12134024,
+      "duplicate_pct": 57.63,
+      "label_ko": "FAERS 전체",
+      "n_before_2014": 4115518,
+      "n_reports": 21054159,
+      "qualification": [
+        {
+          "code": "5",
+          "label": "소비자·비전문가",
+          "n": 9675806,
+          "pct": 45.96
+        },
+        {
+          "code": "1",
+          "label": "의사",
+          "n": 4596752,
+          "pct": 21.83
+        },
+        {
+          "code": "3",
+          "label": "기타 보건의료인",
+          "n": 4158996,
+          "pct": 19.75
+        },
+        {
+          "code": "2",
+          "label": "약사",
+          "n": 1321057,
+          "pct": 6.27
+        },
+        {
+          "code": "4",
+          "label": "변호사",
+          "n": 547739,
+          "pct": 2.6
+        }
+      ],
+      "qualification_missing": 753809,
+      "search": "receivedate:[19000101 TO 20991231]",
+      "serious": [
+        {
+          "code": "1",
+          "label": "중대",
+          "n": 12064343,
+          "pct": 57.3
+        },
+        {
+          "code": "2",
+          "label": "비중대",
+          "n": 8979951,
+          "pct": 42.65
+        }
+      ],
+      "serious_missing": 9865
+    },
+    "dulaglutide": {
+      "by_year": {
+        "2014": 14,
+        "2015": 1678,
+        "2016": 3895,
+        "2017": 6239,
+        "2018": 7431,
+        "2019": 9349,
+        "2020": 10730,
+        "2021": 12646,
+        "2022": 11153,
+        "2023": 9509,
+        "2024": 7284,
+        "2025": 5874,
+        "2026": 3673
+      },
+      "country_top10": [
+        {
+          "code": "US",
+          "label": "US",
+          "n": 80459,
+          "pct": 89.92
+        },
+        {
+          "code": "JP",
+          "label": "JP",
+          "n": 1484,
+          "pct": 1.66
+        },
+        {
+          "code": "FR",
+          "label": "FR",
+          "n": 1386,
+          "pct": 1.55
+        },
+        {
+          "code": "DE",
+          "label": "DE",
+          "n": 782,
+          "pct": 0.87
+        },
+        {
+          "code": "GB",
+          "label": "GB",
+          "n": 686,
+          "pct": 0.77
+        },
+        {
+          "code": "EU",
+          "label": "EU",
+          "n": 506,
+          "pct": 0.57
+        },
+        {
+          "code": "CN",
+          "label": "CN",
+          "n": 259,
+          "pct": 0.29
+        },
+        {
+          "code": "CA",
+          "label": "CA",
+          "n": 251,
+          "pct": 0.28
+        },
+        {
+          "code": "IT",
+          "label": "IT",
+          "n": 230,
+          "pct": 0.26
+        },
+        {
+          "code": "AU",
+          "label": "AU",
+          "n": 228,
+          "pct": 0.25
+        }
+      ],
+      "duplicate_flagged": 50518,
+      "duplicate_pct": 56.46,
+      "label_ko": "둘라글루타이드",
+      "n_before_2014": 2,
+      "n_reports": 89477,
+      "qualification": [
+        {
+          "code": "5",
+          "label": "소비자·비전문가",
+          "n": 73202,
+          "pct": 81.81
+        },
+        {
+          "code": "1",
+          "label": "의사",
+          "n": 5909,
+          "pct": 6.6
+        },
+        {
+          "code": "3",
+          "label": "기타 보건의료인",
+          "n": 5560,
+          "pct": 6.21
+        },
+        {
+          "code": "2",
+          "label": "약사",
+          "n": 3050,
+          "pct": 3.41
+        },
+        {
+          "code": "4",
+          "label": "변호사",
+          "n": 1328,
+          "pct": 1.48
+        }
+      ],
+      "qualification_missing": 428,
+      "search": "patient.drug.activesubstance.activesubstancename.exact:\"DULAGLUTIDE\"",
+      "serious": [
+        {
+          "code": "2",
+          "label": "비중대",
+          "n": 65884,
+          "pct": 73.63
+        },
+        {
+          "code": "1",
+          "label": "중대",
+          "n": 23583,
+          "pct": 26.36
+        }
+      ],
+      "serious_missing": 10
+    },
+    "liraglutide": {
+      "by_year": {
+        "2014": 1331,
+        "2015": 5181,
+        "2016": 4703,
+        "2017": 3493,
+        "2018": 4479,
+        "2019": 3068,
+        "2020": 2759,
+        "2021": 2314,
+        "2022": 1877,
+        "2023": 1925,
+        "2024": 1677,
+        "2025": 1992,
+        "2026": 1789
+      },
+      "country_top10": [
+        {
+          "code": "US",
+          "label": "US",
+          "n": 26880,
+          "pct": 73.18
+        },
+        {
+          "code": "CA",
+          "label": "CA",
+          "n": 1233,
+          "pct": 3.36
+        },
+        {
+          "code": "FR",
+          "label": "FR",
+          "n": 1113,
+          "pct": 3.03
+        },
+        {
+          "code": "GB",
+          "label": "GB",
+          "n": 925,
+          "pct": 2.52
+        },
+        {
+          "code": "BR",
+          "label": "BR",
+          "n": 552,
+          "pct": 1.5
+        },
+        {
+          "code": "JP",
+          "label": "JP",
+          "n": 468,
+          "pct": 1.27
+        },
+        {
+          "code": "CO",
+          "label": "CO",
+          "n": 420,
+          "pct": 1.14
+        },
+        {
+          "code": "DE",
+          "label": "DE",
+          "n": 415,
+          "pct": 1.13
+        },
+        {
+          "code": "CN",
+          "label": "CN",
+          "n": 405,
+          "pct": 1.1
+        },
+        {
+          "code": "IL",
+          "label": "IL",
+          "n": 320,
+          "pct": 0.87
+        }
+      ],
+      "duplicate_flagged": 27517,
+      "duplicate_pct": 74.92,
+      "label_ko": "리라글루타이드",
+      "n_before_2014": 142,
+      "n_reports": 36730,
+      "qualification": [
+        {
+          "code": "5",
+          "label": "소비자·비전문가",
+          "n": 21454,
+          "pct": 58.41
+        },
+        {
+          "code": "1",
+          "label": "의사",
+          "n": 6811,
+          "pct": 18.54
+        },
+        {
+          "code": "3",
+          "label": "기타 보건의료인",
+          "n": 4928,
+          "pct": 13.42
+        },
+        {
+          "code": "2",
+          "label": "약사",
+          "n": 1790,
+          "pct": 4.87
+        },
+        {
+          "code": "4",
+          "label": "변호사",
+          "n": 771,
+          "pct": 2.1
+        }
+      ],
+      "qualification_missing": 976,
+      "search": "patient.drug.activesubstance.activesubstancename.exact:\"LIRAGLUTIDE\"",
+      "serious": [
+        {
+          "code": "1",
+          "label": "중대",
+          "n": 19773,
+          "pct": 53.83
+        },
+        {
+          "code": "2",
+          "label": "비중대",
+          "n": 16926,
+          "pct": 46.08
+        }
+      ],
+      "serious_missing": 31
+    },
+    "semaglutide": {
+      "by_year": {
+        "2014": 4,
+        "2015": 8,
+        "2016": 20,
+        "2017": 20,
+        "2018": 1168,
+        "2019": 1833,
+        "2020": 3959,
+        "2021": 5517,
+        "2022": 8073,
+        "2023": 11846,
+        "2024": 19094,
+        "2025": 27475,
+        "2026": 32008
+      },
+      "country_top10": [
+        {
+          "code": "US",
+          "label": "US",
+          "n": 84758,
+          "pct": 76.34
+        },
+        {
+          "code": "GB",
+          "label": "GB",
+          "n": 4382,
+          "pct": 3.95
+        },
+        {
+          "code": "CA",
+          "label": "CA",
+          "n": 4191,
+          "pct": 3.77
+        },
+        {
+          "code": "EU",
+          "label": "EU",
+          "n": 2646,
+          "pct": 2.38
+        },
+        {
+          "code": "JP",
+          "label": "JP",
+          "n": 1143,
+          "pct": 1.03
+        },
+        {
+          "code": "AU",
+          "label": "AU",
+          "n": 1008,
+          "pct": 0.91
+        },
+        {
+          "code": "BR",
+          "label": "BR",
+          "n": 918,
+          "pct": 0.83
+        },
+        {
+          "code": "FR",
+          "label": "FR",
+          "n": 876,
+          "pct": 0.79
+        },
+        {
+          "code": "CN",
+          "label": "CN",
+          "n": 661,
+          "pct": 0.6
+        },
+        {
+          "code": "DK",
+          "label": "DK",
+          "n": 505,
+          "pct": 0.45
+        }
+      ],
+      "duplicate_flagged": 23441,
+      "duplicate_pct": 21.11,
+      "label_ko": "세마글루타이드",
+      "n_before_2014": 2,
+      "n_reports": 111027,
+      "qualification": [
+        {
+          "code": "5",
+          "label": "소비자·비전문가",
+          "n": 75030,
+          "pct": 67.58
+        },
+        {
+          "code": "1",
+          "label": "의사",
+          "n": 16673,
+          "pct": 15.02
+        },
+        {
+          "code": "3",
+          "label": "기타 보건의료인",
+          "n": 12822,
+          "pct": 11.55
+        },
+        {
+          "code": "2",
+          "label": "약사",
+          "n": 5120,
+          "pct": 4.61
+        },
+        {
+          "code": "4",
+          "label": "변호사",
+          "n": 1054,
+          "pct": 0.95
+        }
+      ],
+      "qualification_missing": 328,
+      "search": "patient.drug.activesubstance.activesubstancename.exact:\"SEMAGLUTIDE\"",
+      "serious": [
+        {
+          "code": "1",
+          "label": "중대",
+          "n": 55901,
+          "pct": 50.35
+        },
+        {
+          "code": "2",
+          "label": "비중대",
+          "n": 55086,
+          "pct": 49.61
+        }
+      ],
+      "serious_missing": 40
+    },
+    "tirzepatide": {
+      "by_year": {
+        "2014": 0,
+        "2015": 1,
+        "2016": 6,
+        "2017": 7,
+        "2018": 4,
+        "2019": 28,
+        "2020": 33,
+        "2021": 38,
+        "2022": 5052,
+        "2023": 20802,
+        "2024": 33052,
+        "2025": 62324,
+        "2026": 59713
+      },
+      "country_top10": [
+        {
+          "code": "US",
+          "label": "US",
+          "n": 157356,
+          "pct": 86.91
+        },
+        {
+          "code": "GB",
+          "label": "GB",
+          "n": 8288,
+          "pct": 4.58
+        },
+        {
+          "code": "EU",
+          "label": "EU",
+          "n": 1616,
+          "pct": 0.89
+        },
+        {
+          "code": "JP",
+          "label": "JP",
+          "n": 1231,
+          "pct": 0.68
+        },
+        {
+          "code": "BR",
+          "label": "BR",
+          "n": 569,
+          "pct": 0.31
+        },
+        {
+          "code": "AU",
+          "label": "AU",
+          "n": 374,
+          "pct": 0.21
+        },
+        {
+          "code": "CN",
+          "label": "CN",
+          "n": 345,
+          "pct": 0.19
+        },
+        {
+          "code": "DE",
+          "label": "DE",
+          "n": 265,
+          "pct": 0.15
+        },
+        {
+          "code": "AE",
+          "label": "AE",
+          "n": 263,
+          "pct": 0.15
+        },
+        {
+          "code": "TR",
+          "label": "TR",
+          "n": 220,
+          "pct": 0.12
+        }
+      ],
+      "duplicate_flagged": 10908,
+      "duplicate_pct": 6.02,
+      "label_ko": "터제파타이드",
+      "n_before_2014": 0,
+      "n_reports": 181060,
+      "qualification": [
+        {
+          "code": "5",
+          "label": "소비자·비전문가",
+          "n": 163979,
+          "pct": 90.57
+        },
+        {
+          "code": "3",
+          "label": "기타 보건의료인",
+          "n": 8024,
+          "pct": 4.43
+        },
+        {
+          "code": "1",
+          "label": "의사",
+          "n": 5615,
+          "pct": 3.1
+        },
+        {
+          "code": "2",
+          "label": "약사",
+          "n": 2292,
+          "pct": 1.27
+        },
+        {
+          "code": "4",
+          "label": "변호사",
+          "n": 962,
+          "pct": 0.53
+        }
+      ],
+      "qualification_missing": 188,
+      "search": "patient.drug.activesubstance.activesubstancename.exact:\"TIRZEPATIDE\"",
+      "serious": [
+        {
+          "code": "2",
+          "label": "비중대",
+          "n": 147922,
+          "pct": 81.7
+        },
+        {
+          "code": "1",
+          "label": "중대",
+          "n": 33095,
+          "pct": 18.28
+        }
+      ],
+      "serious_missing": 43
+    }
+  }
+}

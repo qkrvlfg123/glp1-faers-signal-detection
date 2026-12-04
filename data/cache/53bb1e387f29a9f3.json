@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-04T10:19:26Z",
+  "http_status": 200,
+  "search": "(receivedate:[20230101 TO 20231231]) AND (patient.drug.activesubstance.activesubstancename.exact:\"DULAGLUTIDE\")",
+  "total": 9509
+}

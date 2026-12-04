@@ -1,0 +1,30 @@
+{
+  "api_last_updated": "2026-10-28",
+  "count_field": "primarysource.qualification",
+  "fetched_at": "2026-12-04T10:18:34Z",
+  "http_status": 200,
+  "query": "patient.drug.activesubstance.activesubstancename.exact:\"SEMAGLUTIDE\"",
+  "search": "patient.drug.activesubstance.activesubstancename.exact:\"SEMAGLUTIDE\" ||count=primarysource.qualification ||limit=10",
+  "terms": [
+    {
+      "count": 75030,
+      "term": "5"
+    },
+    {
+      "count": 16673,
+      "term": "1"
+    },
+    {
+      "count": 12822,
+      "term": "3"
+    },
+    {
+      "count": 5120,
+      "term": "2"
+    },
+    {
+      "count": 1054,
+      "term": "4"
+    }
+  ]
+}

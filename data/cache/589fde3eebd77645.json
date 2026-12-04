@@ -1,0 +1,14 @@
+{
+  "api_last_updated": "2026-10-28",
+  "count_field": "duplicate",
+  "fetched_at": "2026-12-04T10:19:57Z",
+  "http_status": 200,
+  "query": "patient.drug.activesubstance.activesubstancename.exact:\"LIRAGLUTIDE\"",
+  "search": "patient.drug.activesubstance.activesubstancename.exact:\"LIRAGLUTIDE\" ||count=duplicate ||limit=5",
+  "terms": [
+    {
+      "count": 27517,
+      "term": "1"
+    }
+  ]
+}

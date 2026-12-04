@@ -1,0 +1,50 @@
+{
+  "api_last_updated": "2026-10-28",
+  "count_field": "occurcountry.exact",
+  "fetched_at": "2026-12-04T10:19:06Z",
+  "http_status": 200,
+  "query": "patient.drug.activesubstance.activesubstancename.exact:\"TIRZEPATIDE\"",
+  "search": "patient.drug.activesubstance.activesubstancename.exact:\"TIRZEPATIDE\" ||count=occurcountry.exact ||limit=10",
+  "terms": [
+    {
+      "count": 157356,
+      "term": "US"
+    },
+    {
+      "count": 8288,
+      "term": "GB"
+    },
+    {
+      "count": 1616,
+      "term": "EU"
+    },
+    {
+      "count": 1231,
+      "term": "JP"
+    },
+    {
+      "count": 569,
+      "term": "BR"
+    },
+    {
+      "count": 374,
+      "term": "AU"
+    },
+    {
+      "count": 345,
+      "term": "CN"
+    },
+    {
+      "count": 265,
+      "term": "DE"
+    },
+    {
+      "count": 263,
+      "term": "AE"
+    },
+    {
+      "count": 220,
+      "term": "TR"
+    }
+  ]
+}

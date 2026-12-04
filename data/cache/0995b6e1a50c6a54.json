@@ -1,0 +1,30 @@
+{
+  "api_last_updated": "2026-10-28",
+  "count_field": "primarysource.qualification",
+  "fetched_at": "2026-12-04T10:18:11Z",
+  "http_status": 200,
+  "query": "receivedate:[19000101 TO 20991231]",
+  "search": "receivedate:[19000101 TO 20991231] ||count=primarysource.qualification ||limit=10",
+  "terms": [
+    {
+      "count": 9675806,
+      "term": "5"
+    },
+    {
+      "count": 4596752,
+      "term": "1"
+    },
+    {
+      "count": 4158996,
+      "term": "3"
+    },
+    {
+      "count": 1321057,
+      "term": "2"
+    },
+    {
+      "count": 547739,
+      "term": "4"
+    }
+  ]
+}

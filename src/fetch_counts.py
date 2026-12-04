@@ -127,7 +127,7 @@ def main() -> int:
             "endpoint": BASE_URL,
             "user_agent": USER_AGENT,
             "api_last_updated": client.last_updated,
-            "collected_at_utc": _collection_window(),
+            "collected_at_utc": _collection_window(queries),
             "n_queries": total_q,
             "n_http_this_run": client.n_http,
             "n_from_cache_this_run": client.n_cached,
@@ -147,16 +147,26 @@ def main() -> int:
     return 0
 
 
-def _collection_window() -> dict:
-    """캐시 파일에 적힌 수집 시각의 처음과 끝. 어느 시점의 응답인지 남기기 위한 것."""
-    stamps = []
-    for p in sorted(CACHE_DIR.glob("*.json")):
-        rec = json.loads(p.read_text(encoding="utf-8"))
-        if rec.get("fetched_at"):
-            stamps.append(rec["fetched_at"])
+def _collection_window(queries: dict) -> dict:
+    """이 파일이 쓰는 질의들의 응답이 언제 받아진 것인지.
+
+    캐시 폴더 전체를 세지 않는다. 폴더에는 다른 스크립트(data_checks.py)의 응답도 들어 있어서,
+    그쪽이 늘어나면 이 파일이 바뀌어 재실행 비교가 깨진다.
+    """
+    from openfda_client import cache_key
+    stamps, n = [], 0
+    for qs in queries.values():
+        for search in qs.values():
+            path = CACHE_DIR / f"{cache_key(search)}.json"
+            if not path.exists():
+                continue
+            n += 1
+            rec = json.loads(path.read_text(encoding="utf-8"))
+            if rec.get("fetched_at"):
+                stamps.append(rec["fetched_at"])
     return {"first": min(stamps) if stamps else None,
             "last": max(stamps) if stamps else None,
-            "n_cache_files": len(list(CACHE_DIR.glob("*.json")))}
+            "n_cache_files_used": n}
 
 
 def _config_fingerprint() -> str:

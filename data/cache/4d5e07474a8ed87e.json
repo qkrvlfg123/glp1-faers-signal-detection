@@ -1,0 +1,7 @@
+{
+  "api_last_updated": null,
+  "fetched_at": "2026-12-04T10:18:39Z",
+  "http_status": 404,
+  "search": "(receivedate:[20140101 TO 20141231]) AND (patient.drug.activesubstance.activesubstancename.exact:\"TIRZEPATIDE\")",
+  "total": 0
+}

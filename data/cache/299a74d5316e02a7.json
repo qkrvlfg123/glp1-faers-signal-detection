@@ -1,0 +1,50 @@
+{
+  "api_last_updated": "2026-10-28",
+  "count_field": "occurcountry.exact",
+  "fetched_at": "2026-12-04T10:18:13Z",
+  "http_status": 200,
+  "query": "receivedate:[19000101 TO 20991231]",
+  "search": "receivedate:[19000101 TO 20991231] ||count=occurcountry.exact ||limit=10",
+  "terms": [
+    {
+      "count": 12027316,
+      "term": "US"
+    },
+    {
+      "count": 708399,
+      "term": "CA"
+    },
+    {
+      "count": 583227,
+      "term": "GB"
+    },
+    {
+      "count": 538436,
+      "term": "JP"
+    },
+    {
+      "count": 471793,
+      "term": "FR"
+    },
+    {
+      "count": 327086,
+      "term": "DE"
+    },
+    {
+      "count": 230479,
+      "term": "IT"
+    },
+    {
+      "count": 217467,
+      "term": "CN"
+    },
+    {
+      "count": 199361,
+      "term": "EU"
+    },
+    {
+      "count": 152404,
+      "term": "BR"
+    }
+  ]
+}

@@ -21,7 +21,7 @@
     "collected_at_utc": {
       "first": "2026-12-04T09:57:49Z",
       "last": "2026-12-04T10:02:33Z",
-      "n_cache_files": 198
+      "n_cache_files_used": 198
     },
     "config_fingerprint": "35df666d3a6b515d",
     "drug_field": "patient.drug.activesubstance.activesubstancename.exact",

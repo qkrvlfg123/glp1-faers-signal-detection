@@ -1,0 +1,50 @@
+{
+  "api_last_updated": "2026-10-28",
+  "count_field": "occurcountry.exact",
+  "fetched_at": "2026-12-04T10:19:55Z",
+  "http_status": 200,
+  "query": "patient.drug.activesubstance.activesubstancename.exact:\"LIRAGLUTIDE\"",
+  "search": "patient.drug.activesubstance.activesubstancename.exact:\"LIRAGLUTIDE\" ||count=occurcountry.exact ||limit=10",
+  "terms": [
+    {
+      "count": 26880,
+      "term": "US"
+    },
+    {
+      "count": 1233,
+      "term": "CA"
+    },
+    {
+      "count": 1113,
+      "term": "FR"
+    },
+    {
+      "count": 925,
+      "term": "GB"
+    },
+    {
+      "count": 552,
+      "term": "BR"
+    },
+    {
+      "count": 468,
+      "term": "JP"
+    },
+    {
+      "count": 420,
+      "term": "CO"
+    },
+    {
+      "count": 415,
+      "term": "DE"
+    },
+    {
+      "count": 405,
+      "term": "CN"
+    },
+    {
+      "count": 320,
+      "term": "IL"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "api_last_updated": "2026-10-28",
+  "count_field": "primarysource.qualification",
+  "fetched_at": "2026-12-04T10:19:35Z",
+  "http_status": 200,
+  "query": "patient.drug.activesubstance.activesubstancename.exact:\"DULAGLUTIDE\"",
+  "search": "patient.drug.activesubstance.activesubstancename.exact:\"DULAGLUTIDE\" ||count=primarysource.qualification ||limit=10",
+  "terms": [
+    {
+      "count": 73202,
+      "term": "5"
+    },
+    {
+      "count": 5909,
+      "term": "1"
+    },
+    {
+      "count": 5560,
+      "term": "3"
+    },
+    {
+      "count": 3050,
+      "term": "2"
+    },
+    {
+      "count": 1328,
+      "term": "4"
+    }
+  ]
+}

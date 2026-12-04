@@ -1,0 +1,14 @@
+{
+  "api_last_updated": "2026-10-28",
+  "count_field": "duplicate",
+  "fetched_at": "2026-12-04T10:18:16Z",
+  "http_status": 200,
+  "query": "receivedate:[19000101 TO 20991231]",
+  "search": "receivedate:[19000101 TO 20991231] ||count=duplicate ||limit=5",
+  "terms": [
+    {
+      "count": 12134024,
+      "term": "1"
+    }
+  ]
+}

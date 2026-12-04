@@ -75,7 +75,60 @@ class OpenFDAClient:
             self.last_updated = rec["api_last_updated"]
         return int(rec["total"])
 
+    def terms(self, search: str, field: str, limit: int = 25) -> list[dict]:
+        """`search` 안에서 `field` 값별 신고 건수. [{"term":..., "count":...}, ...]
+
+        데이터 점검용이다. 2x2 집계에는 쓰지 않는다.
+        """
+        key = f"{search} ||count={field} ||limit={limit}"
+        rec = self._load(key)
+        if rec is None:
+            if self.offline:
+                raise OpenFDAError(f"캐시에 없는 집계인데 offline 모드다: {key}")
+            rec = self._fetch_terms(search, field, limit, key)
+            self._save(key, rec)
+            self.n_http += 1
+        else:
+            self.n_cached += 1
+        if rec.get("api_last_updated"):
+            self.last_updated = rec["api_last_updated"]
+        return rec["terms"]
+
     # ------------------------------------------------------------------ 내부
+
+    def _fetch_terms(self, search: str, field: str, limit: int, key: str) -> dict:
+        params = {"search": search, "count": field, "limit": limit}
+        url = BASE_URL + "?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        delay = 2.0
+        for attempt in range(1, MAX_RETRY + 1):
+            self._throttle()
+            try:
+                with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                return {
+                    "search": key,
+                    "query": search,
+                    "count_field": field,
+                    "terms": [{"term": str(t["term"]), "count": int(t["count"])}
+                              for t in body.get("results", [])],
+                    "http_status": 200,
+                    "api_last_updated": body.get("meta", {}).get("last_updated"),
+                    "fetched_at": _now(),
+                }
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    return {"search": key, "query": search, "count_field": field,
+                            "terms": [], "http_status": 404,
+                            "api_last_updated": None, "fetched_at": _now()}
+                if e.code in (429, 500, 502, 503, 504) and attempt < MAX_RETRY:
+                    time.sleep(delay); delay *= 2; continue
+                raise OpenFDAError(f"HTTP {e.code} / {key}") from e
+            except (urllib.error.URLError, TimeoutError):
+                if attempt < MAX_RETRY:
+                    time.sleep(delay); delay *= 2; continue
+                raise OpenFDAError(f"네트워크 실패 / {key}")
+        raise OpenFDAError(f"재시도 소진 / {key}")
 
     def _path(self, search: str) -> Path:
         return self.cache_dir / f"{cache_key(search)}.json"

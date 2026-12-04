@@ -12,6 +12,7 @@
     fig4_controls.png            양성·음성 대조 항목
     fig5_sensitivity.png         주 분석 대비 최근 신고 제한 분석
     fig6_wegorush_claims.png     기획서가 든 부작용 5개의 검증 결과
+    fig7_reporting_profile.png   신고 자료의 구성 (연도·신고자·중대성)
 
 표기 규칙
     * 신호 상태는 색이 아니라 표식 모양으로 구분한다 (속 찬 원 / 빈 원 / 회색 x).
@@ -449,6 +450,112 @@ def fig6_claims(rows, meta) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- 그림 7
+
+AQUA = "#00b894"
+YELLOW = "#f2a600"
+LINE_COLORS = [BLUE, ORANGE, AQUA, YELLOW]      # 인접쌍 기준 검증 통과 (4개)
+
+
+def fig7_reporting_profile(rows, meta) -> None:
+    """신고 자료 자체의 구성. 지표를 읽기 전에 알아야 하는 배경."""
+    checks = json.loads((RESULTS / "data_checks.json").read_text(encoding="utf-8"))
+    subj = checks["subjects"]
+    years = [str(y) for y in range(2014, 2027)]
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5.6),
+                             gridspec_kw={"width_ratios": [1.5, 1.1, 1.0]})
+
+    # (가) 연도별 신고 수 — 선마다 이름을 직접 붙인다
+    ax = axes[0]
+    # 마지막 해의 값이 가까운 선끼리 이름표가 겹치지 않게 위아래로 밀어 둔다
+    ends = sorted(range(len(C.DRUGS)),
+                  key=lambda j: subj[C.DRUGS[j]["key"]]["by_year"][years[-1]])
+    nudge = {j: dy for j, dy in zip(ends, (-11, 11, 0, 0))}
+    for j, (col, d) in enumerate(zip(LINE_COLORS, C.DRUGS)):
+        ys = [subj[d["key"]]["by_year"][y] for y in years]
+        ax.plot(range(len(years)), ys, color=col, lw=2, marker="o", ms=4,
+                label=d["label_ko"])
+        ax.annotate(d["label_ko"], (len(years) - 1, ys[-1]),
+                    textcoords="offset points", xytext=(8, nudge.get(j, 0)),
+                    fontsize=9, color=col, va="center")
+    ax.set_xticks(range(len(years)))
+    ax.set_xticklabels([y[2:] for y in years])
+    ax.set_xlim(-0.4, len(years) + 2.2)
+    ax.set_ylabel("연간 신고 건수")
+    ax.set_xlabel("신고 접수 연도 (20xx)")
+    ax.grid(axis="y"); ax.set_axisbelow(True)
+    for s_ in ("top", "right"):
+        ax.spines[s_].set_visible(False)
+    ax.set_title("(가) 연도별 신고 수 — 네 약의 신고 시기가 겹치지 않는다", loc="left")
+    ax.legend(loc="upper left", ncol=2)
+
+    # (나) 신고자 자격 구성 — 칸마다 숫자를 적는다
+    ax = axes[1]
+    keys = ["all"] + [d["key"] for d in C.DRUGS]
+    labels = [subj[k]["label_ko"] for k in keys]
+    cats = [("소비자·비전문가", ["5"], BLUE),
+            ("보건의료인 (의사·약사·기타)", ["1", "2", "3"], ORANGE),
+            ("그 밖 (변호사 등)", ["4"], AQUA)]
+    left = [0.0] * len(keys)
+    for name, codes, col in cats:
+        vals = []
+        for k in keys:
+            tot = subj[k]["n_reports"]
+            n = sum(x["n"] for x in subj[k]["qualification"] if x["code"] in codes)
+            vals.append(100 * n / tot)
+        ax.barh(range(len(keys)), vals, left=left, height=0.62, color=col,
+                edgecolor=SURFACE, lw=1.5, label=name)
+        for i, v in enumerate(vals):
+            if v >= 7:
+                ax.text(left[i] + v / 2, i, f"{v:.0f}%", ha="center", va="center",
+                        fontsize=8.5,
+                        color="#ffffff" if col != YELLOW else "#0b0b0b")
+        left = [a + b for a, b in zip(left, vals)]
+    ax.set_yticks(range(len(keys)))
+    ax.set_yticklabels(labels)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("신고 건수 중 비율 (%)")
+    ax.grid(axis="x"); ax.set_axisbelow(True)
+    for s_ in ("top", "right", "left"):
+        ax.spines[s_].set_visible(False)
+    ax.set_title("(나) 누가 신고했는가 — 약마다 구성이 다르다", loc="left")
+    qual_legend = ax.get_legend_handles_labels()
+    ax.legend().set_visible(False)
+
+    # (다) 중대 신고 비중
+    ax = axes[2]
+    vals = [next((x["pct"] for x in subj[k]["serious"] if x["code"] == "1"), 0)
+            for k in keys]
+    ax.barh(range(len(keys)), vals, height=0.62, color=BLUE)
+    for i, v in enumerate(vals):
+        ax.text(v + 1.2, i, f"{v:.1f}%", va="center", fontsize=9, color=INK2)
+    ax.set_yticks(range(len(keys)))
+    ax.set_yticklabels(labels)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 72)
+    ax.set_xlabel("'중대' 로 표시된 신고 비율 (%)")
+    ax.grid(axis="x"); ax.set_axisbelow(True)
+    for s_ in ("top", "right", "left"):
+        ax.spines[s_].set_visible(False)
+    ax.set_title("(다) 중대 신고 비중", loc="left")
+
+    fig.suptitle("그림 7. 신고 자료의 구성 — 약물 간 ROR 을 직접 견주기 어려운 이유",
+                 x=0.008, ha="left", fontsize=12.5)
+    # 범례와 각주를 아래쪽 여백 안에 함께 둔다 (tight_layout 이 비워 둔 띠)
+    fig.legend(*qual_legend, loc="center", bbox_to_anchor=(0.55, 0.065),
+               ncol=3, fontsize=8.5, title="(나) 신고자 구분", title_fontsize=8.5)
+    fig.text(0.008, 0.005,
+             "2026년 값은 DB 갱신일(2026-10-28)까지의 부분 집계다. "
+             "신고 시기, 신고자 구성, 중대성 구성이 약마다 다르면 "
+             "ROR 차이의 일부는 약이 아니라 신고 환경의 차이다. "
+             "수치 출처: results/data_checks.json",
+             fontsize=8.5, color=INK2)
+    fig.tight_layout(rect=(0, 0.16, 1, 0.93))
+    fig.savefig(FIGS / "fig7_reporting_profile.png")
+    plt.close(fig)
+
+
 # --------------------------------------------------------------------------- 실행
 
 def main() -> int:
@@ -457,10 +564,11 @@ def main() -> int:
     rows = load_rows()
     meta = json.loads((RESULTS / "summary.json").read_text(encoding="utf-8"))
     for fn in (fig1_forest, fig2_heatmap, fig3_agreement,
-               fig4_controls, fig5_sensitivity, fig6_claims):
+               fig4_controls, fig5_sensitivity, fig6_claims,
+               fig7_reporting_profile):
         fn(rows, meta)
         print(f"  {fn.__name__} 완료")
-    print(f"저장: {FIGS.relative_to(ROOT)}/ 그림 6장")
+    print(f"저장: {FIGS.relative_to(ROOT)}/ 그림 7장")
     return 0
 
 
