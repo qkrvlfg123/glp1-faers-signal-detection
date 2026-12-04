@@ -17,7 +17,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 2종, 계산 테스트 23개, 역방향 시험 21개, 재실행 바이트 일치 |
+| 검증 | 양성·음성 대조, 민감도 2종, 계산 테스트 27개, 역방향 시험 21개, 재실행 바이트 일치 |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
 - 수치 옆의 **(코드)** 는 이 저장소의 스크립트와 `results/` 의 파일로 확인되는 값,
@@ -300,7 +300,7 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 |---|---|---|
 | 알려진 것에 신호가 서는가 | 양성 대조 4칸 (오심 또는 구토 × 4약물) | **4/4 신호** (ROR 3.02~4.19) |
 | 무관한 것에 신호가 서지 않는가 | 음성 대조 8칸 (교통사고·치아 파절 × 4약물) | **0/8 신호** (ROR 0.29~1.22) |
-| 계산이 맞는가 | 손으로 푼 2×2 와 대조, 독립일 때 ROR=PRR=1·IC≈0 | `tests/test_disproportionality.py` 23개 통과 |
+| 계산이 맞는가 | 손으로 푼 2×2 와 대조, 독립일 때 ROR=PRR=1·IC≈0 | `tests/test_disproportionality.py` 27개 통과 |
 | 카이제곱 p 가 맞는가 | 표준 라이브러리 구현을 scipy 와 대조 | 204개 비교, 최대 차이 **4.2e-15** |
 | 테스트가 실제로 잡는가 | 21곳을 일부러 어긋나게 바꿔 FAIL 확인 | **21/21 잡힘**, 덮지 못하는 범위는 따로 출력 |
 | 두 번 돌려 같은가 | 캐시만으로 전체 재실행 후 sha256 비교 | 결과 파일 5개 **바이트 일치** |
@@ -360,7 +360,7 @@ python -I src/analyze.py
 python src/make_figures.py
 
 # 4) 검증
-python -I tests/test_disproportionality.py     # 계산·결과 회귀 테스트 23개
+python -I tests/test_disproportionality.py     # 계산·결과 회귀 테스트 27개
 python -I tests/selftest_mutations.py          # 역방향 시험 21개
 python -I src/check_rerun.py                   # 재실행 바이트 일치
 ```
@@ -393,7 +393,7 @@ src/
   make_figures.py               그림 7장
   check_rerun.py                재실행 일치 검증
 tests/
-  test_disproportionality.py    계산·결과·README 회귀 테스트 23개
+  test_disproportionality.py    계산·결과·README 회귀 테스트 27개
   selftest_mutations.py         위 테스트의 역방향 시험 21개
 data/cache/                     openFDA 응답 287개 (질의 문자열·건수·수집시각)
 results/                        counts / signals / summary / sensitivity / metadata / data_checks
