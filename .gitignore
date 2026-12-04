@@ -1,0 +1,12 @@
+# API 응답 캐시는 커밋한다. 수집일의 응답을 그대로 보존해야 재현되기 때문.
+# 캐시를 지우면 재수집되지만, 그때의 FAERS 누적 건수는 달라진다.
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# 임시 산출물
+*.tmp
+results/_scratch/

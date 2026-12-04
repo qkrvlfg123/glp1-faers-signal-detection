@@ -1,0 +1,6 @@
+# 수집(src/fetch_counts.py)과 계산(src/disproportionality.py), tests/ 는 표준 라이브러리만 쓴다.
+# 아래는 표 정리와 그림에만 필요하다.
+pandas==3.0.3
+numpy==2.5.0
+scipy==1.18.0
+matplotlib==3.11.1
