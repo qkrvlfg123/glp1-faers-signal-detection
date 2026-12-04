@@ -42,8 +42,10 @@ BYTE_EQUAL = ["signals.json", "signals.csv", "summary.json",
               "quiz_items.json", "quiz_items.csv",
               "strata_counts.json", "strata_mh.json", "strata_mh.csv",
               "strata_summary.json", "comparator_diagnosis.json"]
-# mh_validation.json 은 뺀다. numpy·scipy 가 필요하고 20,000회 반복이라 CI 에서 수 분 걸린다.
-# seed 가 박혀 있어 같은 환경이면 같은 파일이 나오고, 값의 범위는 tests/test_strata.py 가 본다.
+# mh_validation.json 은 뺀다. 20,000회 반복이 3~4초라 시간 때문은 아니고, 이 파일에
+# numpy 버전 문자열과 scipy 대조 오차(4e-15 수준)가 들어 있어 환경이 바뀌면 바이트가 달라진다.
+# 대신 CI 가 src/validate_mh.py 를 실제로 돌려 M1~M5 판정을 다시 만들고,
+# 값의 범위는 tests/test_strata.py 가, seed 무관함은 tests/selftest_strata_mutations.py 가 본다.
 # results/ 밖의 산출물. 문항표 본문도 같아야 한다
 DOC_EQUAL = ["docs/퀴즈문항.md"]
 # 실행마다 당연히 달라지는 키. 이유를 적어 둔다.

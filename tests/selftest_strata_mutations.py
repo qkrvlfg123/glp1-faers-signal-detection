@@ -2,8 +2,12 @@
 
     python tests/selftest_strata_mutations.py
 
-`tests/test_strata.py` 를 그대로 돌려 FAIL 이 나는지 본다.
-원본은 바꾸지 않는다. 종료코드 0 = 모든 사례가 잡혔다.
+`tests/test_strata.py` 를 그대로 돌려 FAIL 이 나는지 본다. 원본은 바꾸지 않는다.
+
+뒤쪽에는 **반대 방향 사례**를 둔다. seed 교체는 판정이 바뀌면 안 되는 변경이다.
+잡히는 사례만 모아 두면 과민한 검사를 걸러낼 수 없으므로, "바꿨는데 그대로여야 하는" 쪽도 본다.
+
+종료코드 0 = 어긋낸 사례는 전부 잡혔고, seed 를 바꾼 사례는 전부 판정이 그대로다.
 """
 from __future__ import annotations
 
@@ -192,11 +196,53 @@ CASES = [
     ("진단 질의 수 변경", m_diagnosis_queries),
 ]
 
+# --------------------------------------------------------------------------- 판정이 바뀌면 안 되는 변경
+
+INVARIANT_SEEDS = [1, 777, 20261205, 99991]
+"""SPEC 의 seed(20261204) 가 아닌 값. M1~M5 판정은 seed 와 무관해야 한다.
+
+`src/validate_mh.py` 머리말이 주장하던 내용인데 확인하는 코드가 없었다. 검산이 seed 하나에서만
+통과하는 것이라면, 그 검산은 합산식 구현이 맞다는 근거가 되지 못한다.
+"""
+
+
+def run_invariant_seed(seed: int) -> tuple[bool, str]:
+    """다른 seed 로 검산을 돌려 M1~M5 가 그대로 통과하는지 본다.
+
+    `-I` 를 쓰지 않는다. numpy·scipy 가 사용자 site-packages 에 있는 환경이 있다
+    (`docs/트러블슈팅.md` 6번). 결과는 임시 경로에 쓴다. 저장소 파일은 건드리지 않는다.
+    """
+    with tempfile.TemporaryDirectory(prefix="glp1_seed_") as tmpdir:
+        tmp = Path(tmpdir)
+        prepare(tmp)
+        outfile = tmp / "mh_seed.json"
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+        r = subprocess.run([sys.executable, "src/validate_mh.py",
+                            "--seed", str(seed), "--out", str(outfile)],
+                           cwd=tmp, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=env)
+        if r.returncode == 2:
+            return False, "건너뜀 - numpy·scipy 가 없다 (requirements.txt)"
+        if r.returncode != 0 or not outfile.exists():
+            tail = [ln for ln in (r.stdout or "").strip().splitlines() if ln.strip()]
+            return False, f"검산이 돌지 않음: {tail[-1] if tail else r.returncode}"
+        obj = json.loads(outfile.read_text(encoding="utf-8"))
+        if obj["seed"] != seed:
+            return False, f"기록된 seed 가 다르다: {obj['seed']}"
+        bad = [k for k, c in obj["checks"].items() if not c["ok"]]
+        if bad:
+            return False, "판정이 바뀐 기준: " + ", ".join(bad)
+        m1 = obj["checks"]["M1_bias_ln_or"]["value"]
+        m3 = obj["checks"]["M3_coverage_95"]["value"]
+        return True, f"M1~M5 통과 유지 (M1 {m1:+.5f} · M3 {m3:.5f})"
+
+
 NOT_COVERED = [
     "층 경계를 어디로 잡아야 하는지 (연말 단위로 이어지는지만 본다)",
     "openFDA 가 돌려준 층별 건수가 FAERS 원본과 맞는지",
     "신고자 유형 외의 교란 (국가·중대성·병용약은 보지 않았다)",
     "몬테카를로 자료 생성 자체가 FAERS 를 닮았는지 (자릿수만 맞췄다)",
+    "seed 4개에서 M1~M5 가 통과함은 확인하지만, 어떤 seed 에서도 통과함을 증명하지는 않는다",
 ]
 
 
@@ -240,10 +286,23 @@ def main() -> int:
     print(f"\n잡힘 {len(CASES) - len(missed)} / {len(CASES)}")
     for n in missed:
         print("  놓침:", n)
+
+    print()
+    print("판정이 바뀌면 안 되는 변경 (seed 교체):")
+    changed = []
+    for seed in INVARIANT_SEEDS:
+        same, detail = run_invariant_seed(seed)
+        print(f"  seed {seed:<9} [{'그대로' if same else '달라짐'}] {detail}")
+        if not same:
+            changed.append(seed)
+    print()
+    print(f"그대로 {len(INVARIANT_SEEDS) - len(changed)} / {len(INVARIANT_SEEDS)}")
+    for sd in changed:
+        print("  달라짐: seed", sd)
     print("\n이 시험이 덮지 않는 범위:")
     for n in NOT_COVERED:
         print("  -", n)
-    return 1 if missed else 0
+    return 1 if (missed or changed) else 0
 
 
 if __name__ == "__main__":

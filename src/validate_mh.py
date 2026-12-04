@@ -1,12 +1,14 @@
 """Mantel-Haenszel 구현의 검산. 알려진 교차비로 자료를 만들어 되찾는지 본다.
 
     python src/validate_mh.py
+    python src/validate_mh.py --seed 777 --out <경로>/mh_seed777.json
 
 `SPEC_민감도.md` 4.1 절의 M1~M5 를 그대로 확인한다. statsmodels 를 쓸 수 없어서
 외부 구현과 대조하는 대신, **참값을 넣고 만든 자료에서 그 값이 돌아오는지** 본다.
 
 난수를 쓰는 유일한 곳이다. seed 를 박고 그 값을 결과 파일에 적는다. seed 를 바꾸면
 수치가 조금 달라지지만 M1~M5 판정은 바뀌지 않아야 한다.
+`tests/selftest_strata_mutations.py` 가 그 불변을 다른 seed 4개로 실제 확인한다.
 
 자료 만드는 방법
     층마다 약물군 인원 n₁, 비교군 인원 n₀ 와 비교군의 사건 확률 p₀ 를 정하고,
@@ -58,6 +60,31 @@ TOL = {
 }
 
 
+def parse_args(argv: list[str]) -> tuple[int, Path]:
+    """`--seed N` · `--out 경로`. 기본은 SPEC 의 seed 와 results/mh_validation.json.
+
+    SPEC 의 seed 가 아니면 `--out` 을 반드시 받는다. 저장소의 결과 파일을 다른 seed 의
+    값으로 덮으면 그 파일이 어느 seed 에서 나왔는지 흐려지고, 재실행 비교의 기준이 사라진다.
+    """
+    seed, out = SEED, None
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a in ("--seed", "--out") and i + 1 < len(argv):
+            if a == "--seed":
+                seed = int(argv[i + 1])
+            else:
+                out = Path(argv[i + 1])
+            i += 2
+        else:
+            raise SystemExit(f"쓸 수 없는 인자: {a}   (--seed N | --out 경로)")
+    if seed != SEED and out is None:
+        raise SystemExit(
+            f"--seed {seed} 는 SPEC 의 seed({SEED}) 가 아니다. --out 으로 다른 경로를 지정해야 한다. "
+            "저장소의 results/mh_validation.json 을 덮으면 재실행 비교의 기준이 사라진다.")
+    return seed, out or OUT
+
+
 def p1_from_or(p0: float, psi: float) -> float:
     return psi * p0 / (1.0 - p0 + psi * p0)
 
@@ -76,7 +103,8 @@ def simulate(rng, ors: list[float]) -> list[list[tuple[int, int, int, int]]]:
     return out
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    seed, out = parse_args(sys.argv[1:] if argv is None else argv)
     try:
         import numpy as np
         from scipy.stats import chi2
@@ -84,7 +112,7 @@ def main() -> int:
         print("numpy·scipy 가 필요하다 (requirements.txt):", e)
         return 2
 
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
 
     # --- M1~M4: 층간 교차비가 같은 자료
     homog = simulate(rng, [OR_TRUE] * len(STRATA))
@@ -143,8 +171,8 @@ def main() -> int:
     }
     ok = all(c["ok"] for c in checks.values())
 
-    out = {
-        "seed": SEED, "n_replicates": N_REP, "or_true": OR_TRUE,
+    result = {
+        "seed": seed, "n_replicates": N_REP, "or_true": OR_TRUE,
         "or_heterogeneous": OR_HETERO, "strata": STRATA,
         "numpy": np.__version__,
         "observed": {"mean_ln_or": mean_ln, "sd_ln_or": sd_ln, "mean_rbg_se": mean_se,
@@ -152,15 +180,19 @@ def main() -> int:
         "chi2_sf_max_abs_err_vs_scipy": max_err,
         "checks": checks, "all_passed": ok,
     }
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                    encoding="utf-8", newline="\n")
 
-    print(f"seed {SEED} · 반복 {N_REP}회 · 참 교차비 {OR_TRUE}")
+    print(f"seed {seed} · 반복 {N_REP}회 · 참 교차비 {OR_TRUE}")
     for name, c in checks.items():
         print(f"  [{'통과' if c['ok'] else '벗어남'}] {name:30s} {c['value']:.5f}   {c['기준']}")
     print(f"  chi2_sf 와 scipy 최대 오차 {max_err:.3e} (108개 조합)")
     print("\n" + ("합산식 검산 통과" if ok else "검산 실패 — 식 구현을 고쳐야 한다"))
-    print(f"{OUT.relative_to(ROOT)} 작성")
+    try:
+        shown = out.relative_to(ROOT)
+    except ValueError:
+        shown = out
+    print(f"{shown} 작성")
     return 0 if ok else 1
 
 

@@ -34,6 +34,15 @@ jobs:
           python -I src/fetch_strata.py --offline
           python -I src/analyze_strata.py
           python -I src/diagnose_comparator.py --offline
+      - name: 검산용 패키지 (몬테카를로에 numpy·scipy 가 필요하다)
+        run: python -m pip install --quiet numpy==2.5.0 scipy==1.18.0
+
+      # 합산식을 직접 구현했으므로 그 구현이 맞는지를 매번 다시 확인한다.
+      # 이 단계를 회귀 테스트보다 앞에 둔다. 다음 단계가 읽는 results/mh_validation.json 이
+      # 커밋된 파일이 아니라 이번 실행에서 나온 파일이 되게 하려는 것이다.
+      - name: 합산식 검산 실제 실행 (M1~M5, 20,000회)
+        run: python src/validate_mh.py
+
       - name: 층화 보정 회귀 테스트
         run: python -I tests/test_strata.py
       - name: 재실행 일치 (결과 파일 sha256 비교)
