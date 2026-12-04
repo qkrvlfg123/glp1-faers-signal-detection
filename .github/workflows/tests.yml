@@ -23,9 +23,15 @@ jobs:
         run: |
           python -I src/fetch_counts.py --offline
           python -I src/analyze.py
+      - name: 문항표 재생성 (금지 표현 검사 포함)
+        run: python -I src/make_quiz_items.py
       - name: 계산·결과·README 회귀 테스트
         run: python -I tests/test_disproportionality.py
+      - name: 문항·출처 회귀 테스트
+        run: python -I tests/test_quiz_items.py
       - name: 재실행 일치 (결과 파일 sha256 비교)
         run: python -I src/check_rerun.py
       - name: 역방향 시험 (테스트가 어긋남을 잡는지)
         run: python -I tests/selftest_mutations.py
+      - name: 역방향 시험 (문항표)
+        run: python -I tests/selftest_quiz_mutations.py

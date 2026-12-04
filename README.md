@@ -5,7 +5,8 @@
 
 출발점은 부트캠프에서 만든 복약안전 게임 기획서 [`docs/WeGoRush_기획요약.md`](docs/WeGoRush_기획요약.md) 다.
 그 기획서는 위고비의 "부작용 발생률 89.7%", "비만 기준 미달 처방 68.9%"를 근거로 오남용 위험을 말했지만
-출처가 적혀 있지 않다. **그 숫자를 확인하는 대신, 공개 데이터로 확인할 수 있는 질문으로 바꿔 계산했다.**
+출처가 적혀 있지 않다. **그 숫자를 확인할 수 있는 질문으로 바꿔 계산하고, 89.7% 와 같은 값이
+어디서 나온 수치인지 찾아 함께 적었다.**
 
 **핵심 결과: FAERS 신고 21,054,159건(갱신 2026-10-28)에서 약물 4종 × 이상반응군 14개 = 56개 조합을 계산해
 세 지표가 모두 충족된 신호 35개 산출. 췌장염·담석·위배출지연은 네 약 모두에서 신호가 섰고,
@@ -17,7 +18,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 2종, 계산 테스트 27개, 역방향 시험 21개, 재실행 바이트 일치 |
+| 검증 | 양성·음성 대조, 민감도 2종, 테스트 27+17개, 역방향 시험 21+20개, 재실행 바이트 일치 |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
 - 수치 옆의 **(코드)** 는 이 저장소의 스크립트와 `results/` 의 파일로 확인되는 값,
@@ -42,6 +43,7 @@
 - [5. 방법 자체의 점검](#5-방법-자체의-점검)
 - [6. 한계](#6-한계)
 - [7. 재현 방법](#7-재현-방법)
+- [8. 기획서 문항에 근거를 붙인 표](#8-기획서-문항에-근거를-붙인-표)
 - [부록 A. 폴더 구조](#부록-a-폴더-구조)
 - [부록 B. 수치와 파일의 대응](#부록-b-수치와-파일의-대응)
 - [참고문헌](#참고문헌)
@@ -82,11 +84,25 @@
 - "부작용 발생률 89.7%(구토·변비·탈모 ~ 췌장염·신부전)" **(기록)**
 - "비만 기준 미달 처방 68.9%, 불법·대리 처방 등 오남용 심각" **(기록)**
 
-두 값 모두 기획서에 출처가 없다. 이 저장소는 그 값을 재현하지 않는다. 대신 아래처럼 바꿨다.
+두 값 모두 기획서에 출처가 없다. 다만 **89.7% 와 일치하는 공개 수치가 있다.**
+
+STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행이다 — 세마글루타이드 2.4mg 군
+1,171/1,306명(89.7%). **같은 표의 위약군은 566/655명(86.4%)** 이고, 논문 본문도 이렇게 적었다 (코드:
+`data/sources/step1_table3.json`).
+
+> Similar percentages of participants in the semaglutide and placebo groups reported adverse
+> events (89.7% and 86.4%, respectively).
+
+즉 그 값은 "어떤 이상반응이든 하나라도 보고한 사람의 비율"이고 위약과의 차이는 3.3%p 다.
+기획서가 그 숫자에 묶어 적은 구토·변비·탈모·췌장염·신부전의 비율과는 다른 수치다.
+항목별 비율은 같은 표에 따로 있고, 탈모는 그 표에 아예 없다 (8절).
+
+그래서 이 저장소는 두 갈래로 답한다.
 
 | 기획서의 주장 (기록) | 이 저장소가 답하는 질문 (코드) | 답할 수 없는 부분 |
 |---|---|---|
-| 부작용 발생률 89.7% | 그 이상반응들이 **다른 약보다 더 자주 신고되는가** | 발생률. 복용자 수(분모)가 FAERS 에 없다 |
+| 부작용 발생률 89.7% | (FAERS) 그 이상반응들이 **다른 약보다 더 자주 신고되는가** | 발생률. 복용자 수(분모)가 FAERS 에 없다 |
+| 부작용 발생률 89.7% | (임상시험) **참여자 중 몇 %에게 나타났고 위약과 얼마나 다른가** | 시험에 참여하지 않은 사람, 장기·실사용 |
 | 구토·변비·탈모·췌장염·신부전이 위험 | 각 항목에 신호가 서는가, 네 약 중 어디에 서는가 | 그 이상반응이 약 때문인지(인과) |
 | 오남용 심각 | `OFF LABEL USE` 로 신고된 비율이 다른 약보다 높은가 | 실제 처방 중 오남용 비율 |
 
@@ -318,8 +334,9 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 **자료 자체의 한계**
 
 1. **자발신고라 인과를 말할 수 없다.** 신호는 "더 많이 신고됐다"이지 "더 많이 일어났다"가 아니다.
-2. **발생률을 계산할 수 없다.** 복용자 수라는 분모가 FAERS 에 없다. 기획서의 "89.7%" 같은 값은
-   FAERS 로 확인할 수 있는 종류의 수치가 아니다.
+2. **FAERS 로는 발생률을 계산할 수 없다.** 복용자 수라는 분모가 없다. 기획서의 "89.7%" 같은 값은
+   FAERS 로 확인할 수 있는 종류의 수치가 아니다. 발생률이 필요한 질문은 8절처럼 무작위배정
+   시험 표를 따로 근거로 써야 하고, 그 수치도 시험 참여자 기준이라 실사용에 그대로 옮길 수 없다.
 3. **유명세가 신고를 끌어올린다.** 언론·소송·SNS 로 주목받은 약은 같은 사건도 더 많이 신고된다
    (notoriety bias, Weber effect). 4.5절의 음성 대조 상승이 그 흔적이다.
 4. **신고 환경이 약마다 다르다.** 소비자 신고 비중 58~91%, 중대 신고 비중 18~54%, 중복 표시 6~75%.
@@ -375,15 +392,61 @@ API 키 없이 분당 240회·일 1,000회 제한이 있고, `fetch_counts.py` �
 
 ---
 
+## 8. 기획서 문항에 근거를 붙인 표
+
+1단계(1~7절)는 FAERS 신호 탐지다. 발생률 문항은 그것으로 만들 수 없어서
+무작위배정 시험 표를 두 번째 근거로 넣고, 기획서의 O/X 6문제에 근거를 붙였다.
+규칙은 코드보다 먼저 [`SPEC_문항.md`](SPEC_문항.md) 에 적었다.
+
+| 근거 | 답하는 것 | 답하지 못하는 것 |
+|---|---|---|
+| FAERS 자발신고 | 다른 약 신고보다 자주 올라오는가 | 발생률, 확률, 인과 |
+| STEP 1 표 3 | 참여자 중 몇 %인가, 위약과의 차이 | 시험 밖 인구, 장기·실사용 |
+
+**정답은 적지 않고 계산한다.** [`src/quiz_config.py`](src/quiz_config.py) 에는 주장 문장과
+판정 규칙만 있고, O/X 는 규칙을 데이터에 적용한 값이다. 임계값은 SPEC 에 먼저 박았다
+(차이 10%p 이상, 비 2배 이상). 데이터가 바뀌면 정답이 바뀌거나 생성이 멈춘다.
+
+| 문항 | 정답 | 근거 |
+|---|---|---|
+| 이상반응 보고 비율이 위약군보다 크게 높았다 | **X** | 89.7% 대 86.4%, 차이 3.3%p |
+| 오심은 위약군의 2배 이상이었다 | **O** | 44.2% 대 17.4% (2.54배) |
+| 탈모는 STEP 1 이상반응 표에 오른 항목이다 | **X** | 표 3 에 없음. FAERS 신호도 4종 중 0종 |
+| 급성 신부전이 위약군보다 많았다 | **X** | 3명(0.2%) 대 2명(0.3%) |
+| 담석증은 위약군의 2배 이상이었다 | **O** | 1.8% 대 0.6% (3.00배). FAERS 신호 4종 중 4종 |
+| 허가외 사용 신고가 4종 모두에서 잦다 | **X** | 4종 중 1종(세마글루타이드)만 신호 |
+
+문항표 본문은 [`docs/퀴즈문항.md`](docs/퀴즈문항.md), 기계가 읽는 형태는
+`results/quiz_items.json` 과 `results/quiz_items.csv` 다.
+
+**문항에 쓰지 못하게 막은 표현** (`SPEC_문항.md` 5절). 생성 단계에서 걸리면 파일을 쓰지 않는다.
+
+| 금지 | 이유 |
+|---|---|
+| `유발`, `일으키`, `부작용률`, `위험을 높인` | 관찰값을 인과로 읽게 한다 |
+| FAERS 근거 문장의 `발생률`, `확률`, `명 중`, `%` | FAERS 에는 분모가 없다 |
+| 임상시험 근거 문장에 위약군 수치 없음 | 위약값 없는 %는 약 때문인 양 읽힌다 |
+
+출처 표는 논문 PDF 에서 스크립트로 읽어 넣었고(`src/build_step1_source.py`),
+같은 PDF 로 숫자 208개와 인용문 26개를 다시 대조했다(`src/verify_step1.py`,
+기록은 [`docs/출처대조.md`](docs/출처대조.md)). PDF 는 저작물이라 저장소에 넣지 않고
+sha256 만 남겼다. 표에 없는 항목은 0 이 아니라 `null` 이다 — "나타나지 않았다"가 아니라
+"표 3 에 행이 없다"는 뜻이다([D20](DECISIONS.md)).
+
+---
+
 ## 부록 A. 폴더 구조
 
 ```
-SPEC.md                         수집 전에 정한 목표·규칙·판정 기준
-DECISIONS.md                    판단 기록 15건 (버린 대안 포함)
+SPEC.md                         수집 전에 정한 목표·규칙·판정 기준 (1단계)
+SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
+DECISIONS.md                    판단 기록 21건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서
   데이터점검.md                  원자료 점검 (식별 필드, 결측, 신고 구성)
-  트러블슈팅.md                  막혔던 지점 10가지와 조치
+  출처대조.md                    STEP 1 표 3 을 논문과 대조한 기록
+  퀴즈문항.md                    문항 6개·정답·근거 (생성물, 손으로 고치지 않음)
+  트러블슈팅.md                  막혔던 지점 14가지와 조치
 src/
   config.py                     약물·이상반응군·임계값 정의 (유일한 출처)
   openfda_client.py             API 호출, 응답 캐시, 404=0건 처리
@@ -392,12 +455,21 @@ src/
   analyze.py                    신호 판정·민감도 비교 → results/*.json|csv
   data_checks.py                신고 구성 점검 → results/data_checks.json
   make_figures.py               그림 7장
-  check_rerun.py                재실행 일치 검증
+  check_rerun.py                재실행 일치 검증 (해시 시드를 바꿔 재실행)
+  build_step1_source.py         논문 PDF 에서 표 3 을 읽어 data/sources/ 작성
+  verify_step1.py               저장된 표를 같은 PDF 로 재대조
+  quiz_config.py                문항 문장과 판정 규칙 (정답은 없다)
+  make_quiz_items.py            정답 산출 + 금지 표현 검사 → results/quiz_items.*
 tests/
   test_disproportionality.py    계산·결과·README 회귀 테스트 27개
   selftest_mutations.py         위 테스트의 역방향 시험 21개
-data/cache/                     openFDA 응답 287개 (질의 문자열·건수·수집시각)
-results/                        counts / signals / summary / sensitivity / metadata / data_checks
+  test_quiz_items.py            문항·정답·출처 회귀 테스트 17개
+  selftest_quiz_mutations.py    위 테스트의 역방향 시험 20개
+data/
+  cache/                        openFDA 응답 287개 (질의 문자열·건수·수집시각)
+  sources/step1_table3.json     STEP 1 표 3 (수치 + 인용문 + PDF sha256)
+results/                        counts / signals / summary / sensitivity / metadata /
+                                data_checks / quiz_items
 figures/                        fig1~fig7
 ```
 
@@ -413,9 +485,12 @@ figures/                        fig1~fig7
 | 신고 구성 (4.6) | `results/data_checks.json` |
 | 카이제곱 검산 4.2e-15 | `results/metadata.json` → `crosscheck_chi2_p_vs_scipy` |
 | 모든 건수의 출처 질의 | `results/counts.json` → `analyses.*.queries`, `data/cache/*.json` |
+| 89.7% / 86.4%, 항목별 비율 (1절·8절) | `data/sources/step1_table3.json` → `rows.*` |
+| 문항 6개의 정답과 근거 (8절) | `results/quiz_items.json` → `items` |
 
-`tests/test_disproportionality.py` 의 `TestReadmeNumbers` 가 이 대응을 자동으로 확인한다.
-README 의 숫자를 고치면 테스트가 FAIL 한다.
+`tests/test_disproportionality.py` 의 README 대조 테스트가 이 대응을 자동으로 확인한다.
+README 의 숫자를 고치면 테스트가 FAIL 한다. 문항 쪽은 `tests/test_quiz_items.py` 가
+`docs/퀴즈문항.md`·`results/quiz_items.csv`·`results/quiz_items.json` 세 산출물의 일치를 본다.
 
 ## 참고문헌
 
@@ -423,6 +498,7 @@ README 의 숫자를 고치면 테스트가 FAIL 한다.
 - Evans SJ, Waller PC, Davis S. **Use of proportional reporting ratios (PRRs) for signal generation from spontaneous adverse drug reaction reports.** Pharmacoepidemiol Drug Saf. 2001;10(6):483-6.
 - Bate A, et al. **A Bayesian neural network method for adverse drug reaction signal generation.** Eur J Clin Pharmacol. 1998;54(4):315-21.
 - Norén GN, Hopstadius J, Bate A. **Shrinkage observed-to-expected ratios for robust and transparent large-scale pattern discovery.** Stat Methods Med Res. 2013;22(1):57-69.
+- Wilding JPH, Batterham RL, Calanna S, et al. **Once-Weekly Semaglutide in Adults with Overweight or Obesity.** N Engl J Med. 2021;384(11):989-1002. doi:10.1056/NEJMoa2032183 — 8절의 발생률 출처 (표 3)
 - openFDA. **Drug Adverse Event API reference.** https://open.fda.gov/apis/drug/event/
 - FDA. **Questions and Answers on FDA's Adverse Event Reporting System (FAERS).** https://www.fda.gov/drugs/surveillance/questions-and-answers-fdas-adverse-event-reporting-system-faers
 
