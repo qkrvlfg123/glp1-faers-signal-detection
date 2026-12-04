@@ -422,7 +422,7 @@
       "last": "2026-12-04T10:02:33Z",
       "n_cache_files_used": 198
     },
-    "config_fingerprint": "35df666d3a6b515d",
+    "config_fingerprint": "43b8cc70219888b4",
     "drug_field": "patient.drug.activesubstance.activesubstancename.exact",
     "endpoint": "https://api.fda.gov/drug/event.json",
     "n_from_cache_this_run": 198,
