@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-04T12:08:50Z",
+  "http_status": 200,
+  "search": "(receivedate:[20170101 TO 20201231]) AND (patient.reaction.reactionmeddrapt.exact:\"DIARRHOEA\")",
+  "total": 180706
+}

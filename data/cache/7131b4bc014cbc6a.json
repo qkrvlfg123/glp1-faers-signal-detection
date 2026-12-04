@@ -1,0 +1,7 @@
+{
+  "api_last_updated": null,
+  "fetched_at": "2026-12-04T12:10:07Z",
+  "http_status": 404,
+  "search": "(receivedate:[20170101 TO 20201231]) AND (patient.drug.activesubstance.activesubstancename.exact:\"TIRZEPATIDE\") AND (patient.reaction.reactionmeddrapt.exact:\"THYROID NEOPLASM\" OR patient.reaction.reactionmeddrapt.exact:\"THYROID CANCER\" OR patient.reaction.reactionmeddrapt.exact:\"MEDULLARY THYROID CANCER\")",
+  "total": 0
+}

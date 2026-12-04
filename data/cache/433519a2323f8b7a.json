@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-04T12:12:18Z",
+  "http_status": 200,
+  "search": "(receivedate:[20210101 TO 20231231]) AND (patient.drug.activesubstance.activesubstancename.exact:\"LIRAGLUTIDE\") AND (patient.reaction.reactionmeddrapt.exact:\"THYROID NEOPLASM\" OR patient.reaction.reactionmeddrapt.exact:\"THYROID CANCER\" OR patient.reaction.reactionmeddrapt.exact:\"MEDULLARY THYROID CANCER\")",
+  "total": 22
+}

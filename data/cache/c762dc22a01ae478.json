@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-04T12:08:02Z",
+  "http_status": 200,
+  "search": "(receivedate:[19000101 TO 20161231]) AND (patient.drug.activesubstance.activesubstancename.exact:\"TIRZEPATIDE\") AND (patient.reaction.reactionmeddrapt.exact:\"OFF LABEL USE\" OR patient.reaction.reactionmeddrapt.exact:\"PRODUCT USE IN UNAPPROVED INDICATION\")",
+  "total": 1
+}

@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-04T12:07:10Z",
+  "http_status": 200,
+  "search": "(receivedate:[19000101 TO 20161231]) AND (patient.drug.activesubstance.activesubstancename.exact:\"DULAGLUTIDE\") AND (patient.reaction.reactionmeddrapt.exact:\"ALOPECIA\")",
+  "total": 21
+}
