@@ -121,7 +121,10 @@ STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행�
 여섯 중 다섯은 허가사항과 맞고, **한 문항이 어긋난다.** "최대 용량인 2.4mg까지 사용하는 것이 목표이다"
 를 게임은 X 로 채점하지만, 허가사항(WEGOVY US PI, Revised 1/2026, 2.2절)은 체중 감량 유지 용량을
 "either 2.4 mg (recommended) or 1.7 mg once weekly" 로 적는다. 2.4 mg 가 권장 쪽이다.
-원문 인용과 PDF sha256, 그리고 X 가 성립하도록 고친 문장은 [`docs/게임내용.md`](docs/게임내용.md) 2.2 절에 있다.
+원문 인용과 PDF sha256 은 [`docs/게임내용.md`](docs/게임내용.md) 2.2 절에 있다.
+**이 문항은 실제로 고쳤다.** 문장을 "0.25mg에서 시작해 4주 간격으로 올리고, 권장 유지 용량은 2.4mg이다."
+로 바꾸고 정답을 O 로 돌린 실행 파일을 만들었다. 바뀐 자리는 그림 한 장의 글과 바이트코드 한 바이트뿐이고,
+무엇이 안 바뀌었는지까지 대조했다 (같은 문서 4절).
 방해물 쪽에서는 구토가 자발신고 4/4 로 받쳐지는 반면 **탈모는 0/4 이고 임상시험 표에도 없다**(4절·8절).
 
 ---
@@ -340,6 +343,7 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 | 다른 환경에서 돌린 결과 | 커밋된 산출물과 값 단위 대조 (Windows·3.14 → ubuntu·3.12) | **21,601개 그대로 일치**, 73개는 상대오차 ≤ 4.3e-16, 환경 유래 2자리 (7절) |
 | 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 198개 전부 일치 |
 | 게임 내용의 출처 | 실행 파일에서 뽑은 출처 파일과 문서·순서도를 대조 | **31개 전부 일치** (`src/verify_gameflow.py`), 역방향 17/17 잡힘 |
+| 고친 게임이 의도한 곳만 달라졌는지 | 원본과 고친 실행 파일을 다시 읽어 대조 | **13개 전부 맞음**, 바뀐 항목 179개 중 2개, 역방향 4/4 잡힘 |
 
 역방향 시험(`tests/selftest_mutations.py`)은 ROR 식에 1.01 을 곱하거나, 결과 CSV 의 값을 바꾸거나,
 캐시 파일 하나를 지우거나, README 의 ROR 숫자를 바꾸는 등 24가지를 시도해 모두 FAIL 로 잡히는지 확인한다.
@@ -427,6 +431,10 @@ python -I src/check_rerun.py                   # 같은 환경에서 재실행 �
 python src/check_portable.py                   # 다른 환경에서 값 일치 (git 저장소 필요)
 python src/verify_gameflow.py                  # 게임 출처·문서·순서도 대조 31개 (-I 없이)
 python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 17개 (-I 없이)
+
+# 5) 게임 고치기 — 실행 파일과 파이썬 3.10 이 있을 때만 (저장소에 실행 파일은 없다)
+py -3.10 src/patch_game.py          <원본 exe> <결과 exe>
+py -3.10 src/verify_patched_game.py <원본 exe> <결과 exe> --selftest
 ```
 
 마지막 둘만 `-I` 를 붙이지 않는다. `-I` 는 사용자 site-packages 를 무시해 matplotlib 을
@@ -623,15 +631,15 @@ statsmodels 를 쓸 수 없어 **참값을 넣고 만든 자료에서 그 값이
 SPEC.md                         수집 전에 정한 목표·규칙·판정 기준 (1단계)
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
-SPEC_게임.md                     실행 파일 복원·대조 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 30건 (버린 대안 포함)
+SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
+DECISIONS.md                    판단 기록 32건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획
   데이터점검.md                  원자료 점검 (식별 필드, 결측, 신고 구성)
   출처대조.md                    STEP 1 표 3 을 논문과 대조한 기록
   퀴즈문항.md                    문항 6개·정답·근거 (생성물, 손으로 고치지 않음)
-  트러블슈팅.md                  막혔던 지점 24가지와 조치
+  트러블슈팅.md                  막혔던 지점 26가지와 조치
 src/
   config.py                     약물·이상반응군·임계값 정의 (유일한 출처)
   openfda_client.py             API 호출, 응답 캐시, 404=0건 처리
@@ -647,6 +655,8 @@ src/
   verify_step1.py               저장된 표를 같은 PDF 로 재대조
   build_gameflow_source.py      실행 파일에서 상수·정답·상태를 뽑아 data/sources/ 작성
   verify_gameflow.py            출처 파일 vs docs/게임내용.md vs 순서도 대조 (CI 에서 매번)
+  patch_game.py                 2번 문항을 고친 실행 파일 생성 (원본은 읽기만 한다)
+  verify_patched_game.py        원본과 대조 13개 + 역방향 4개 (--selftest)
   quiz_config.py                문항 문장과 판정 규칙 (정답은 없다)
   make_quiz_items.py            정답 산출 + 금지 표현 검사 → results/quiz_items.*
   mantel_haenszel.py            층 합산·RBG 구간·Breslow-Day (표준 라이브러리만)
