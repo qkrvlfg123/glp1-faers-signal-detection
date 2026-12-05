@@ -20,7 +20,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 84개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 37개 |
+| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 90개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 45개 |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
 - 수치 옆의 **(코드)** 는 이 저장소의 스크립트와 `results/` 의 파일로 확인되는 값,
@@ -339,13 +339,14 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 | 계산의 정확성 | 손으로 푼 2×2 와 대조, 독립일 때 ROR=PRR=1·IC≈0 | `tests/test_disproportionality.py` 27개 통과 |
 | 난수 혼입 여부 | 난수를 쓰는 자리가 없다(지표는 닫힌형). 해시 시드를 바꿔 재실행 | `PYTHONHASHSEED` 를 424242·0·1·12345·999999 로 바꿔도 결과 동일 (D16) |
 | 카이제곱 p 의 정확성 | 표준 라이브러리 구현을 scipy 와 대조 | 204개 비교, 최대 차이 **4.2e-15** |
-| 테스트가 실제로 잡는지 | 84곳을 일부러 어긋나게 바꿔 FAIL 확인 (네 시험 합) | **84/84 잡힘**, 덮지 못하는 범위는 따로 출력 |
+| 테스트가 실제로 잡는지 | 90곳을 일부러 어긋나게 바꿔 FAIL 확인 (네 시험 합) | **90/90 잡힘**, 덮지 못하는 범위는 따로 출력 |
 | 과민한 검사가 아닌지 | 판정이 바뀌면 안 되는 변경 6가지를 넣어 통과 확인 | **6/6 그대로** (seed 4개, 환경 유래 2개) |
 | 같은 환경에서 두 번 돌린 결과 | 캐시만으로 전체 재실행 후 sha256 비교 | 결과 파일 14개 **바이트 일치** |
 | 다른 환경에서 돌린 결과 | 커밋된 산출물과 값 단위 대조 (Windows·3.14 → ubuntu·3.12) | **21,601개 그대로 일치**, 73개는 상대오차 ≤ 4.3e-16, 환경 유래 2자리 (7절) |
 | 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 198개 전부 일치 |
-| 게임 내용의 출처 | 실행 파일·허가사항에서 뽑은 출처 파일과 문서·순서도를 대조 | **37개 전부 일치** (`src/verify_gameflow.py`), 역방향 22/22 잡힘 |
-| 허가사항 인용의 정확성 | 저장한 인용문 7개가 PDF 안에 글자 그대로 있는지 | **7/7 그대로** + 증량 표 4줄, 개정일 1/2026 (`src/verify_label.py`) |
+| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **45개 전부 일치** (`src/verify_gameflow.py`), 역방향 28/28 잡힘 |
+| 허가사항 인용의 정확성 | 저장한 인용문 9개가 PDF 안에 글자 그대로 있는지 | **9/9 그대로** + 증량 표 4줄, 개정일 1/2026 (`src/verify_label.py`) |
+| 허가사항에 **없다**는 주장 | `caffeine`·`smoking`·`tobacco`·`nicotine`·`high-fat` 이 전문에 0회인지 | **6개 전부 0회**, `alcohol` 5회는 전부 MASH·알코올 솜 (`src/verify_label.py`) |
 | 고친 게임이 의도한 곳만 달라졌는지 | 원본과 고친 실행 파일을 다시 읽어 대조 | **13개 전부 맞음**, 바뀐 항목 179개 중 2개, 역방향 4/4 잡힘 |
 
 역방향 시험(`tests/selftest_mutations.py`)은 ROR 식에 1.01 을 곱하거나, 결과 CSV 의 값을 바꾸거나,
@@ -432,8 +433,8 @@ python -I tests/selftest_mutations.py          # 역방향 시험 24개 + 판정
 python src/validate_mh.py                      # 합산식 검산 M1~M5 (numpy·scipy 필요, -I 없이)
 python -I src/check_rerun.py                   # 같은 환경에서 재실행 바이트 일치
 python src/check_portable.py                   # 다른 환경에서 값 일치 (git 저장소 필요)
-python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 37개 (-I 없이)
-python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 22개 (-I 없이)
+python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 45개 (-I 없이)
+python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 28개 (-I 없이)
 python -I src/verify_label.py <허가사항 PDF>    # 인용문이 PDF 에 그대로 있는지 (PDF 필요)
 
 # 5) 게임 고치기 — 실행 파일과 파이썬 3.10 이 있을 때만 (저장소에 실행 파일은 없다)
@@ -636,7 +637,7 @@ SPEC.md                         수집 전에 정한 목표·규칙·판정 기�
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
 SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 33건 (버린 대안 포함)
+DECISIONS.md                    판단 기록 34건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획·고친 기록
@@ -644,7 +645,7 @@ docs/
   데이터점검.md                  원자료 점검 (식별 필드, 결측, 신고 구성)
   출처대조.md                    STEP 1 표 3 을 논문과 대조한 기록
   퀴즈문항.md                    문항 6개·정답·근거 (생성물, 손으로 고치지 않음)
-  트러블슈팅.md                  막혔던 지점 27가지와 조치
+  트러블슈팅.md                  막혔던 지점 28가지와 조치
 src/
   config.py                     약물·이상반응군·임계값 정의 (유일한 출처)
   openfda_client.py             API 호출, 응답 캐시, 404=0건 처리
@@ -661,6 +662,7 @@ src/
   build_gameflow_source.py      실행 파일에서 상수·정답·상태를 뽑아 data/sources/ 작성
   verify_gameflow.py            출처 파일 vs docs/게임내용.md vs 순서도 vs 허가사항 근거 (CI)
   build_label_source.py         허가사항 PDF 에서 판정 근거 인용문을 뽑아 data/sources/ 작성
+  build_avoidance_source.py     방해물 6종이 기대는 문헌·허가사항 조항과 그 방향을 작성
   verify_label.py               저장된 인용문을 같은 PDF 로 재대조
   patch_game.py                 2번 문항을 고친 실행 파일 생성 (원본은 읽기만 한다)
   verify_patched_game.py        원본과 대조 13개 + 역방향 4개 (--selftest)
@@ -684,7 +686,8 @@ data/
   cache/                        openFDA 응답 687개 (질의 문자열·건수·수집시각)
   sources/step1_table3.json     STEP 1 표 3 (수치 + 인용문 + PDF sha256)
   sources/wegorush_flow.json    게임 상수·퀴즈 정답·상태 대입 (원본 줄 번호 + exe sha256)
-  sources/wegovy_label.json     허가사항 인용문 미국 7개(+PDF sha256)·한국 5개(사람이 읽음)
+  sources/wegovy_label.json     허가사항 인용문 미국 9개(+PDF sha256)·한국 5개(사람이 읽음)
+  sources/avoidance_refs.json   방해물 6종 ↔ 문헌 7편·허가사항 조항, 방향(받침/반대/한계)
 results/                        counts / signals / summary / sensitivity / metadata /
                                 data_checks / quiz_items / strata_* /
                                 mh_validation / comparator_diagnosis
@@ -726,6 +729,23 @@ README 의 숫자를 고치면 테스트가 FAIL 한다. 문항 쪽은 `tests/te
 - Wilding JPH, Batterham RL, Calanna S, et al. **Once-Weekly Semaglutide in Adults with Overweight or Obesity.** N Engl J Med. 2021;384(11):989-1002. doi:10.1056/NEJMoa2032183 — 8절의 발생률 출처 (표 3)
 - openFDA. **Drug Adverse Event API reference.** https://open.fda.gov/apis/drug/event/
 - FDA. **Questions and Answers on FDA's Adverse Event Reporting System (FAERS).** https://www.fda.gov/drugs/surveillance/questions-and-answers-fdas-adverse-event-reporting-system-faers
+- FDA. **WEGOVY (semaglutide) injection and tablets, US Prescribing Information.** Revised 1/2026. Reference ID 5736871 — 게임 문항 판정의 허가사항 출처
+- 약학정보원. **위고비프리필드펜 허가사항.** 노보노디스크제약, 허가일 2023-04-27 (품목기준코드 202301384 / 202301388) — 한국 허가사항, 사람이 읽어 적었다
+
+게임이 "피해야 할 것" 으로 둔 네 가지(기름진 음식·술·담배·카페인)의 근거다. 발표 자료가 든
+블로그 글을 아래 자료로 바꿔 달았다. 방향이 게임의 전제와 맞지 않는 것도 그대로 둔다
+(`data/sources/avoidance_refs.json`, [D34](DECISIONS.md)).
+
+- Gorgojo-Martínez JJ, Mezquita-Raya P, Carretero-Gómez J, et al. **Clinical Recommendations to Manage Gastrointestinal Adverse Events in Patients Treated with GLP-1 Receptor Agonists: A Multidisciplinary Expert Consensus.** J Clin Med. 2023;12(1):145. doi:10.3390/jcm12010145 — 기름진 음식: **받친다** (전문가 합의)
+- **Nutritional priorities to support GLP-1 therapy for obesity: a joint Advisory from the American College of Lifestyle Medicine, the American Society for Nutrition, the Obesity Medicine Association, and The Obesity Society.** Am J Clin Nutr. 2025. PII S0002-9165(25)00240-0 — 기름진 음식: **받친다** (4개 학회 권고)
+- Paulo R, et al. **Dietary Strategies and Nutritional Management in Patients Receiving GLP-1 and Dual GIP/GLP-1 Receptor Agonists as Adjuncts to Lifestyle Interventions: A Systematic Review of Randomised Clinical Trials.** Diabetes Obes Metab. 2026. doi:10.1111/dom.70779 — 위 권고의 **한계**: 식사 조절 무작위 시험은 없다
+- Hendershot CS, Bremmer MP, Paladino MB, et al. **Once-Weekly Semaglutide in Adults With Alcohol Use Disorder: A Randomized Clinical Trial.** JAMA Psychiatry. 2025. doi:10.1001/jamapsychiatry.2024.4789 (PMID 39937469) — 술: **방향이 반대**
+- **Once-weekly semaglutide versus placebo in patients with alcohol use disorder and comorbid obesity (SEMALCO): a randomised, double-blind, placebo-controlled trial.** Lancet. 2026. PII S0140-6736(26)00305-3 — 술: **방향이 반대**
+- **Oral Semaglutide for Alcohol Use Disorder: A Randomized Clinical Trial.** Am J Psychiatry. 2026. doi:10.1176/appi.ajp.20260003 — 술: **방향이 반대**
+- **Once-Weekly Semaglutide in Adults With Daily Cigarette Use: A Randomized Clinical Trial.** JAMA Netw Open. 2026. doi:10.1001/jamanetworkopen.2026.14898 — 담배: **받치지 못한다** (흡연량에 유의한 효과 없음)
+
+카페인은 문헌이 아니라 허가사항으로 답했다. 전문에 `caffeine` 이 0회이고, 경구제 복용법에
+복용 후 30분간 음료를 금하는 조항이 따로 있다. 주사제를 다루는 게임의 방해물을 받치지 않는다.
 
 ## 라이선스
 

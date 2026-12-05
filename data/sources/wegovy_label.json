@@ -73,6 +73,15 @@
  },
  "note": "게임 문항 판정에 쓴 허가사항 문장이다. 미국 쪽은 PDF 에서 기계가 뽑고 src/verify_label.py 가 같은 PDF 로 다시 대조한다. 한국 쪽은 사람이 읽어 적었다.",
  "us": {
+  "absent_note": "허가사항 전문에 이 낱말이 한 번도 없다. 게임이 담배·카페인을 피해야 할 것으로 둔 전제를 허가사항은 받치지 않는다. 'alcohol' 5회는 전부 MASH·NAFLD 의 'non-alcoholic' 과 알코올 솜이다.",
+  "absent_terms": [
+   "caffeine",
+   "smoking",
+   "tobacco",
+   "nicotine",
+   "high-fat",
+   "high fat"
+  ],
   "document": "WEGOVY (semaglutide) injection and tablets, US Prescribing Information",
   "downloaded_from": "accessdata.fda.gov/drugsatfda_docs/label/2026/215256s030lbl.pdf",
   "quotes": {
@@ -106,6 +115,16 @@
     "section": "2.2 Recommended Dosage for WEGOVY Injection",
     "supports": "권장 유지 용량은 2.4 mg 이다. 1.7 mg 도 유지 용량으로 인정된다"
    },
+   "oral_wait30": {
+    "quote": "After taking a WEGOVY tablet, wait at least 30 minutes before eating food, drinking beverages or taking other oral medications",
+    "section": "2.1 Important Monitoring and Administration Instructions",
+    "supports": "경구제 복용 후 30분간 음식과 음료를 피한다. 주사제에는 이 조항이 없다"
+   },
+   "oral_water": {
+    "quote": "Do not take with other liquids besides water",
+    "section": "2.1 Important Monitoring and Administration Instructions",
+    "supports": "경구제는 물로만 복용한다 (커피를 포함한 다른 음료로 복용하지 않는다)"
+   },
    "prescription": {
     "quote": "WEGOVY injection is a prescription medicine used with a reduced-calorie diet and increased physical activity to:",
     "section": "17 PATIENT COUNSELING INFORMATION",
@@ -133,6 +152,9 @@
     "dose": "1.7 mg",
     "weeks": "13 through 16"
    }
-  ]
+  ],
+  "term_counts": {
+   "alcohol": 5
+  }
  }
 }

@@ -80,6 +80,19 @@ def main() -> int:
         if not hit:
             bad.append(f"증량 표 {row['weeks']} {row['dose']} 가 PDF 에 없다")
 
+    low = text.lower()
+    print(f"\n## 기재 없음 {len(us['absent_terms'])}개")
+    for term in us["absent_terms"]:
+        gone = term not in low
+        print(f"  [{'없다' if gone else '나온다'}] {term}")
+        if not gone:
+            bad.append(f"'{term}' 가 허가사항에 나온다 — 기재 없음을 전제로 한 판정을 다시 봐야 한다")
+    for term, want in us["term_counts"].items():
+        got = low.count(term)
+        print(f"  [{'일치' if got == want else '불일치'}] '{term}' {got}회 / {want}회 — 전부 딴 뜻이다")
+        if got != want:
+            bad.append(f"'{term}' 횟수가 {want} 가 아니라 {got} 다")
+
     m = re.search(r"Revised: (\d+/\d{4})", text)
     same_rev = bool(m) and m.group(1) == us["revised"]
     print(f"\n  [{'일치' if same_rev else '불일치'}] 개정일 {m.group(1) if m else '?'} / {us['revised']}")

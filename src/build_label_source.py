@@ -75,6 +75,21 @@ US_QUOTES = {
                  "1.7 mg once weekly.",
         "supports": "권장 유지 용량은 2.4 mg 이다. 1.7 mg 도 유지 용량으로 인정된다",
     },
+    # 경구제(WEGOVY tablets) 복용법. 주사제와 별개다.
+    # 카페인 방해물을 조사하다 찾았다. 주사제에는 카페인·흡연 관련 기재가 아예 없고,
+    # 경구제에는 복용 후 30분간 **모든 음료**를 금하는 조항이 있다. 커피가 거기에 걸린다.
+    # "카페인이 해롭다" 가 아니라 "복용 직후 물 말고는 안 된다" 는 뜻이다.
+    "oral_water": {
+        "section": "2.1 Important Monitoring and Administration Instructions",
+        "quote": "Do not take with other liquids besides water",
+        "supports": "경구제는 물로만 복용한다 (커피를 포함한 다른 음료로 복용하지 않는다)",
+    },
+    "oral_wait30": {
+        "section": "2.1 Important Monitoring and Administration Instructions",
+        "quote": "After taking a WEGOVY tablet, wait at least 30 minutes before eating food, "
+                 "drinking beverages or taking other oral medications",
+        "supports": "경구제 복용 후 30분간 음식과 음료를 피한다. 주사제에는 이 조항이 없다",
+    },
     "prescription": {
         "section": "17 PATIENT COUNSELING INFORMATION",
         "quote": "WEGOVY injection is a prescription medicine used with a reduced-calorie diet "
@@ -87,6 +102,17 @@ US_QUOTES = {
 # 주차와 용량이 그 차례로 PDF 본문에 나오는지만 확인한다.
 US_TABLE1 = [("1 through 4", "0.25 mg"), ("5 through 8", "0.5 mg"),
              ("9 through 12", "1 mg"), ("13 through 16", "1.7 mg")]
+
+# --- 허가사항에 **없는** 말 ---------------------------------------------------
+# 게임은 담배·카페인·기름진 음식을 피해야 할 것으로 둔다. 허가사항이 그렇게 적는지 보려고
+# 전문을 훑었더니 이 낱말이 한 번도 나오지 않았다. 없다는 것도 근거라서 세어 둔다.
+# 기계가 매번 다시 세므로, 다음 판에서 조항이 생기면 대조가 멈춘다.
+US_ABSENT = ["caffeine", "smoking", "tobacco", "nicotine", "high-fat", "high fat"]
+
+# 'alcohol' 은 5번 나오는데 **전부 딴 뜻**이다. MASH 의 옛 이름(nonalcoholic
+# steatohepatitis)과 비알코올성 지방간(NAFLD), 그리고 주사 전에 쓰는 알코올 솜이다.
+# 음주에 관한 주의는 아니다. 낱말이 있다는 것만으로 근거를 삼지 않으려고 횟수를 박아 둔다.
+US_COUNTS = {"alcohol": 5}
 
 # --- 한국 허가사항 (사람이 읽어 적었다) --------------------------------------
 KR = {
@@ -165,6 +191,14 @@ def main() -> int:
     for weeks, dose in US_TABLE1:
         if f"{weeks} {dose}" not in text:
             bad.append(f"증량 표의 '{weeks} {dose}' 를 찾지 못했다")
+    low = text.lower()
+    for term in US_ABSENT:
+        if term in low:
+            bad.append(f"'{term}' 가 허가사항에 나온다 — 기재 없음을 전제로 적은 판정을 다시 봐야 한다")
+    for term, want in US_COUNTS.items():
+        got = low.count(term)
+        if got != want:
+            bad.append(f"'{term}' 횟수가 {want} 가 아니라 {got} 다 — 쓰임을 다시 읽어야 한다")
     m = re.search(r"Revised: (\d+/\d{4})", text)
     if not m:
         bad.append("개정일(Revised:)을 찾지 못했다")
@@ -186,6 +220,11 @@ def main() -> int:
             "read_by": "machine",
             "quotes": US_QUOTES,
             "table1_escalation": [{"weeks": w, "dose": d} for w, d in US_TABLE1],
+            "absent_terms": US_ABSENT,
+            "term_counts": US_COUNTS,
+            "absent_note": "허가사항 전문에 이 낱말이 한 번도 없다. 게임이 담배·카페인을 "
+                           "피해야 할 것으로 둔 전제를 허가사항은 받치지 않는다. "
+                           "'alcohol' 5회는 전부 MASH·NAFLD 의 'non-alcoholic' 과 알코올 솜이다.",
         },
         "kr": KR,
         "claim_map": CLAIM_MAP,
@@ -198,6 +237,7 @@ def main() -> int:
           f"{doc['us']['source_pdf_sha256'][:16]}…), 증량 표 {len(US_TABLE1)}줄")
     print(f"  한국 인용문 {len(KR['quotes'])}개 (사람이 읽음, 해시 없음)")
     print(f"  문항 {len(CLAIM_MAP)}개에 근거를 연결")
+    print(f"  기재 없음 확인 {len(US_ABSENT)}개: {', '.join(US_ABSENT)}")
     return 0
 
 

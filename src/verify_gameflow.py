@@ -6,6 +6,7 @@
 
     data/sources/wegorush_flow.json   기계가 실행 파일에서 뽑은 값 (가장 센 쪽)
     data/sources/wegovy_label.json    허가사항에서 뽑은 판정 근거
+    data/sources/avoidance_refs.json  방해물 6종이 기대는 문헌과 그 방향
     src/make_figure_gameflow.py       순서도의 노드·간선·글
     docs/게임내용.md                   1.2 전이 표 · 1.3 상수 표 · 2.1 퀴즈 표
 
@@ -35,6 +36,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 SRC = ROOT / "data" / "sources" / "wegorush_flow.json"
 LABEL = ROOT / "data" / "sources" / "wegovy_label.json"
+AVOID = ROOT / "data" / "sources" / "avoidance_refs.json"
+
+# check_label 이 읽은 허가사항 인용문 이름. 방해물 표도 이 이름을 쓸 수 있다
+# (카페인이 경구제 복용법 조항을 가리킨다).
+LABEL_IDS: set = set()
 DOC = ROOT / "docs" / "게임내용.md"
 
 # 찾을 글 조각의 틀이다. {v} 에는 **출처 파일의 값**이 들어간다.
@@ -247,6 +253,7 @@ def check_label(text: str) -> None:
     lab = json.loads(LABEL.read_text(encoding="utf-8"))
     known = ({f"us:{k}" for k in lab["us"]["quotes"]}
              | {f"kr:{k}" for k in lab["kr"]["quotes"]})
+    LABEL_IDS.update(known)
     check(f"허가사항 인용문 {len(known)}개에 조항과 받치는 내용이 적혀 있다",
           all(v.get("section") and v.get("supports") for v in lab["us"]["quotes"].values())
           and all(v.get("supports") for v in lab["kr"]["quotes"].values()), "빠진 항목이 있다")
@@ -277,6 +284,61 @@ def check_label(text: str) -> None:
     check("문항마다 단 근거가 연결표와 같다", not wrong, str(wrong))
 
 
+def check_avoidance(text: str, label_ids: set, src: dict) -> None:
+    """2.3 절 방해물 표가 대는 근거가 출처 파일에 있는지 본다.
+
+    회피 요소 4종은 발표 자료가 블로그를 근거로 들었던 자리다. 블로그를 문헌으로 바꿔 달면서
+    네 항목의 방향이 서로 다르다는 것이 드러났다 — 기름진 음식은 받치고, 술은 방향이 반대고,
+    담배는 받치지 못하고, 카페인은 주사제와 경구제가 갈린다. 그 방향을 표와 파일에 같이
+    적게 하고, 어긋나면 여기서 멈춘다.
+    """
+    print("\n## 방해물 ↔ 문헌 출처")
+    if not AVOID.is_file():
+        check("방해물 출처 파일이 있다", False, str(AVOID.relative_to(ROOT)))
+        return
+    av = json.loads(AVOID.read_text(encoding="utf-8"))
+    known = ({f"ref:{k}" for k in av["refs"]} | {f"code:{k}" for k in av["code"]} | label_ids)
+    ok_bearing = {"supports", "opposite", "qualifies", "none"}
+
+    check(f"문헌 {len(av['refs'])}개에 서지사항과 방향이 적혀 있다",
+          all(r.get("citation") and r.get("says") and r.get("bearing") in ok_bearing
+              for r in av["refs"].values()), "빠진 항목이 있다")
+    check(f"문헌 {len(av['refs'])}개가 모두 DOI·PMID·URL 중 하나로 찾아갈 수 있다",
+          all(any(r.get(k) for k in ("doi", "pmid", "pmcid", "url")) for r in av["refs"].values()),
+          str([k for k, r in av["refs"].items()
+               if not any(r.get(x) for x in ("doi", "pmid", "pmcid", "url"))]))
+    check("사람이 읽었다고 적혀 있다",
+          av.get("read_by") == "hand" and bool(av.get("limits")), "표시가 없다")
+
+    obs = av["obstacles"]
+    # 출처 파일끼리도 묶는다. 방해물 이름을 내가 지어 적었으면 조용히 틀린다.
+    # 실행 파일에서 읽은 자원 목록에 그 이름이 실제로 있어야 한다.
+    assets = set(src["assets_in_code"])
+    missing = {k: o["asset"] for k, o in obs.items()
+               if f"assets/{o['asset']}.png" not in assets}
+    check(f"방해물 {len(obs)}종의 자원이 실행 파일에 있다", not missing, str(missing))
+    check(f"방해물 {len(obs)}종의 근거 이름이 모두 출처에 있다",
+          all(i in known for o in obs.values() for i in o["refs"]),
+          str(sorted({i for o in obs.values() for i in o["refs"]} - known)))
+
+    block = text.split("### 2.3 방해물 6종", 1)[1].split("### 2.4", 1)[0]
+    rows = {}
+    for line in block.split("\n"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 6 or not cells[0].startswith("`obst"):
+            continue
+        rows[cells[1]] = (cells[0].strip("`"),
+                          set(re.findall(r"`((?:ref|code|us|kr):[a-z_0-9]+)`", cells[5])))
+    check(f"2.3 표에 방해물 {len(obs)}종이 있다", set(rows) == set(obs),
+          f"표에만 {sorted(set(rows) - set(obs))} / 출처에만 {sorted(set(obs) - set(rows))}")
+    wrong = {k: (sorted(v[1]), sorted(obs.get(k, {}).get("refs", [])))
+             for k, v in rows.items() if v[1] != set(obs.get(k, {}).get("refs", []))}
+    check("방해물마다 단 근거가 출처 파일과 같다", not wrong, str(wrong))
+    bad_asset = {k: v[0] for k, v in rows.items()
+                 if v[0] != obs.get(k, {}).get("asset")}
+    check("2.3 표의 자원 이름이 출처 파일과 같다", not bad_asset, str(bad_asset))
+
+
 def main() -> int:
     if not SRC.is_file():
         print(f"[미달] 출처 파일이 없다: {SRC.relative_to(ROOT)}")
@@ -298,7 +360,9 @@ def main() -> int:
         fig_pairs = check_figure(fig, src)
 
     check_doc(src, fig_pairs)
-    check_label(DOC.read_text(encoding="utf-8"))
+    doc_text = DOC.read_text(encoding="utf-8")
+    check_label(doc_text)
+    check_avoidance(doc_text, LABEL_IDS, src)
 
     print(f"\n{'=' * 60}")
     if bad:

@@ -38,6 +38,7 @@ SRC = "data/sources/wegorush_flow.json"
 FIG = "src/make_figure_gameflow.py"
 DOC = "docs/게임내용.md"
 LABEL = "data/sources/wegovy_label.json"
+AVOID = "data/sources/avoidance_refs.json"
 
 # 대조가 "어긋남을 보고했다" 고 인정하는 표지. 종료코드만 보면 도구가 죽어도 잡힌 것으로 센다.
 FAILURE_MARKERS = ("FAIL:", "[불일치]", "[미달]")
@@ -154,6 +155,34 @@ def d_unknown_state(tmp):
                "| `special` | 연출 4단계를 다 지남 | → `credits` |")
 
 
+def a_unknown_ref(tmp):
+    patch_text(tmp, DOC, "| `obst_cig_fin` | 담배 ", "| `obst_cig_fin` | 담배 |")
+    patch_json(tmp, AVOID, lambda o: o["obstacles"]["담배"].update({"refs": ["ref:없는문헌"]}))
+
+
+def a_doc_drops_ref(tmp):
+    patch_text(tmp, DOC, "`ref:aud_jama` `ref:aud_lancet` `ref:aud_oral` |",
+               "`ref:aud_jama` `ref:aud_lancet` |")
+
+
+def a_ref_without_id(tmp):
+    patch_json(tmp, AVOID, lambda o: [o["refs"]["aud_jama"].pop(k)
+                                      for k in ("doi", "pmid")])
+
+
+def a_bad_bearing(tmp):
+    patch_json(tmp, AVOID, lambda o: o["refs"]["smoking_rct"].update({"bearing": "아마도"}))
+
+
+def a_asset_not_in_exe(tmp):
+    patch_json(tmp, AVOID, lambda o: o["obstacles"]["카페인"].update({"asset": "obst_coffee_fin"}))
+    patch_text(tmp, DOC, "| `obst_brown_fin` | 카페인 ", "| `obst_coffee_fin` | 카페인 ")
+
+
+def a_pretends_machine(tmp):
+    patch_json(tmp, AVOID, lambda o: o.update({"read_by": "machine", "limits": ""}))
+
+
 def l_unknown_id(tmp):
     patch_text(tmp, DOC, "| 4 | 투여 전 의사 상담과 처방전이 필수이다. | O | 맞다 | `us:prescription` |",
                "| 4 | 투여 전 의사 상담과 처방전이 필수이다. | O | 맞다 | `us:없는항목` |")
@@ -201,10 +230,18 @@ CASES = [
     ("허가사항 인용문에서 조항을 지움", l_quote_without_section, "근거"),
     ("허가사항 PDF 해시를 비움", l_sha_zero, "근거"),
     ("사람이 읽은 한국 자료를 기계가 읽은 것처럼 표시", l_kr_pretends_machine, "근거"),
+    ("방해물이 없는 문헌 이름을 댐", a_unknown_ref, "방해물"),
+    ("2.3 표에서 문헌 하나를 뺌", a_doc_drops_ref, "방해물"),
+    ("문헌에서 DOI·PMID 를 지움", a_ref_without_id, "방해물"),
+    ("문헌의 방향을 정해진 값 밖으로 바꿈", a_bad_bearing, "방해물"),
+    ("실행 파일에 없는 자원 이름을 씀", a_asset_not_in_exe, "방해물"),
+    ("사람이 읽은 문헌을 기계가 읽은 것처럼 표시", a_pretends_machine, "방해물"),
 ]
 
 NOT_COVERED = [
     "허가사항 인용문이 PDF 에 실제로 있는지 (PDF 가 있어야 한다 - src/verify_label.py)",
+    "방해물 문헌 7편의 내용 (사람이 읽었다. 해시가 없어 기계로 못 본다. DOI 로 따라갈 수 있다)",
+    "문헌이 그 방해물을 정말 받치는지 (방향을 사람이 읽어 적었다)",
     "한국 허가사항 인용문 (2차 자료를 사람이 읽었다. 해시가 없어 기계로 못 본다)",
     "근거가 그 문항을 정말 받치는지 (이름이 연결되어 있는지만 본다)",
     "전이의 뜻이 맞는지 (조건 글은 사람이 읽은 것이고, 기계는 가는 곳만 본다)",
