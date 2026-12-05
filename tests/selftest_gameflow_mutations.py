@@ -203,8 +203,12 @@ def l_sha_zero(tmp):
     patch_json(tmp, LABEL, lambda o: o["us"].update({"source_pdf_sha256": ""}))
 
 
-def l_kr_pretends_machine(tmp):
-    patch_json(tmp, LABEL, lambda o: o["kr"].update({"read_by": "machine", "limits": ""}))
+def l_kr_sha_zero(tmp):
+    patch_json(tmp, LABEL, lambda o: o["kr"]["source_files"][0].update({"sha256": ""}))
+
+
+def l_kr_section_gone(tmp):
+    patch_json(tmp, LABEL, lambda o: o["kr"]["quotes"]["maintenance"].pop("section"))
 
 
 CASES = [
@@ -229,7 +233,8 @@ CASES = [
     ("2.1 표에서 근거 하나를 뺌", l_drop_id, "근거"),
     ("허가사항 인용문에서 조항을 지움", l_quote_without_section, "근거"),
     ("허가사항 PDF 해시를 비움", l_sha_zero, "근거"),
-    ("사람이 읽은 한국 자료를 기계가 읽은 것처럼 표시", l_kr_pretends_machine, "근거"),
+    ("한국 원문 파일 해시를 비움", l_kr_sha_zero, "근거"),
+    ("한국 인용문에서 조항을 지움", l_kr_section_gone, "근거"),
     ("방해물이 없는 문헌 이름을 댐", a_unknown_ref, "방해물"),
     ("2.3 표에서 문헌 하나를 뺌", a_doc_drops_ref, "방해물"),
     ("문헌에서 DOI·PMID 를 지움", a_ref_without_id, "방해물"),
@@ -242,7 +247,7 @@ NOT_COVERED = [
     "허가사항 인용문이 PDF 에 실제로 있는지 (PDF 가 있어야 한다 - src/verify_label.py)",
     "방해물 문헌 7편의 내용 (사람이 읽었다. 해시가 없어 기계로 못 본다. DOI 로 따라갈 수 있다)",
     "문헌이 그 방해물을 정말 받치는지 (방향을 사람이 읽어 적었다)",
-    "한국 허가사항 인용문 (2차 자료를 사람이 읽었다. 해시가 없어 기계로 못 본다)",
+    "허가사항 원문이 그 판인지 (해시는 JSON 에 있고, 대조는 원문을 가진 사람이 손으로 돌린다)",
     "근거가 그 문항을 정말 받치는지 (이름이 연결되어 있는지만 본다)",
     "전이의 뜻이 맞는지 (조건 글은 사람이 읽은 것이고, 기계는 가는 곳만 본다)",
     "퀴즈 문장이 그림에 그려진 글과 같은지 (그림 안 글자는 기계로 읽지 않았다)",

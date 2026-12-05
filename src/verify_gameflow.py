@@ -259,8 +259,13 @@ def check_label(text: str) -> None:
           and all(v.get("supports") for v in lab["kr"]["quotes"].values()), "빠진 항목이 있다")
     check("미국 쪽 PDF sha256 이 있다",
           len(lab["us"].get("source_pdf_sha256", "")) == 64, "없거나 길이가 다르다")
-    check("한국 쪽은 사람이 읽었다고 적혀 있다",
-          lab["kr"].get("read_by") == "hand" and bool(lab["kr"].get("limits")), "표시가 없다")
+    check("한국 쪽도 원문 파일 해시가 있다",
+          lab["kr"].get("read_by") == "machine"
+          and len(lab["kr"].get("source_files", [])) == 2
+          and all(len(f.get("sha256", "")) == 64 and f.get("url")
+                  for f in lab["kr"]["source_files"]), "해시나 받는 자리가 없다")
+    check("두 나라 모두 어느 조항의 문장인지 적혀 있다",
+          all(v.get("section") for v in lab["kr"]["quotes"].values()), "빠진 항목이 있다")
 
     cmap = lab["claim_map"]
     check(f"근거 이름 {sum(len(v) for v in cmap.values())}개가 모두 인용문에 있다",

@@ -3,6 +3,9 @@
 미국 FDA 이상사례 신고 데이터(FAERS)를 openFDA API 로 받아, GLP-1 수용체작용제 4종의 이상반응
 **불균형 신호**를 ROR · PRR · IC 세 지표로 계산하고 지표 간 일치 여부까지 확인한 저장소.
 
+**게임에서 출발해 자료로 확인하기까지의 과정을 처음부터 읽으려면
+[`docs/이야기.md`](docs/이야기.md) 로 간다.**
+
 출발점은 복약안전 게임 **WE GO RUSH** 다. 기획서 요약은 [`docs/WeGoRush_기획요약.md`](docs/WeGoRush_기획요약.md),
 배포된 실행 파일에서 읽은 알고리즘 순서도·퀴즈 6문항·개선 기획은
 [`docs/게임내용.md`](docs/게임내용.md) 에 있다 (순서도: `figures/fig10_game_flow.png`).
@@ -20,7 +23,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 90개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 45개 |
+| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 91개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 46개 |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
 - 수치 옆의 **(코드)** 는 이 저장소의 스크립트와 `results/` 의 파일로 확인되는 값,
@@ -339,13 +342,13 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 | 계산의 정확성 | 손으로 푼 2×2 와 대조, 독립일 때 ROR=PRR=1·IC≈0 | `tests/test_disproportionality.py` 27개 통과 |
 | 난수 혼입 여부 | 난수를 쓰는 자리가 없다(지표는 닫힌형). 해시 시드를 바꿔 재실행 | `PYTHONHASHSEED` 를 424242·0·1·12345·999999 로 바꿔도 결과 동일 (D16) |
 | 카이제곱 p 의 정확성 | 표준 라이브러리 구현을 scipy 와 대조 | 204개 비교, 최대 차이 **4.2e-15** |
-| 테스트가 실제로 잡는지 | 90곳을 일부러 어긋나게 바꿔 FAIL 확인 (네 시험 합) | **90/90 잡힘**, 덮지 못하는 범위는 따로 출력 |
+| 테스트가 실제로 잡는지 | 91곳을 일부러 어긋나게 바꿔 FAIL 확인 (네 시험 합) | **91/91 잡힘**, 덮지 못하는 범위는 따로 출력 |
 | 과민한 검사가 아닌지 | 판정이 바뀌면 안 되는 변경 6가지를 넣어 통과 확인 | **6/6 그대로** (seed 4개, 환경 유래 2개) |
 | 같은 환경에서 두 번 돌린 결과 | 캐시만으로 전체 재실행 후 sha256 비교 | 결과 파일 14개 **바이트 일치** |
 | 다른 환경에서 돌린 결과 | 커밋된 산출물과 값 단위 대조 (Windows·3.14 → ubuntu·3.12) | **21,601개 그대로 일치**, 73개는 상대오차 ≤ 4.3e-16, 환경 유래 2자리 (7절) |
 | 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 198개 전부 일치 |
-| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **45개 전부 일치** (`src/verify_gameflow.py`), 역방향 28/28 잡힘 |
-| 허가사항 인용의 정확성 | 저장한 인용문 9개가 PDF 안에 글자 그대로 있는지 | **9/9 그대로** + 증량 표 4줄, 개정일 1/2026 (`src/verify_label.py`) |
+| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **46개 전부 일치** (`src/verify_gameflow.py`), 역방향 29/29 잡힘 |
+| 허가사항 인용의 정확성 | 저장한 인용문 17개가 원문 안에 글자 그대로 있는지 | **17/17 그대로** (미국 9 · 한국 8) + 증량 표 9줄, 개정일 1/2026 (`src/verify_label.py`) |
 | 허가사항에 **없다**는 주장 | `caffeine`·`smoking`·`tobacco`·`nicotine`·`high-fat` 이 전문에 0회인지 | **6개 전부 0회**, `alcohol` 5회는 전부 MASH·알코올 솜 (`src/verify_label.py`) |
 | 고친 게임이 의도한 곳만 달라졌는지 | 원본과 고친 실행 파일을 다시 읽어 대조 | **13개 전부 맞음**, 바뀐 항목 179개 중 2개, 역방향 4/4 잡힘 |
 
@@ -433,9 +436,9 @@ python -I tests/selftest_mutations.py          # 역방향 시험 24개 + 판정
 python src/validate_mh.py                      # 합산식 검산 M1~M5 (numpy·scipy 필요, -I 없이)
 python -I src/check_rerun.py                   # 같은 환경에서 재실행 바이트 일치
 python src/check_portable.py                   # 다른 환경에서 값 일치 (git 저장소 필요)
-python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 45개 (-I 없이)
-python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 28개 (-I 없이)
-python -I src/verify_label.py <허가사항 PDF>    # 인용문이 PDF 에 그대로 있는지 (PDF 필요)
+python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 46개 (-I 없이)
+python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 29개 (-I 없이)
+python -I src/verify_label.py <미국 PI PDF> <한국 조항 xml 폴더>   # 인용문 17개 재대조 (원문 필요)
 
 # 5) 게임 고치기 — 실행 파일과 파이썬 3.10 이 있을 때만 (저장소에 실행 파일은 없다)
 py -3.10 src/patch_game.py          <원본 exe> <결과 exe>
@@ -637,15 +640,16 @@ SPEC.md                         수집 전에 정한 목표·규칙·판정 기�
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
 SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 34건 (버린 대안 포함)
+DECISIONS.md                    판단 기록 35건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획·고친 기록
   게임근거.md                    게임 주장별 출처·전처리 추적표와 확인하지 못한 것
+  이야기.md                      게임에서 출발해 자료를 모으고 다듬어 확인한 과정
   데이터점검.md                  원자료 점검 (식별 필드, 결측, 신고 구성)
   출처대조.md                    STEP 1 표 3 을 논문과 대조한 기록
   퀴즈문항.md                    문항 6개·정답·근거 (생성물, 손으로 고치지 않음)
-  트러블슈팅.md                  막혔던 지점 28가지와 조치
+  트러블슈팅.md                  막혔던 지점 29가지와 조치
 src/
   config.py                     약물·이상반응군·임계값 정의 (유일한 출처)
   openfda_client.py             API 호출, 응답 캐시, 404=0건 처리
@@ -686,7 +690,7 @@ data/
   cache/                        openFDA 응답 687개 (질의 문자열·건수·수집시각)
   sources/step1_table3.json     STEP 1 표 3 (수치 + 인용문 + PDF sha256)
   sources/wegorush_flow.json    게임 상수·퀴즈 정답·상태 대입 (원본 줄 번호 + exe sha256)
-  sources/wegovy_label.json     허가사항 인용문 미국 9개(+PDF sha256)·한국 5개(사람이 읽음)
+  sources/wegovy_label.json     허가사항 인용문 미국 9개·한국 8개 (둘 다 원문 + sha256)
   sources/avoidance_refs.json   방해물 6종 ↔ 문헌 7편·허가사항 조항, 방향(받침/반대/한계)
 results/                        counts / signals / summary / sensitivity / metadata /
                                 data_checks / quiz_items / strata_* /
@@ -730,7 +734,7 @@ README 의 숫자를 고치면 테스트가 FAIL 한다. 문항 쪽은 `tests/te
 - openFDA. **Drug Adverse Event API reference.** https://open.fda.gov/apis/drug/event/
 - FDA. **Questions and Answers on FDA's Adverse Event Reporting System (FAERS).** https://www.fda.gov/drugs/surveillance/questions-and-answers-fdas-adverse-event-reporting-system-faers
 - FDA. **WEGOVY (semaglutide) injection and tablets, US Prescribing Information.** Revised 1/2026. Reference ID 5736871 — 게임 문항 판정의 허가사항 출처
-- 약학정보원. **위고비프리필드펜 허가사항.** 노보노디스크제약, 허가일 2023-04-27 (품목기준코드 202301384 / 202301388) — 한국 허가사항, 사람이 읽어 적었다
+- 식품의약품안전처 의약품안전나라. **위고비프리필드펜2.4(세마글루티드) 허가사항 — 효능효과·용법용량.** 노보노디스크제약(주), 품목기준코드 202301384, 허가일 2023-04-27. https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202301384 — 한국 허가사항 1차 출처 (조항 XML, sha256 기록)
 
 게임이 "피해야 할 것" 으로 둔 네 가지(기름진 음식·술·담배·카페인)의 근거다. 발표 자료가 든
 블로그 글을 아래 자료로 바꿔 달았다. 방향이 게임의 전제와 맞지 않는 것도 그대로 둔다

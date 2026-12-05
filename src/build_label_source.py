@@ -1,6 +1,6 @@
 """허가사항에서 게임 문항 판정에 쓴 문장을 뽑아 출처 파일로 저장한다.
 
-    python src/build_label_source.py <WEGOVY US PI 경로.pdf>
+    python src/build_label_source.py <WEGOVY US PI 경로.pdf> <의약품안전나라 xml 폴더>
 
 산출
     data/sources/wegovy_label.json
@@ -11,17 +11,23 @@
 아니라 **임상시험 등록기준(14절)** 에 나오는 숫자였다(D33).
 
 두 나라 허가사항을 함께 넣는다. 게임은 한국 팀이 만들었으니 형식상 적용되는 것은 한국
-허가사항이고, 미국 허가사항은 전문을 받아 해시까지 확인할 수 있어 대조에 쓴다.
+허가사항이고, 미국 허가사항은 1.7 mg 조항처럼 갈리는 자리가 있어 함께 둔다.
+**둘 다 기계가 원문에서 뽑고, 인용문이 원문 안에 그대로 있는지 매번 확인한다.**
 
-    미국  PDF 에서 **기계가 뽑는다.** 인용문이 PDF 안에 그대로 있는지 매번 확인한다.
-    한국  약학정보원(health.kr) 이 옮긴 식약처 허가사항을 **사람이 읽어 적었다.**
-          1차 출처(의약품안전나라)가 아니고 해시도 없다. 그 한계를 파일에 적는다.
+    미국  accessdata.fda.gov 의 PI PDF. pypdf 로 글을 뽑는다.
+    한국  식약처 의약품안전나라(nedrug.mfds.go.kr)가 조항별로 주는 XML.
+          효능효과 EE, 용법용량 UD. 받는 자리는 아래 KR_URLS 에 적어 두었다.
 
-종료코드 0 = 생성, 1 = 인용문을 PDF 에서 찾지 못함, 2 = 파일 없음.
+처음에는 한국 쪽을 약학정보원(health.kr)에서 **사람이 읽어 적었다.** 그때 적은 다섯 문장 중
+**셋이 원문이 아니라 내 요약**이었다. 뜻은 맞았지만 인용문이라고 적어 둔 것이 인용문이 아니었다
+(D35, 트러블슈팅 29번). 1차 출처를 받아 전부 원문으로 바꿨다.
+
+종료코드 0 = 생성, 1 = 인용문을 원문에서 찾지 못함, 2 = 파일 없음.
 """
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import sys
@@ -114,55 +120,101 @@ US_ABSENT = ["caffeine", "smoking", "tobacco", "nicotine", "high-fat", "high fat
 # 음주에 관한 주의는 아니다. 낱말이 있다는 것만으로 근거를 삼지 않으려고 횟수를 박아 둔다.
 US_COUNTS = {"alcohol": 5}
 
-# --- 한국 허가사항 (사람이 읽어 적었다) --------------------------------------
-KR = {
-    "source": "약학정보원 health.kr — 식품의약품안전처 허가사항을 옮긴 2차 자료",
-    "urls": ["https://health.kr/drug/2023042800007", "https://health.kr/drug/2023042800003"],
-    "products": ["위고비프리필드펜0.25 / 0.5 (품목기준코드 202301388)",
-                 "위고비프리필드펜2.4mg (품목기준코드 202301384)"],
-    "company": "노보노디스크제약",
+# --- 한국 허가사항 (식약처 원문에서 기계가 뽑는다) -----------------------------
+# 받는 자리. 조항별로 PDF·XML·HTML 을 주는데 XML 을 쓴다. 조항 제목이 태그로 들어 있어
+# 어느 조항의 문장인지 기계가 알 수 있다.
+KR_URLS = {
+    "EE": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/EE",
+    "UD": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/UD",
+}
+
+# 각 항목: 어느 조항 파일인지, 원문에 그대로 있어야 하는 문장, 그 문장이 받치는 것.
+KR_QUOTES = {
+    "adjunct": {
+        "file": "EE",
+        "section": "효능효과 — 성인",
+        "quote": "이 약은 아래와 같은 환자의 체중 감량 및 체중 유지를 포함한 체중 관리를 위해 "
+                 "칼로리 저감 식이요법 및 신체 활동 증대의 보조요법으로 투여한다.",
+        "supports": "식이·운동의 **보조요법**이다. 약만 쓰는 치료가 아니다",
+    },
+    "indication_bmi": {
+        "file": "EE",
+        "section": "효능효과 — 성인",
+        "quote": "초기 체질량지수 (BMI)가 30 kg/m2 이상인 비만 환자, 또는",
+        "supports": "**BMI 수치는 한국 허가사항의 효능효과에 있다.** 미국 쪽 효능효과에는 없다",
+    },
+    "indication_comorbid": {
+        "file": "EE",
+        "section": "효능효과 — 성인",
+        "quote": "한 가지 이상의 체중 관련 동반질환[예, 이상혈당증 (당뇨병 전단계 "
+                 "(pre-diabetes) 또는 제2형 당뇨병), 고혈압, 이상지질혈증, 폐쇄성 수면 무호흡 "
+                 "또는 심혈관 질환]이 있으면서 초기 체질량지수 (BMI)가 27 kg/m2 이상 "
+                 "30 kg/m2 미만인 과체중 환자",
+        "supports": "과체중은 동반질환이 있을 때만 적응증이다. 동반질환 목록까지 적혀 있다",
+    },
+    "indication_cv": {
+        "file": "EE",
+        "section": "효능효과 — 성인",
+        "quote": "이 약은 확증된 심혈관계 질환이 있으면서 초기 체질량지수 (BMI)가 27 kg/m2 "
+                 "이상인 과체중 또는 비만 환자에서 주요 심혈관계 사건 (심혈관계 질환 사망, "
+                 "비치명적 심근경색 또는 비치명적 뇌졸중)의 위험을 감소시키기 위해 투여한다.",
+        "supports": "또 하나의 적응증도 심혈관 위험 감소다. 적응증이 모두 의학적 상태에 걸려 있다",
+    },
+    "maintenance": {
+        "file": "UD",
+        "section": "용법용량 — 성인",
+        "quote": "주 1회 0.25 mg으로 시작하여 주 1회 유지 용량인 2.4 mg에 도달한다.",
+        "supports": "한국 허가사항은 유지 용량을 **2.4 mg 하나로** 적는다. "
+                    "미국 1/2026 판처럼 1.7 mg 을 대안으로 두지 않는다",
+    },
+    "escalation": {
+        "file": "UD",
+        "section": "용법용량 — 성인",
+        "quote": "투여 용량은 16주 동안 유지 용량인 주 1회 2.4 mg까지 단계적으로 증량한다",
+        "supports": "16주에 걸쳐 올린다. 올리는 것이 목표가 아니라 유지 용량에 닿는 과정이다",
+    },
+    "delay": {
+        "file": "UD",
+        "section": "용법용량 — 성인",
+        "quote": "중대한 위장관 증상이 있는 경우, 증상이 개선될 때까지 용량 증량을 연기하거나 "
+                 "이전 용량으로 낮추는 것을 고려한다.",
+        "supports": "참고 올리는 약이 아니다. 증상이 있으면 증량을 미루거나 용량을 낮춘다",
+    },
+    "max": {
+        "file": "UD",
+        "section": "용법용량 — 성인",
+        "quote": "주 1회 2.4 mg을 초과하여 투여하는 것은 권장되지 않는다.",
+        "supports": "2.4 mg 이 상한이다. 더 올리는 것은 권장되지 않는다",
+    },
+}
+
+# 증량 표(표 2). 주차와 용량이 짝으로 원문에 있는지만 본다.
+KR_TABLE2 = [("1~4주차", "0.25 mg"), ("5~8주차", "0.5 mg"),
+             ("9~12주차", "1 mg"), ("13~16주차", "1.7 mg"), ("유지용량", "2.4 mg")]
+
+KR_META = {
+    "source": "식품의약품안전처 의약품안전나라 (nedrug.mfds.go.kr) — 1차 출처",
+    "product": "위고비프리필드펜2.4(세마글루티드)",
+    "item_seq": "202301384",
+    "company": "노보노디스크제약(주)",
     "approved": "2023-04-27",
     "classification": "전문의약품",
-    "read_by": "hand",
+    "read_by": "machine",
     "accessed": "2026-12-05",
-    "limits": "1차 출처(의약품안전나라)가 아니다. sha256 이 없어 기계로 다시 대조하지 못한다. "
-              "개정일이 쪽에 적혀 있지 않아 어느 판인지 확정하지 못했다.",
-    "quotes": {
-        "indication_bmi": {
-            "text": "초기 체질량지수(BMI) 30 kg/m2 이상인 비만, 또는 27 kg/m2 이상 30 kg/m2 미만이면서 "
-                    "한 가지 이상의 체중 관련 동반질환[예, 이상혈당증(당뇨병 전단계 또는 제2형 당뇨병), "
-                    "고혈압, 이상지질혈증, 폐쇄성 수면 무호흡 또는 심혈관 질환]이 있는 과체중",
-            "supports": "**BMI 수치는 한국 허가사항의 효능효과에 있다.** 미국 쪽 효능효과에는 없다",
-        },
-        "adjunct": {
-            "text": "저열량 식이 및 신체 활동 증가에 대한 보조요법",
-            "supports": "식이·운동과 함께 쓴다",
-        },
-        "maintenance": {
-            "text": "주 1회 0.25 mg으로 시작하여 주 1회 유지 용량인 2.4 mg에 도달한다.",
-            "supports": "한국 허가사항은 유지 용량을 **2.4 mg 하나로** 적는다. "
-                        "미국 1/2026 판처럼 1.7 mg 을 대안으로 두지 않는다",
-        },
-        "escalation": {
-            "text": "1~4주차 0.25 mg / 5~8주차 0.5 mg / 9~12주차 1 mg / 13~16주차 1.7 mg / 유지용량 2.4 mg",
-            "supports": "4주 간격 증량, 16주에 걸쳐 유지 용량에 도달한다",
-        },
-        "max": {
-            "text": "주 1회 2.4 mg을 초과하지 않는다. 중대한 위장관 증상이 있으면 증량을 지연하거나 "
-                    "이전 용량으로 낮춘다.",
-            "supports": "참고 올리는 약이 아니다",
-        },
-    },
+    "limits": "조항 XML 에 개정일이 없어 어느 판인지 확정하지 못했다. 쪽의 '변경이력' 은 "
+              "받지 못했다. 0.25~1.7 mg 함량은 별개 품목이라 이 쪽의 허가사항이 아니다 — "
+              "다만 증량 표가 2.4 mg 품목의 용법용량 안에 그대로 들어 있어 그 표를 쓴다.",
 }
 
 # --- 문항과 근거의 연결 ------------------------------------------------------
 CLAIM_MAP = {
-    "quiz1": ["us:indication", "us:comorbid", "kr:indication_bmi", "us:prescription"],
+    "quiz1": ["us:indication", "us:comorbid", "us:prescription",
+              "kr:indication_bmi", "kr:indication_comorbid", "kr:indication_cv"],
     "quiz2": ["us:escalation_start", "us:maintenance", "kr:maintenance", "kr:escalation"],
     "quiz3": ["us:indication", "us:adjunct", "kr:adjunct"],
     "quiz4": ["us:prescription"],
     "quiz5": ["us:escalation_start", "us:maintenance", "kr:escalation", "kr:maintenance"],
-    "quiz6": ["us:escalation_delay", "kr:max"],
+    "quiz6": ["us:escalation_delay", "kr:delay", "kr:max"],
 }
 
 
@@ -172,19 +224,49 @@ def pdf_text(path: Path) -> str:
     return re.sub(r"\s+", " ", t)
 
 
+def xml_text(path: Path) -> str:
+    """의약품안전나라 조항 XML 에서 글만 남긴다.
+
+    태그를 두 갈래로 나눠 지운다. <sup> 같은 글자 속 태그는 **붙여서** 지우고,
+    <p>·<td> 같은 칸 태그는 **빈칸으로** 바꾼다. 한 가지로 처리하면 둘 중 하나가 깨진다.
+    전부 빈칸으로 바꾸면 `kg/m<sup>2</sup>` 가 "kg/m 2" 가 되어 원문과 달라지고,
+    전부 붙여서 지우면 표의 `1~4주차</p><td><p>0.25 mg` 이 "1~4주차0.25 mg" 이 되어
+    주차와 용량이 짝인지 볼 수 없다.
+    """
+    t = path.read_bytes().decode("utf-8")
+    t = re.sub(r"<!\[CDATA\[(.*?)\]\]>", lambda m: m.group(1), t, flags=re.S)
+    t = re.sub(r"</?(?:sup|sub|span|b|i|strong|em|u)\b[^>]*>", "", t)
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = html.unescape(t).replace("\u00a0", " ")
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3:
         print(__doc__)
         return 2
-    pdf = Path(sys.argv[1])
+    pdf, kr_dir = Path(sys.argv[1]), Path(sys.argv[2])
     if not pdf.is_file():
         print(f"[미달] PDF 가 없다: {pdf}")
         return 2
+    kr_files = {k: kr_dir / f"{k}.xml" for k in KR_URLS}
+    for k, p in kr_files.items():
+        if not p.is_file():
+            print(f"[미달] 한국 허가사항 {k}.xml 이 없다: {p}")
+            print(f"       받는 자리: {KR_URLS[k]}")
+            return 2
 
     raw = pdf.read_bytes()
     text = pdf_text(pdf)
+    kr_text = {k: xml_text(p) for k, p in kr_files.items()}
 
     bad = []
+    for key, item in KR_QUOTES.items():
+        if re.sub(r"\s+", " ", item["quote"]) not in kr_text[item["file"]]:
+            bad.append(f"한국 인용문 {key} 를 {item['file']}.xml 에서 찾지 못했다")
+    for weeks, dose in KR_TABLE2:
+        if f"{weeks} {dose}" not in kr_text["UD"]:
+            bad.append(f"한국 증량 표의 '{weeks} {dose}' 를 찾지 못했다")
     for key, item in US_QUOTES.items():
         if re.sub(r"\s+", " ", item["quote"]) not in text:
             bad.append(f"미국 인용문 {key} 를 PDF 에서 찾지 못했다")
@@ -226,7 +308,12 @@ def main() -> int:
                            "피해야 할 것으로 둔 전제를 허가사항은 받치지 않는다. "
                            "'alcohol' 5회는 전부 MASH·NAFLD 의 'non-alcoholic' 과 알코올 솜이다.",
         },
-        "kr": KR,
+        "kr": dict(KR_META, urls=KR_URLS, quotes=KR_QUOTES,
+                   table2_escalation=[{"weeks": w, "dose": d} for w, d in KR_TABLE2],
+                   source_files=[{"name": f"{k}.xml", "url": KR_URLS[k],
+                                  "bytes": p.stat().st_size,
+                                  "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                                 for k, p in sorted(kr_files.items())]),
         "claim_map": CLAIM_MAP,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -235,7 +322,11 @@ def main() -> int:
     print(f"썼다: {OUT.relative_to(ROOT)}")
     print(f"  미국 인용문 {len(US_QUOTES)}개 (개정 {m.group(1)}, sha256 "
           f"{doc['us']['source_pdf_sha256'][:16]}…), 증량 표 {len(US_TABLE1)}줄")
-    print(f"  한국 인용문 {len(KR['quotes'])}개 (사람이 읽음, 해시 없음)")
+    print(f"  한국 인용문 {len(KR_QUOTES)}개 (식약처 원문에서 기계가 뽑음), "
+          f"증량 표 {len(KR_TABLE2)}줄")
+    for k, p in sorted(kr_files.items()):
+        print(f"    {k}.xml {p.stat().st_size}바이트 "
+              f"sha256 {hashlib.sha256(p.read_bytes()).hexdigest()[:16]}…")
     print(f"  문항 {len(CLAIM_MAP)}개에 근거를 연결")
     print(f"  기재 없음 확인 {len(US_ABSENT)}개: {', '.join(US_ABSENT)}")
     return 0

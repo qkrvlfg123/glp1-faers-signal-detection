@@ -4,8 +4,10 @@
   "quiz1": [
    "us:indication",
    "us:comorbid",
+   "us:prescription",
    "kr:indication_bmi",
-   "us:prescription"
+   "kr:indication_comorbid",
+   "kr:indication_cv"
   ],
   "quiz2": [
    "us:escalation_start",
@@ -29,6 +31,7 @@
   ],
   "quiz6": [
    "us:escalation_delay",
+   "kr:delay",
    "kr:max"
   ]
  },
@@ -36,40 +39,102 @@
   "accessed": "2026-12-05",
   "approved": "2023-04-27",
   "classification": "전문의약품",
-  "company": "노보노디스크제약",
-  "limits": "1차 출처(의약품안전나라)가 아니다. sha256 이 없어 기계로 다시 대조하지 못한다. 개정일이 쪽에 적혀 있지 않아 어느 판인지 확정하지 못했다.",
-  "products": [
-   "위고비프리필드펜0.25 / 0.5 (품목기준코드 202301388)",
-   "위고비프리필드펜2.4mg (품목기준코드 202301384)"
-  ],
+  "company": "노보노디스크제약(주)",
+  "item_seq": "202301384",
+  "limits": "조항 XML 에 개정일이 없어 어느 판인지 확정하지 못했다. 쪽의 '변경이력' 은 받지 못했다. 0.25~1.7 mg 함량은 별개 품목이라 이 쪽의 허가사항이 아니다 — 다만 증량 표가 2.4 mg 품목의 용법용량 안에 그대로 들어 있어 그 표를 쓴다.",
+  "product": "위고비프리필드펜2.4(세마글루티드)",
   "quotes": {
    "adjunct": {
-    "supports": "식이·운동과 함께 쓴다",
-    "text": "저열량 식이 및 신체 활동 증가에 대한 보조요법"
+    "file": "EE",
+    "quote": "이 약은 아래와 같은 환자의 체중 감량 및 체중 유지를 포함한 체중 관리를 위해 칼로리 저감 식이요법 및 신체 활동 증대의 보조요법으로 투여한다.",
+    "section": "효능효과 — 성인",
+    "supports": "식이·운동의 **보조요법**이다. 약만 쓰는 치료가 아니다"
+   },
+   "delay": {
+    "file": "UD",
+    "quote": "중대한 위장관 증상이 있는 경우, 증상이 개선될 때까지 용량 증량을 연기하거나 이전 용량으로 낮추는 것을 고려한다.",
+    "section": "용법용량 — 성인",
+    "supports": "참고 올리는 약이 아니다. 증상이 있으면 증량을 미루거나 용량을 낮춘다"
    },
    "escalation": {
-    "supports": "4주 간격 증량, 16주에 걸쳐 유지 용량에 도달한다",
-    "text": "1~4주차 0.25 mg / 5~8주차 0.5 mg / 9~12주차 1 mg / 13~16주차 1.7 mg / 유지용량 2.4 mg"
+    "file": "UD",
+    "quote": "투여 용량은 16주 동안 유지 용량인 주 1회 2.4 mg까지 단계적으로 증량한다",
+    "section": "용법용량 — 성인",
+    "supports": "16주에 걸쳐 올린다. 올리는 것이 목표가 아니라 유지 용량에 닿는 과정이다"
    },
    "indication_bmi": {
-    "supports": "**BMI 수치는 한국 허가사항의 효능효과에 있다.** 미국 쪽 효능효과에는 없다",
-    "text": "초기 체질량지수(BMI) 30 kg/m2 이상인 비만, 또는 27 kg/m2 이상 30 kg/m2 미만이면서 한 가지 이상의 체중 관련 동반질환[예, 이상혈당증(당뇨병 전단계 또는 제2형 당뇨병), 고혈압, 이상지질혈증, 폐쇄성 수면 무호흡 또는 심혈관 질환]이 있는 과체중"
+    "file": "EE",
+    "quote": "초기 체질량지수 (BMI)가 30 kg/m2 이상인 비만 환자, 또는",
+    "section": "효능효과 — 성인",
+    "supports": "**BMI 수치는 한국 허가사항의 효능효과에 있다.** 미국 쪽 효능효과에는 없다"
+   },
+   "indication_comorbid": {
+    "file": "EE",
+    "quote": "한 가지 이상의 체중 관련 동반질환[예, 이상혈당증 (당뇨병 전단계 (pre-diabetes) 또는 제2형 당뇨병), 고혈압, 이상지질혈증, 폐쇄성 수면 무호흡 또는 심혈관 질환]이 있으면서 초기 체질량지수 (BMI)가 27 kg/m2 이상 30 kg/m2 미만인 과체중 환자",
+    "section": "효능효과 — 성인",
+    "supports": "과체중은 동반질환이 있을 때만 적응증이다. 동반질환 목록까지 적혀 있다"
+   },
+   "indication_cv": {
+    "file": "EE",
+    "quote": "이 약은 확증된 심혈관계 질환이 있으면서 초기 체질량지수 (BMI)가 27 kg/m2 이상인 과체중 또는 비만 환자에서 주요 심혈관계 사건 (심혈관계 질환 사망, 비치명적 심근경색 또는 비치명적 뇌졸중)의 위험을 감소시키기 위해 투여한다.",
+    "section": "효능효과 — 성인",
+    "supports": "또 하나의 적응증도 심혈관 위험 감소다. 적응증이 모두 의학적 상태에 걸려 있다"
    },
    "maintenance": {
-    "supports": "한국 허가사항은 유지 용량을 **2.4 mg 하나로** 적는다. 미국 1/2026 판처럼 1.7 mg 을 대안으로 두지 않는다",
-    "text": "주 1회 0.25 mg으로 시작하여 주 1회 유지 용량인 2.4 mg에 도달한다."
+    "file": "UD",
+    "quote": "주 1회 0.25 mg으로 시작하여 주 1회 유지 용량인 2.4 mg에 도달한다.",
+    "section": "용법용량 — 성인",
+    "supports": "한국 허가사항은 유지 용량을 **2.4 mg 하나로** 적는다. 미국 1/2026 판처럼 1.7 mg 을 대안으로 두지 않는다"
    },
    "max": {
-    "supports": "참고 올리는 약이 아니다",
-    "text": "주 1회 2.4 mg을 초과하지 않는다. 중대한 위장관 증상이 있으면 증량을 지연하거나 이전 용량으로 낮춘다."
+    "file": "UD",
+    "quote": "주 1회 2.4 mg을 초과하여 투여하는 것은 권장되지 않는다.",
+    "section": "용법용량 — 성인",
+    "supports": "2.4 mg 이 상한이다. 더 올리는 것은 권장되지 않는다"
    }
   },
-  "read_by": "hand",
-  "source": "약학정보원 health.kr — 식품의약품안전처 허가사항을 옮긴 2차 자료",
-  "urls": [
-   "https://health.kr/drug/2023042800007",
-   "https://health.kr/drug/2023042800003"
-  ]
+  "read_by": "machine",
+  "source": "식품의약품안전처 의약품안전나라 (nedrug.mfds.go.kr) — 1차 출처",
+  "source_files": [
+   {
+    "bytes": 9459,
+    "name": "EE.xml",
+    "sha256": "697cce21ef16b05e1ab865d994c386ea2c42f263a93f50605010b99e7355c811",
+    "url": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/EE"
+   },
+   {
+    "bytes": 4989,
+    "name": "UD.xml",
+    "sha256": "bd67adabaec9c71812fdca0fbf730b1189a4dc08180cfd8f8b35f92d4ee2758a",
+    "url": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/UD"
+   }
+  ],
+  "table2_escalation": [
+   {
+    "dose": "0.25 mg",
+    "weeks": "1~4주차"
+   },
+   {
+    "dose": "0.5 mg",
+    "weeks": "5~8주차"
+   },
+   {
+    "dose": "1 mg",
+    "weeks": "9~12주차"
+   },
+   {
+    "dose": "1.7 mg",
+    "weeks": "13~16주차"
+   },
+   {
+    "dose": "2.4 mg",
+    "weeks": "유지용량"
+   }
+  ],
+  "urls": {
+   "EE": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/EE",
+   "UD": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/UD"
+  }
  },
  "note": "게임 문항 판정에 쓴 허가사항 문장이다. 미국 쪽은 PDF 에서 기계가 뽑고 src/verify_label.py 가 같은 PDF 로 다시 대조한다. 한국 쪽은 사람이 읽어 적었다.",
  "us": {

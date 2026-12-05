@@ -1,19 +1,21 @@
 """`data/sources/wegovy_label.json` 이 허가사항 PDF 와 같은지 다시 대조한다.
 
-    python src/verify_label.py <WEGOVY US PI 경로.pdf>
+    python src/verify_label.py <WEGOVY US PI 경로.pdf> <의약품안전나라 xml 폴더>
 
 `build_label_source.py` 가 넣은 값을 그대로 믿지 않기 위한 역방향 확인이다.
 `verify_step1.py` 가 논문 PDF 에 대해 하는 일과 같다. 세 가지를 본다.
 
     1. sha256 이 JSON 에 적힌 것과 같은지 (다른 판으로 대조하면 뜻이 없다)
-    2. 저장한 영문 인용문이 PDF 안에 **그대로** 있는지
-    3. 증량 표의 주차와 용량이 그 짝으로 PDF 에 있는지
+    2. 저장한 인용문이 원문 안에 **그대로** 있는지 (미국 9개, 한국 8개)
+    3. 증량 표의 주차와 용량이 그 짝으로 원문에 있는지 (미국 4줄, 한국 5줄)
+    4. 허가사항에 **없다**고 적어 둔 낱말이 정말 0회인지
 
-한국 허가사항은 여기서 대조하지 못한다. 2차 자료를 사람이 읽어 적었고 해시가 없다.
-그 한계는 JSON 의 `kr.limits` 에 적혀 있고, 이 스크립트도 그렇게 출력한다.
+한국 허가사항도 같은 방식으로 본다. 식약처 의약품안전나라가 조항별로 주는 XML 을 받아
+인용문 8개와 증량 표 5줄이 그 안에 그대로 있는지 확인한다. 받는 자리는 JSON 의 `kr.urls` 에,
+파일 해시는 `kr.source_files` 에 있다.
 
-PDF 는 저작물이라 저장소에 없다. 그래서 CI 에서 돌지 않고, PDF 를 가진 사람이 손으로
-돌린다. 문서가 이 근거를 실제로 인용하는지는 `src/verify_gameflow.py` 가 CI 에서 본다.
+원문 파일은 저장소에 없다. 미국 PDF 는 저작물이고, 한국 XML 은 다시 받으면 되는 것이라
+굳이 두지 않는다. 그래서 CI 에서 돌지 않고, 원문을 가진 사람이 손으로 돌린다. 문서가 이 근거를 실제로 인용하는지는 `src/verify_gameflow.py` 가 CI 에서 본다.
 
 종료코드 0 = 전부 일치, 1 = 불일치, 2 = PDF 없음.
 """
@@ -34,16 +36,16 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from build_label_source import pdf_text                      # noqa: E402
+from build_label_source import pdf_text, xml_text            # noqa: E402
 
 SRC = ROOT / "data" / "sources" / "wegovy_label.json"
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3:
         print(__doc__)
         return 2
-    pdf = Path(sys.argv[1])
+    pdf, kr_dir = Path(sys.argv[1]), Path(sys.argv[2])
     if not pdf.is_file():
         print(f"[미달] PDF 가 없다: {pdf}")
         return 2
@@ -99,15 +101,49 @@ def main() -> int:
     if not same_rev:
         bad.append("개정일이 다르다")
 
+    kr = doc["kr"]
+    print(f"\n## 한국 원문 파일 {len(kr['source_files'])}개")
+    kr_text, kr_ok = {}, True
+    for f in kr["source_files"]:
+        p = kr_dir / f["name"]
+        if not p.is_file():
+            print(f"  [없다] {f['name']} — 받는 자리: {f['url']}")
+            bad.append(f"한국 원문 {f['name']} 이 없다")
+            kr_ok = False
+            continue
+        got = hashlib.sha256(p.read_bytes()).hexdigest()
+        same_kr = got == f["sha256"]
+        print(f"  [{'일치' if same_kr else '불일치'}] {f['name']} sha256 {got[:16]} / {f['sha256'][:16]}")
+        if not same_kr:
+            bad.append(f"{f['name']} 의 sha256 이 다르다")
+            kr_ok = False
+        else:
+            kr_text[f["name"].split(".")[0]] = xml_text(p)
+
+    if kr_ok:
+        print(f"\n## 한국 인용문 {len(kr['quotes'])}개")
+        for key, item in sorted(kr["quotes"].items()):
+            hit = re.sub(r"\s+", " ", item["quote"]) in kr_text[item["file"]]
+            print(f"  [{'그대로' if hit else '없다'}] {key:20s} ({item['section']})")
+            if not hit:
+                bad.append(f"한국 인용문 {key} 가 원문에 없다")
+        print(f"\n## 한국 증량 표 {len(kr['table2_escalation'])}줄")
+        for row in kr["table2_escalation"]:
+            hit = f"{row['weeks']} {row['dose']}" in kr_text["UD"]
+            print(f"  [{'그대로' if hit else '없다'}] {row['weeks']:10s} {row['dose']}")
+            if not hit:
+                bad.append(f"한국 증량 표 {row['weeks']} {row['dose']} 가 원문에 없다")
+
     print("\n## 대조하지 못한 것")
-    print(f"  한국 허가사항 인용문 {len(doc['kr']['quotes'])}개 — {doc['kr']['limits']}")
+    print(f"  {kr['limits']}")
 
     print(f"\n{'=' * 62}")
     if bad:
         for b in bad:
             print(f"  FAIL: {b}")
         return 1
-    print("허가사항 인용문이 전부 PDF 안에 그대로 있다")
+    print(f"허가사항 인용문 {len(us['quotes']) + len(kr['quotes'])}개가 "
+          f"전부 원문 안에 그대로 있다 (미국 {len(us['quotes'])} · 한국 {len(kr['quotes'])})")
     return 0
 
 
