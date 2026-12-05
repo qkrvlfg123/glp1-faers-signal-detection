@@ -1,0 +1,271 @@
+"""실행 파일에서 뽑은 출처 파일과, 문서·그림이 같은 말을 하는지 대조한다.
+
+    python src/verify_gameflow.py        # -I 를 붙이지 않는다
+
+규칙은 [SPEC_게임.md](../SPEC_게임.md) 에 있다. 세 자리를 맞춘다.
+
+    data/sources/wegorush_flow.json   기계가 실행 파일에서 뽑은 값 (가장 센 쪽)
+    src/make_figure_gameflow.py       순서도의 노드·간선·글
+    docs/게임내용.md                   1.2 전이 표 · 1.3 상수 표 · 2.1 퀴즈 표
+
+실행 파일도 네트워크도 필요 없다. 출처 파일이 커밋되어 있어 CI 에서 매번 돈다.
+그림 스크립트는 글자로 읽지 않고 **불러와서 `nodes` 와 `EDGES` 를 그대로 본다.**
+matplotlib 이 없으면 그림 쪽 대조 13개를 건너뛰고 나머지를 본다. 그때는 종료코드 2 로
+**실패 처리한다** - 건너뛴 대조는 없는 것과 같아서다. `-I` 로 돌리면 사용자
+site-packages 가 빠져 바로 그 일이 일어난다(docs/트러블슈팅.md 23번).
+
+종료코드 0 = 전부 일치, 1 = 불일치, 2 = 그림 쪽을 보지 못함.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+SRC = ROOT / "data" / "sources" / "wegorush_flow.json"
+DOC = ROOT / "docs" / "게임내용.md"
+
+# 찾을 글 조각의 틀이다. {v} 에는 **출처 파일의 값**이 들어간다.
+#
+# 숫자를 틀 안에 글자로 적어 두면 안 된다. 그러면 출처 값이 바뀌어도 조각은 그대로
+# 맞아 통과한다 - 대조하는 척만 하는 것이다. 실제로 그랬고, 역방향 시험 1번이
+# 잡아냈다 (docs/트러블슈팅.md 22번). 기대값은 늘 출처에서 파생한다.
+
+# 그림 글에 그 상수가 적혀 있어야 한다.
+FIG_SHOWS = {
+    "obstacle_spawn_interval": "{v}프레임마다",
+    "obstacle_speed_step": "+{v}",
+    "invincible_duration": "{v}ms",
+    "quiz_interval": "quiz_timer >= {v}",
+    "TOTAL_QUIZ_COUNT": "quiz_index < {v}",
+    "SPECIAL_REQUIRED_CORRECT": "맞힌 문항 >= {v}",
+    "lives": "min({v}, 생명+1)",
+}
+# 1.3 절 표에 그 상수가 그 값으로 적혀 있어야 한다.
+DOC_CONST_ROW = {
+    "lives": "`lives` | {v} ",
+    "TOTAL_QUIZ_COUNT": "`TOTAL_QUIZ_COUNT` | {v} ",
+    "SPECIAL_REQUIRED_CORRECT": "`SPECIAL_REQUIRED_CORRECT` | {v} ",
+    "quiz_interval": "`quiz_interval` | {v} 프레임",
+    "obstacle_spawn_interval": "`obstacle_spawn_interval` | {v} 프레임",
+    "obstacle_speed": "`obstacle_speed` | {v}에서 시작",
+    "obstacle_speed_step": "매 프레임 +{v}",
+    "invincible_duration": "`invincible_duration` | {v} ms",
+    "FPS": "`FPS` | {v} ",
+    "START_SCREEN_FPS": "`START_SCREEN_FPS` | {v} ",
+}
+
+
+def frag(tmpl: str, src: dict, name: str):
+    """틀에 출처 값을 넣어 찾을 조각을 만든다."""
+    val = src["constants"][name]["value"]
+    return tmpl.replace("{v}", str(val)), val
+
+ok = 0
+bad: list[str] = []
+
+
+def check(name: str, passed: bool, detail: str = "") -> None:
+    global ok
+    if passed:
+        ok += 1
+        print(f"  [일치] {name}")
+    else:
+        bad.append(f"{name} — {detail}")
+        print(f"  [불일치] {name}\n           {detail}")
+
+
+# ---------------------------------------------------------------- 출처 파일
+def load_source() -> dict:
+    return json.loads(SRC.read_text(encoding="utf-8"))
+
+
+def check_source(src: dict) -> None:
+    print("\n## 출처 파일 자체")
+    check("생성 스크립트가 적혀 있다",
+          src.get("built_by") == "src/build_gameflow_source.py", str(src.get("built_by")))
+    sha = src.get("source_exe", {}).get("sha256", "")
+    check("실행 파일 sha256 이 있다", len(sha) == 64 and sha.strip(sha[0] * 64) != "", sha[:16])
+    need = set(DOC_CONST_ROW)
+    check(f"상수 {len(need)}개가 다 있다", need <= set(src["constants"]),
+          f"없는 것 {sorted(need - set(src['constants']))}")
+    check("퀴즈가 6문항이다", len(src["quiz"]) == 6, f"{len(src['quiz'])}문항")
+    check("퀴즈 정답이 O 와 X 뿐이다",
+          {q["answer"] for q in src["quiz"]} <= {"O", "X"},
+          str(sorted({q["answer"] for q in src["quiz"]})))
+    check("state 대입마다 근거 줄 번호가 있다",
+          all(isinstance(a.get("src_line"), int) and a["src_line"] > 0
+              for a in src["state_assignments"]), "줄 번호가 빠진 항목이 있다")
+
+
+# ------------------------------------------------------------------- 그림
+def load_figure():
+    import make_figure_gameflow as fig
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    f, ax = plt.subplots()
+    fig.build(ax)          # EDGES 를 채운다
+    plt.close(f)
+    return fig
+
+
+def out_edges(fig, key):
+    return [e for e in fig.EDGES if e["from"] == key]
+
+
+def state_paths(fig) -> set[tuple[str, str]]:
+    """상태 노드에서 출발해 분기·처리를 지나 다음 상태에 닿는 쌍을 모은다."""
+    states = set(fig.STATE_OF)
+    pairs: set[tuple[str, str]] = set()
+    for s0 in states:
+        stack = [e["to"] for e in out_edges(fig, s0)]
+        seen = set()
+        while stack:
+            cur = stack.pop()
+            if cur in seen:
+                continue
+            seen.add(cur)
+            if cur in states:
+                pairs.add((fig.STATE_OF[s0], fig.STATE_OF[cur]))
+            else:
+                stack += [e["to"] for e in out_edges(fig, cur)]
+    return {(a, b) for a, b in pairs if a != b}      # 제자리는 양쪽에서 뺀다 (SPEC 3.3)
+
+
+def check_figure(fig, src: dict) -> set[tuple[str, str]]:
+    print("\n## 그림 ↔ 출처 파일")
+    fig_states = {fig.STATE_OF[k] for k in fig.STATE_OF}
+    check("그림의 상태 이름이 실행 파일의 상태와 같다",
+          fig_states == set(src["states"]),
+          f"그림만 {sorted(fig_states - set(src['states']))} / "
+          f"실행 파일만 {sorted(set(src['states']) - fig_states)}")
+    check("상태 노드가 모두 그림에 있다",
+          set(fig.STATE_OF) <= set(fig.nodes),
+          f"없는 노드 {sorted(set(fig.STATE_OF) - set(fig.nodes))}")
+
+    text = " ".join(n["text"] for n in fig.nodes.values())
+    for name, tmpl in sorted(FIG_SHOWS.items()):
+        want, val = frag(tmpl, src, name)
+        check(f"그림에 {name} = {val} 이 적혀 있다", want in text, f"'{want}' 를 찾지 못했다")
+
+    print("\n## 그림 구조")
+    decides = [k for k, n in fig.nodes.items() if n["kind"] == "decide"]
+    wrong = []
+    for k in decides:
+        labels = sorted(e["label"] for e in out_edges(fig, k))
+        if labels != ["N", "Y"]:
+            wrong.append(f"{k}:{labels}")
+    check(f"분기 {len(decides)}개가 모두 Y 와 N 을 하나씩 낸다", not wrong, " ".join(wrong))
+
+    reach, stack = {"START"}, ["START"]
+    while stack:
+        for e in out_edges(fig, stack.pop()):
+            if e["to"] not in reach:
+                reach.add(e["to"])
+                stack.append(e["to"])
+    check(f"노드 {len(fig.nodes)}개가 모두 start 에서 닿는다",
+          reach == set(fig.nodes), f"닿지 않는 노드 {sorted(set(fig.nodes) - reach)}")
+
+    pairs = state_paths(fig)
+    check("그림의 상태 전이가 실행 파일에 있는 상태만 쓴다",
+          {s for p in pairs for s in p} <= set(src["states"]),
+          str(sorted({s for p in pairs for s in p} - set(src["states"]))))
+    return pairs
+
+
+# ------------------------------------------------------------------- 문서
+def doc_transitions(text: str) -> set[tuple[str, str]]:
+    """1.2 절 표에서 (현재 상태, 가는 상태) 를 읽는다. 규칙은 SPEC_게임.md 3.2 다."""
+    block = text.split("### 1.2 상태 전이 표", 1)[1].split("### 1.3", 1)[0]
+    pairs = set()
+    for line in block.split("\n"):
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 4:
+            continue
+        m = re.match(r"`([a-z_][a-z_0-9]*)`", cells[0])      # story2 처럼 숫자가 붙는다
+        if not m:
+            continue
+        here = m.group(1)
+        for cell in cells[2:4]:
+            for t in re.findall(r"→\s*`([a-z_][a-z_0-9]*)`", cell):
+                if t != here:
+                    pairs.add((here, t))
+    return pairs
+
+
+def check_doc(src: dict, fig_pairs: set[tuple[str, str]] | None) -> None:
+    text = DOC.read_text(encoding="utf-8")
+    print("\n## 문서 ↔ 출처 파일")
+    for name, tmpl in sorted(DOC_CONST_ROW.items()):
+        want, val = frag(tmpl, src, name)
+        check(f"1.3 표의 {name} 이 {val} 로 적혀 있다", want in text, f"'{want}' 를 찾지 못했다")
+
+    quiz_block = text.split("### 2.1 퀴즈 6문항", 1)[1].split("### 2.2", 1)[0]
+    shown = re.findall(r"^\|\s*(\d)\s*\|.*?\|\s*\*{0,2}([OX])\*{0,2}\s*\|",
+                       quiz_block, re.M)
+    want = [(str(q["index"]), q["answer"]) for q in src["quiz"]]
+    check(f"2.1 표의 정답 {len(want)}개가 실행 파일과 같다", shown == want,
+          f"문서 {shown} / 실행 파일 {want}")
+
+    print("\n## 문서 ↔ 그림")
+    doc_pairs = doc_transitions(text)
+    check("1.2 표의 전이가 실행 파일에 있는 상태만 쓴다",
+          {s for p in doc_pairs for s in p} <= set(src["states"]),
+          str(sorted({s for p in doc_pairs for s in p} - set(src["states"]))))
+    if fig_pairs is None:
+        print("  [건너뜀] matplotlib 이 없어 그림과의 전이 대조는 하지 못했다")
+        return
+    check(f"1.2 표의 전이 {len(doc_pairs)}개가 그림과 같다", doc_pairs == fig_pairs,
+          f"표에만 {sorted(doc_pairs - fig_pairs)} / 그림에만 {sorted(fig_pairs - doc_pairs)}")
+
+
+def main() -> int:
+    if not SRC.is_file():
+        print(f"[미달] 출처 파일이 없다: {SRC.relative_to(ROOT)}")
+        return 2
+    src = load_source()
+    print(f"출처: {SRC.relative_to(ROOT)}  "
+          f"(exe sha256 {src['source_exe']['sha256'][:16]}…, "
+          f"{src['source_exe']['bytes']:,} 바이트)")
+    check_source(src)
+
+    missing_mpl = False
+    fig_pairs = None
+    try:
+        fig = load_figure()
+    except ImportError as e:
+        missing_mpl = True
+        print(f"\n## 그림\n  [건너뜀] 그림 스크립트를 불러오지 못했다 ({e})")
+    else:
+        fig_pairs = check_figure(fig, src)
+
+    check_doc(src, fig_pairs)
+
+    print(f"\n{'=' * 60}")
+    if bad:
+        print(f"일치 {ok}개, 불일치 {len(bad)}개")
+        for b in bad:
+            print(f"  FAIL: {b}")
+        return 1
+    if missing_mpl:
+        print(f"일치 {ok}개. 그림 쪽은 보지 못했다")
+        return 2
+    print(f"일치 {ok}개 — 실행 파일·문서·그림이 같은 말을 한다")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

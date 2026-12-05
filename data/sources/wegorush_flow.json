@@ -1,0 +1,238 @@
+{
+ "assets_in_code": [
+  "assets/com_back_cart.png",
+  "assets/count_1.png",
+  "assets/count_2.png",
+  "assets/count_3.png",
+  "assets/count_go.png",
+  "assets/ending0.png",
+  "assets/ending1.png",
+  "assets/ending2.png",
+  "assets/game_background.png",
+  "assets/heart_0.png",
+  "assets/heart_1.png",
+  "assets/heart_2.png",
+  "assets/heart_3.png",
+  "assets/lose0.png",
+  "assets/lose1.png",
+  "assets/lose2.png",
+  "assets/mid_story1.png",
+  "assets/mid_story2.png",
+  "assets/o.png",
+  "assets/obst_brown_fin.png",
+  "assets/obst_cig_fin.png",
+  "assets/obst_fat_fin.png",
+  "assets/obst_gray_fin.png",
+  "assets/obst_green_fin.png",
+  "assets/obst_yellow_fin.png",
+  "assets/quiz1.png",
+  "assets/quiz2.png",
+  "assets/quiz3.png",
+  "assets/quiz4.png",
+  "assets/quiz5.png",
+  "assets/quiz6.png",
+  "assets/sfx_correct.wav",
+  "assets/sfx_game.wav",
+  "assets/sfx_gameover.wav",
+  "assets/sfx_hit.wav",
+  "assets/sfx_lose12.wav",
+  "assets/sfx_quiz.wav",
+  "assets/sfx_startsound.wav",
+  "assets/sfx_wrong.wav",
+  "assets/snowman_back_cart.png",
+  "assets/snowman_sl.png",
+  "assets/snowman_walk.png",
+  "assets/start_music.mp3",
+  "assets/start_press.png",
+  "assets/start_pressed.png",
+  "assets/start_screen_motion.mp4",
+  "assets/story1.png",
+  "assets/story2.png",
+  "assets/story3.png",
+  "assets/story4.png",
+  "assets/syringe_1.png",
+  "assets/syringe_2.png",
+  "assets/syringe_3.png",
+  "assets/syringe_4.png",
+  "assets/syringe_5.png",
+  "assets/x.png"
+ ],
+ "built_by": "src/build_gameflow_source.py",
+ "constants": {
+  "FPS": {
+   "scope": "module",
+   "src_line": 430,
+   "value": 60
+  },
+  "SPECIAL_REQUIRED_CORRECT": {
+   "scope": "module",
+   "src_line": 521,
+   "value": 4
+  },
+  "START_SCREEN_FPS": {
+   "scope": "module",
+   "src_line": 431,
+   "value": 24
+  },
+  "TOTAL_QUIZ_COUNT": {
+   "scope": "module",
+   "src_line": 520,
+   "value": 6
+  },
+  "invincible_duration": {
+   "scope": "module",
+   "src_line": 18,
+   "value": 1500
+  },
+  "lives": {
+   "scope": "reset_game",
+   "src_line": 131,
+   "value": 3
+  },
+  "obstacle_spawn_interval": {
+   "scope": "module",
+   "src_line": 504,
+   "value": 45
+  },
+  "obstacle_speed": {
+   "scope": "reset_game",
+   "src_line": 139,
+   "value": 2
+  },
+  "obstacle_speed_step": {
+   "scope": "게임 루프",
+   "src_line": 747,
+   "value": 0.004
+  },
+  "quiz_interval": {
+   "scope": "module",
+   "src_line": 510,
+   "value": 420
+  }
+ },
+ "extracted_with": "python 3.10.20 / dis · marshal",
+ "note": "실행 파일에서 기계로 뽑은 값이다. 손으로 고치지 않는다. 전이의 뜻은 docs/게임내용.md 1.2 절 표에 사람이 적고, src/verify_gameflow.py 가 이 파일과 대조한다.",
+ "quiz": [
+  {
+   "answer": "X",
+   "image": "assets/quiz1.png",
+   "index": 1,
+   "src_line": 330
+  },
+  {
+   "answer": "X",
+   "image": "assets/quiz2.png",
+   "index": 2,
+   "src_line": 334
+  },
+  {
+   "answer": "X",
+   "image": "assets/quiz3.png",
+   "index": 3,
+   "src_line": 338
+  },
+  {
+   "answer": "O",
+   "image": "assets/quiz4.png",
+   "index": 4,
+   "src_line": 342
+  },
+  {
+   "answer": "X",
+   "image": "assets/quiz5.png",
+   "index": 5,
+   "src_line": 346
+  },
+  {
+   "answer": "X",
+   "image": "assets/quiz6.png",
+   "index": 6,
+   "src_line": 350
+  }
+ ],
+ "source_exe": {
+  "build_python": "3.10",
+  "bytes": 139322918,
+  "main_script": "We_Go_Rush",
+  "n_members": 179,
+  "name": "We_Go_Rush.exe",
+  "packer": "PyInstaller onefile",
+  "sha256": "5a64c113e948e8bbb37cc39a224fa59ca6aeade6f650c28a20faaa94b97b1607"
+ },
+ "state_assignments": [
+  {
+   "src_line": 440,
+   "state": "start"
+  },
+  {
+   "src_line": 590,
+   "state": "game"
+  },
+  {
+   "src_line": 606,
+   "state": "game"
+  },
+  {
+   "src_line": 641,
+   "state": "start"
+  },
+  {
+   "src_line": 646,
+   "state": "game"
+  },
+  {
+   "src_line": 653,
+   "state": "start"
+  },
+  {
+   "src_line": 693,
+   "state": "story"
+  },
+  {
+   "src_line": 757,
+   "state": "quiz"
+  },
+  {
+   "src_line": 849,
+   "state": "game_over"
+  },
+  {
+   "src_line": 1013,
+   "state": "game"
+  },
+  {
+   "src_line": 1034,
+   "state": "game_over"
+  },
+  {
+   "src_line": 1039,
+   "state": "special"
+  },
+  {
+   "src_line": 1055,
+   "state": "game_over"
+  },
+  {
+   "src_line": 1063,
+   "state": "story2"
+  },
+  {
+   "src_line": 1069,
+   "state": "game"
+  },
+  {
+   "src_line": 1247,
+   "state": "ending"
+  }
+ ],
+ "states": [
+  "ending",
+  "game",
+  "game_over",
+  "quiz",
+  "special",
+  "start",
+  "story",
+  "story2"
+ ]
+}

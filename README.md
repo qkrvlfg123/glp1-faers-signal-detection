@@ -20,7 +20,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 62개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개 |
+| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 79개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 31개 |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
 - 수치 옆의 **(코드)** 는 이 저장소의 스크립트와 `results/` 의 파일로 확인되는 값,
@@ -119,8 +119,10 @@ STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행�
 [`docs/게임내용.md`](docs/게임내용.md) 2절에 있다.
 
 여섯 중 다섯은 허가사항과 맞고, **한 문항이 어긋난다.** "최대 용량인 2.4mg까지 사용하는 것이 목표이다"
-를 게임은 X 로 채점하지만, 허가사항의 권장 유지 용량이 2.4 mg 주 1회다. 방해물 쪽에서는 구토가
-자발신고 4/4 로 받쳐지는 반면 **탈모는 0/4 이고 임상시험 표에도 없다**(4절·8절).
+를 게임은 X 로 채점하지만, 허가사항(WEGOVY US PI, Revised 1/2026, 2.2절)은 체중 감량 유지 용량을
+"either 2.4 mg (recommended) or 1.7 mg once weekly" 로 적는다. 2.4 mg 가 권장 쪽이다.
+원문 인용과 PDF sha256, 그리고 X 가 성립하도록 고친 문장은 [`docs/게임내용.md`](docs/게임내용.md) 2.2 절에 있다.
+방해물 쪽에서는 구토가 자발신고 4/4 로 받쳐지는 반면 **탈모는 0/4 이고 임상시험 표에도 없다**(4절·8절).
 
 ---
 
@@ -332,11 +334,12 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 | 계산의 정확성 | 손으로 푼 2×2 와 대조, 독립일 때 ROR=PRR=1·IC≈0 | `tests/test_disproportionality.py` 27개 통과 |
 | 난수 혼입 여부 | 난수를 쓰는 자리가 없다(지표는 닫힌형). 해시 시드를 바꿔 재실행 | `PYTHONHASHSEED` 를 424242·0·1·12345·999999 로 바꿔도 결과 동일 (D16) |
 | 카이제곱 p 의 정확성 | 표준 라이브러리 구현을 scipy 와 대조 | 204개 비교, 최대 차이 **4.2e-15** |
-| 테스트가 실제로 잡는지 | 62곳을 일부러 어긋나게 바꿔 FAIL 확인 (세 시험 합) | **62/62 잡힘**, 덮지 못하는 범위는 따로 출력 |
+| 테스트가 실제로 잡는지 | 79곳을 일부러 어긋나게 바꿔 FAIL 확인 (네 시험 합) | **79/79 잡힘**, 덮지 못하는 범위는 따로 출력 |
 | 과민한 검사가 아닌지 | 판정이 바뀌면 안 되는 변경 6가지를 넣어 통과 확인 | **6/6 그대로** (seed 4개, 환경 유래 2개) |
 | 같은 환경에서 두 번 돌린 결과 | 캐시만으로 전체 재실행 후 sha256 비교 | 결과 파일 14개 **바이트 일치** |
 | 다른 환경에서 돌린 결과 | 커밋된 산출물과 값 단위 대조 (Windows·3.14 → ubuntu·3.12) | **21,601개 그대로 일치**, 73개는 상대오차 ≤ 4.3e-16, 환경 유래 2자리 (7절) |
 | 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 198개 전부 일치 |
+| 게임 내용의 출처 | 실행 파일에서 뽑은 출처 파일과 문서·순서도를 대조 | **31개 전부 일치** (`src/verify_gameflow.py`), 역방향 17/17 잡힘 |
 
 역방향 시험(`tests/selftest_mutations.py`)은 ROR 식에 1.01 을 곱하거나, 결과 CSV 의 값을 바꾸거나,
 캐시 파일 하나를 지우거나, README 의 ROR 숫자를 바꾸는 등 24가지를 시도해 모두 FAIL 로 잡히는지 확인한다.
@@ -422,7 +425,12 @@ python -I tests/selftest_mutations.py          # 역방향 시험 24개 + 판정
 python src/validate_mh.py                      # 합산식 검산 M1~M5 (numpy·scipy 필요, -I 없이)
 python -I src/check_rerun.py                   # 같은 환경에서 재실행 바이트 일치
 python src/check_portable.py                   # 다른 환경에서 값 일치 (git 저장소 필요)
+python src/verify_gameflow.py                  # 게임 출처·문서·순서도 대조 31개 (-I 없이)
+python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 17개 (-I 없이)
 ```
+
+마지막 둘만 `-I` 를 붙이지 않는다. `-I` 는 사용자 site-packages 를 무시해 matplotlib 을
+찾지 못하고, 그러면 순서도 쪽 대조 13개가 건너뛰어진다.
 
 ### 환경이 다르면 어디까지 같은지
 
@@ -615,14 +623,15 @@ statsmodels 를 쓸 수 없어 **참값을 넣고 만든 자료에서 그 값이
 SPEC.md                         수집 전에 정한 목표·규칙·판정 기준 (1단계)
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
-DECISIONS.md                    판단 기록 25건 (버린 대안 포함)
+SPEC_게임.md                     실행 파일 복원·대조 규칙 (4단계, 뒤늦게 쓴 기록 포함)
+DECISIONS.md                    판단 기록 30건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획
   데이터점검.md                  원자료 점검 (식별 필드, 결측, 신고 구성)
   출처대조.md                    STEP 1 표 3 을 논문과 대조한 기록
   퀴즈문항.md                    문항 6개·정답·근거 (생성물, 손으로 고치지 않음)
-  트러블슈팅.md                  막혔던 지점 16가지와 조치
+  트러블슈팅.md                  막혔던 지점 23가지와 조치
 src/
   config.py                     약물·이상반응군·임계값 정의 (유일한 출처)
   openfda_client.py             API 호출, 응답 캐시, 404=0건 처리
@@ -631,11 +640,13 @@ src/
   analyze.py                    신호 판정·민감도 비교 → results/*.json|csv
   data_checks.py                신고 구성 점검 → results/data_checks.json
   make_figures.py               그림 7장
-  make_figure_gameflow.py       게임 상태 전이 순서도 (fig10, 입력은 스크립트 안의 좌표)
+  make_figure_gameflow.py       게임 상태 전이 순서도 (fig10, 노드·간선은 스크립트 안의 자료)
   check_rerun.py                같은 환경 재실행 바이트 일치 (해시 시드를 바꿔 재실행)
   check_portable.py             다른 환경 값 일치 (커밋된 산출물과 값 단위 대조)
   build_step1_source.py         논문 PDF 에서 표 3 을 읽어 data/sources/ 작성
   verify_step1.py               저장된 표를 같은 PDF 로 재대조
+  build_gameflow_source.py      실행 파일에서 상수·정답·상태를 뽑아 data/sources/ 작성
+  verify_gameflow.py            출처 파일 vs docs/게임내용.md vs 순서도 대조 (CI 에서 매번)
   quiz_config.py                문항 문장과 판정 규칙 (정답은 없다)
   make_quiz_items.py            정답 산출 + 금지 표현 검사 → results/quiz_items.*
   mantel_haenszel.py            층 합산·RBG 구간·Breslow-Day (표준 라이브러리만)
@@ -651,9 +662,11 @@ tests/
   selftest_quiz_mutations.py    위 테스트의 역방향 시험 20개
   test_strata.py                층 합산·검산·실패 기록 테스트 18개
   selftest_strata_mutations.py  위 테스트의 역방향 시험 18개 + seed 불변 4개
+  selftest_gameflow_mutations.py 게임 대조의 역방향 시험 17개 + 사본 점검 1개
 data/
   cache/                        openFDA 응답 687개 (질의 문자열·건수·수집시각)
   sources/step1_table3.json     STEP 1 표 3 (수치 + 인용문 + PDF sha256)
+  sources/wegorush_flow.json    게임 상수·퀴즈 정답·상태 대입 (원본 줄 번호 + exe sha256)
 results/                        counts / signals / summary / sensitivity / metadata /
                                 data_checks / quiz_items / strata_* /
                                 mh_validation / comparator_diagnosis

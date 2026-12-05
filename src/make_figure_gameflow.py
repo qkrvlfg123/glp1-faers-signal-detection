@@ -57,6 +57,15 @@ RESTART_Y2 = -4.6       # 배드엔드 쪽
 
 nodes: dict[str, dict] = {}
 
+# 상태 노드와 실행 파일의 state 문자열을 잇는다. data/sources/wegorush_flow.json 과 맞춘다.
+STATE_OF = {
+    "START": "start", "STORY": "story", "GAME": "game", "QUIZ": "quiz",
+    "STORY2": "story2", "SPECIAL": "special", "ENDING": "ending", "OVER": "game_over",
+}
+
+# 그린 간선. 그림을 글자로 읽지 않고 그대로 대조하려고 남긴다 (src/verify_gameflow.py).
+EDGES: list[dict] = []
+
 
 def put(key, kind, x, y, text, w, h):
     nodes[key] = {"kind": kind, "x": x, "y": y, "text": text, "w": w, "h": h}
@@ -137,61 +146,70 @@ def arrow(ax, pts, label=None, seg=0, off=(0.0, 0.0), head=True):
                 bbox=dict(boxstyle="square,pad=0.16", facecolor=SURFACE, edgecolor="none"))
 
 
+def edge(ax, src, dst, pts, label=None, **kw):
+    """뜻이 있는 간선 하나를 그리고 동시에 기록한다. 꾸밈용 선은 arrow 로 그린다."""
+    EDGES.append({"from": src, "to": dst, "label": label})
+    arrow(ax, pts, label=label, **kw)
+
+
 def build(ax):
+    EDGES.clear()
     # --- 도입 ---
-    arrow(ax, [bot("START"), top("STORY")], "키 입력", off=(1.10, 0))
-    arrow(ax, [bot("STORY"), top("GAME")], "4장을 다 넘김", off=(1.70, 0))
+    edge(ax, "START", "STORY", [bot("START"), top("STORY")], "키 입력", off=(1.10, 0))
+    edge(ax, "STORY", "GAME", [bot("STORY"), top("GAME")], "4장을 다 넘김", off=(1.70, 0))
 
     # --- 레이싱: 충돌 판정 ---
-    arrow(ax, [bot("GAME"), top("HIT")])
-    arrow(ax, [right("HIT"), left("HITDMG")], "Y", off=(0, 0.26))
-    arrow(ax, [bot("HITDMG"), top("DEAD")])
-    arrow(ax, [bot("HIT"), top("TIMER")], "N", off=(0.32, 0))
-    arrow(ax, [left("DEAD"), right("TIMER")], "N", off=(0, 0.26))
+    edge(ax, "GAME", "HIT", [bot("GAME"), top("HIT")])
+    edge(ax, "HIT", "HITDMG", [right("HIT"), left("HITDMG")], "Y", off=(0, 0.26))
+    edge(ax, "HITDMG", "DEAD", [bot("HITDMG"), top("DEAD")])
+    edge(ax, "HIT", "TIMER", [bot("HIT"), top("TIMER")], "N", off=(0.32, 0))
+    edge(ax, "DEAD", "TIMER", [left("DEAD"), right("TIMER")], "N", off=(0, 0.26))
 
     # --- 퀴즈 시각 판정 ---
-    arrow(ax, [bot("TIMER"), top("QUIZ")], "Y", off=(0.32, 0))
-    arrow(ax, [left("TIMER"), (BACK1, nodes["TIMER"]["y"]),
-               (BACK1, nodes["GAME"]["y"]), left("GAME")], "N", off=(0, 0.26))
+    edge(ax, "TIMER", "QUIZ", [bot("TIMER"), top("QUIZ")], "Y", off=(0.32, 0))
+    edge(ax, "TIMER", "GAME", [left("TIMER"), (BACK1, nodes["TIMER"]["y"]),
+                               (BACK1, nodes["GAME"]["y"]), left("GAME")], "N", off=(0, 0.26))
 
     # --- 채점 ---
-    arrow(ax, [bot("QUIZ"), top("ANS")])
-    arrow(ax, [left("ANS"), right("OK")], "Y", off=(0, 0.26))
-    arrow(ax, [right("ANS"), left("NG")], "N", off=(0, 0.26))
-    arrow(ax, [bot("OK"), (nodes["OK"]["x"], MERGE_Y), (M, MERGE_Y), top("DEAD2")])
-    arrow(ax, [bot("NG"), (nodes["NG"]["x"], MERGE_Y), (M, MERGE_Y)], head=False)
+    edge(ax, "QUIZ", "ANS", [bot("QUIZ"), top("ANS")])
+    edge(ax, "ANS", "OK", [left("ANS"), right("OK")], "Y", off=(0, 0.26))
+    edge(ax, "ANS", "NG", [right("ANS"), left("NG")], "N", off=(0, 0.26))
+    edge(ax, "OK", "DEAD2", [bot("OK"), (nodes["OK"]["x"], MERGE_Y), (M, MERGE_Y), top("DEAD2")])
+    edge(ax, "NG", "DEAD2", [bot("NG"), (nodes["NG"]["x"], MERGE_Y), (M, MERGE_Y)], head=False)
 
     # --- 생명 소진 ---
-    arrow(ax, [bot("DEAD2"), top("LAST")], "N", off=(0.32, 0))
+    edge(ax, "DEAD2", "LAST", [bot("DEAD2"), top("LAST")], "N", off=(0.32, 0))
 
     # --- 마지막 문항 여부 ---
-    arrow(ax, [right("LAST"), left("PASS")], "Y", off=(0, 0.26))
-    arrow(ax, [left("LAST"), right("MID")], "N", off=(0, 0.26))
+    edge(ax, "LAST", "PASS", [right("LAST"), left("PASS")], "Y", off=(0, 0.26))
+    edge(ax, "LAST", "MID", [left("LAST"), right("MID")], "N", off=(0, 0.26))
 
     # --- 통과 판정 ---
-    arrow(ax, [bot("PASS"), top("SPECIAL")], "Y", off=(0.32, 0))
-    arrow(ax, [bot("SPECIAL"), top("ENDING")], "4단계 연출 끝", off=(-1.75, 0))
+    edge(ax, "PASS", "SPECIAL", [bot("PASS"), top("SPECIAL")], "Y", off=(0.32, 0))
+    edge(ax, "SPECIAL", "ENDING", [bot("SPECIAL"), top("ENDING")], "4단계 연출 끝", off=(-1.75, 0))
 
     # --- game_over 로 모이는 세 갈래. 오른쪽 세로 선 하나로 합친다 ---
-    arrow(ax, [right("DEAD"), (RAIL, nodes["DEAD"]["y"])], "Y", off=(0, 0.26), head=False)
-    arrow(ax, [right("DEAD2"), (RAIL, nodes["DEAD2"]["y"])], "Y", off=(0, 0.26), head=False)
-    arrow(ax, [right("PASS"), (RAIL, nodes["PASS"]["y"])], "N", off=(0, 0.26), head=False)
+    edge(ax, "DEAD", "OVER", [right("DEAD"), (RAIL, nodes["DEAD"]["y"])], "Y", off=(0, 0.26), head=False)
+    edge(ax, "DEAD2", "OVER", [right("DEAD2"), (RAIL, nodes["DEAD2"]["y"])], "Y", off=(0, 0.26), head=False)
+    edge(ax, "PASS", "OVER", [right("PASS"), (RAIL, nodes["PASS"]["y"])], "N", off=(0, 0.26), head=False)
     arrow(ax, [(RAIL, nodes["DEAD"]["y"]), top("OVER")])
 
     # --- 중간 이야기 ---
-    arrow(ax, [bot("MID"), top("STORY2")], "Y", off=(0.32, 0))
-    arrow(ax, [left("MID"), (BACK2, nodes["MID"]["y"]),
-               (BACK2, nodes["GAME"]["y"] - 0.36),
-               (left("GAME")[0], nodes["GAME"]["y"] - 0.36)], "N", off=(0, 0.26))
-    arrow(ax, [left("STORY2"), (BACK3, nodes["STORY2"]["y"]),
-               (BACK3, nodes["GAME"]["y"] + 0.36),
-               (left("GAME")[0], nodes["GAME"]["y"] + 0.36)], "2장을 다 넘김", off=(0, 0.28))
+    edge(ax, "MID", "STORY2", [bot("MID"), top("STORY2")], "Y", off=(0.32, 0))
+    edge(ax, "MID", "GAME", [left("MID"), (BACK2, nodes["MID"]["y"]),
+                             (BACK2, nodes["GAME"]["y"] - 0.36),
+                             (left("GAME")[0], nodes["GAME"]["y"] - 0.36)], "N", off=(0, 0.26))
+    edge(ax, "STORY2", "GAME", [left("STORY2"), (BACK3, nodes["STORY2"]["y"]),
+                                (BACK3, nodes["GAME"]["y"] + 0.36),
+                                (left("GAME")[0], nodes["GAME"]["y"] + 0.36)], "2장을 다 넘김", off=(0, 0.28))
 
     # --- 다시 시작. 두 끝이 같은 세로 선으로 모인다 ---
-    arrow(ax, [bot("ENDING"), (nodes["ENDING"]["x"], RESTART_Y), (RESTART, RESTART_Y)],
-          "3장을 다 넘김", seg=1, off=(0, 0.28), head=False)
-    arrow(ax, [bot("OVER"), (RAIL, RESTART_Y2), (RESTART, RESTART_Y2), (RESTART, RESTART_Y)],
-          "3장을 다 넘김", seg=1, off=(0, -0.32), head=False)
+    edge(ax, "ENDING", "START",
+         [bot("ENDING"), (nodes["ENDING"]["x"], RESTART_Y), (RESTART, RESTART_Y)],
+         "3장을 다 넘김", seg=1, off=(0, 0.28), head=False)
+    edge(ax, "OVER", "START",
+         [bot("OVER"), (RAIL, RESTART_Y2), (RESTART, RESTART_Y2), (RESTART, RESTART_Y)],
+         "3장을 다 넘김", seg=1, off=(0, -0.32), head=False)
     arrow(ax, [(RESTART, RESTART_Y), (RESTART, nodes["START"]["y"]), left("START")])
 
 

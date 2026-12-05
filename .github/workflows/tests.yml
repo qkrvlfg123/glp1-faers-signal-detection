@@ -24,8 +24,11 @@ jobs:
       # 중간에 설치하면 앞 단계 산출물은 scipy 없이, 뒤의 재실행 비교는 scipy 와 함께
       # 만들어져 metadata.json 의 crosscheck_chi2_p_vs_scipy 가 달라진다
       # (docs/트러블슈팅.md 18번). 재실행 비교는 같은 환경에서만 뜻이 있다.
-      - name: 검산용 패키지 (numpy·scipy)
-        run: python -m pip install --quiet numpy==2.5.0 scipy==1.18.0
+      # matplotlib 은 그림을 그리려는 것이 아니다. src/verify_gameflow.py 가
+      # src/make_figure_gameflow.py 를 불러와 노드·간선을 그대로 읽는 데 필요하다.
+      # 없으면 그 대조가 조용히 건너뛰어진다. 건너뛴 대조는 없는 것과 같다.
+      - name: 검산·대조용 패키지 (numpy·scipy·matplotlib)
+        run: python -m pip install --quiet numpy==2.5.0 scipy==1.18.0 matplotlib==3.11.1
       - name: 캐시만으로 분석 재생성 (네트워크 없음)
         run: |
           python -I src/fetch_counts.py --offline
@@ -59,3 +62,10 @@ jobs:
         run: python -I tests/selftest_quiz_mutations.py
       - name: 역방향 시험 (층화 보정)
         run: python -I tests/selftest_strata_mutations.py
+      # 이 둘만 -I 없이 돈다. -I 는 사용자 site-packages 를 무시해 matplotlib 을
+      # 못 찾고, 그러면 그림 쪽 대조 13개가 조용히 건너뛰어진다
+      # (docs/트러블슈팅.md 23번). 건너뛴 대조는 없는 것과 같다.
+      - name: 게임 대조 (실행 파일 출처 vs 문서 vs 순서도)
+        run: python src/verify_gameflow.py
+      - name: 역방향 시험 (게임 대조)
+        run: python tests/selftest_gameflow_mutations.py
