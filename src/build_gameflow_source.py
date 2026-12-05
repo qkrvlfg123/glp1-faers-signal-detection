@@ -242,8 +242,11 @@ def main() -> int:
         "assets_in_code": found["assets_in_code"],
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    # newline 을 LF 로 고정한다. 윈도의 기본값은 CRLF 라, 같은 실행 파일로 다시 만들어도
+    # 줄바꿈만 달라진다. .gitattributes 가 LF 로 정규화해 git 은 조용하지만, 파일 자체의
+    # sha256 은 달라져 "같은 입력이면 같은 바이트" 가 깨진다. sort_keys 도 같은 이유다.
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
-                   encoding="utf-8")
+                   encoding="utf-8", newline="\n")
     print(f"썼다: {OUT.relative_to(ROOT)}")
     print(f"  상수 {len(found['constants'])}개, 퀴즈 {len(found['quiz'])}개, "
           f"state 대입 {len(found['state_assignments'])}곳, "
