@@ -12,8 +12,10 @@
   "quiz2": [
    "us:escalation_start",
    "us:maintenance",
+   "us:max_hd",
    "kr:maintenance",
-   "kr:escalation"
+   "kr:escalation",
+   "kr:max"
   ],
   "quiz3": [
    "us:indication",
@@ -147,16 +149,32 @@
    "high-fat",
    "high fat"
   ],
-  "document": "WEGOVY (semaglutide) injection and tablets, US Prescribing Information",
-  "downloaded_from": "accessdata.fda.gov/drugsatfda_docs/label/2026/215256s030lbl.pdf",
+  "accessed": "2026-12-06",
+  "document": "WEGOVY (semaglutide) injection and tablets — FDA Structured Product Labeling",
+  "effective_time": "20260618",
+  "history_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ee06186f-2aa3-4990-a760-757579d8f77b/history.json",
+  "labeler": "Novo Nordisk Pharmaceuticals",
+  "prior_version": {
+   "bytes": 1387140,
+   "changed": {
+    "adjunct": "글머리 대문자가 소문자로 바뀌었다 (뜻은 같다)",
+    "comorbid": "글머리 대문자가 소문자로 바뀌었다 (뜻은 같다)",
+    "maintenance": "성인 체중 감량 조항이 심혈관 위험 감소 조항과 갈라지고 문장이 다시 쓰였다",
+    "max_hd": "없던 조항이 생겼다 — 7.2 mg(WEGOVY HD)까지 증량"
+   },
+   "document": "WEGOVY US PI (PDF), Revised 1/2026, Reference ID 5736871, 56쪽",
+   "sha256": "80c398a0f300612012e60126d3dc82204bf38f22d0dc54c38662a1932e4ada66",
+   "url": "accessdata.fda.gov/drugsatfda_docs/label/2026/215256s030lbl.pdf",
+   "used_until": "2026-12-05"
+  },
   "quotes": {
    "adjunct": {
-    "quote": "To reduce excess body weight and maintain weight reduction long term in:",
+    "quote": "to reduce excess body weight and maintain weight reduction long term in:",
     "section": "1 INDICATIONS AND USAGE",
     "supports": "식이·운동과 **함께** 쓰는 약이다 (단독 요법이 아니다)"
    },
    "comorbid": {
-    "quote": "Adults with overweight in the presence of at least one weight-related comorbid condition.",
+    "quote": "adults with overweight in the presence of at least one weight-related comorbid condition.",
     "section": "1 INDICATIONS AND USAGE",
     "supports": "과체중은 동반질환이 있을 때만 적응증이다. **효능효과 조항에 BMI 수치는 없다**"
    },
@@ -176,9 +194,14 @@
     "supports": "적응증은 체중 관련 상태에 한정된다. 미용 목적은 그 밖이다"
    },
    "maintenance": {
-    "quote": "The maintenance dosage of WEGOVY injection for weight reduction in adults and pediatric patients aged 12 years and older is either 2.4 mg (recommended) or 1.7 mg once weekly.",
-    "section": "2.2 Recommended Dosage for WEGOVY Injection",
+    "quote": "The maintenance dosage of WEGOVY for weight reduction in adults is either 1.7 mg or 2.4 mg (recommended) injected subcutaneously once weekly.",
+    "section": "2.2 Recommended Dosage for WEGOVY Injection — Weight Reduction in Adults",
     "supports": "권장 유지 용량은 2.4 mg 이다. 1.7 mg 도 유지 용량으로 인정된다"
+   },
+   "max_hd": {
+    "quote": "the dosage may be increased to a maximum dosage of 7.2 mg subcutaneously once weekly",
+    "section": "2.2 Recommended Dosage for WEGOVY Injection — Weight Reduction in Adults",
+    "supports": "미국 06/2026 판에서 상한은 7.2 mg 이다. 2.4 mg 은 권장 유지 용량이지 상한이 아니다"
    },
    "oral_wait30": {
     "quote": "After taking a WEGOVY tablet, wait at least 30 minutes before eating food, drinking beverages or taking other oral medications",
@@ -197,9 +220,11 @@
    }
   },
   "read_by": "machine",
-  "revised": "1/2026",
-  "source_pdf_bytes": 1503591,
-  "source_pdf_sha256": "80c398a0f300612012e60126d3dc82204bf38f22d0dc54c38662a1932e4ada66",
+  "revised": "06/2026",
+  "setid": "ee06186f-2aa3-4990-a760-757579d8f77b",
+  "source_bytes": 943681,
+  "source_sha256": "2f2c51a1fdf57a3a2459f340abfbe1e0283e5c8849d3a844db8c28ede302f6b3",
+  "spl_version": "19",
   "table1_escalation": [
    {
     "dose": "0.25 mg",
@@ -219,7 +244,8 @@
    }
   ],
   "term_counts": {
-   "alcohol": 5
-  }
+   "alcohol": 11
+  },
+  "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ee06186f-2aa3-4990-a760-757579d8f77b.xml"
  }
 }

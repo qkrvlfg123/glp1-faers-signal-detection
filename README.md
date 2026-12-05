@@ -23,7 +23,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 91개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 46개 |
+| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 92개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 47개 |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
 - 수치 옆의 **(코드)** 는 이 저장소의 스크립트와 `results/` 의 파일로 확인되는 값,
@@ -122,7 +122,7 @@ STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행�
 [`docs/게임내용.md`](docs/게임내용.md) 2절에 있다.
 
 여섯 중 다섯은 허가사항과 맞고, **한 문항이 어긋난다.** "최대 용량인 2.4mg까지 사용하는 것이 목표이다"
-를 게임은 X 로 채점하지만, 허가사항(WEGOVY US PI, Revised 1/2026, 2.2절)은 체중 감량 유지 용량을
+를 게임은 X 로 채점하지만, 허가사항(미국 SPL 19판 2.2절·한국 용법용량)은 체중 감량 유지 용량을
 "either 2.4 mg (recommended) or 1.7 mg once weekly" 로 적는다. 2.4 mg 가 권장 쪽이다.
 원문 인용과 PDF sha256 은 [`docs/게임내용.md`](docs/게임내용.md) 2.2 절에 있고,
 주장 하나하나가 어느 자료의 어느 자리에서 왔고 그 자료를 어떻게 다듬었는지는
@@ -342,13 +342,14 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 | 계산의 정확성 | 손으로 푼 2×2 와 대조, 독립일 때 ROR=PRR=1·IC≈0 | `tests/test_disproportionality.py` 27개 통과 |
 | 난수 혼입 여부 | 난수를 쓰는 자리가 없다(지표는 닫힌형). 해시 시드를 바꿔 재실행 | `PYTHONHASHSEED` 를 424242·0·1·12345·999999 로 바꿔도 결과 동일 (D16) |
 | 카이제곱 p 의 정확성 | 표준 라이브러리 구현을 scipy 와 대조 | 204개 비교, 최대 차이 **4.2e-15** |
-| 테스트가 실제로 잡는지 | 91곳을 일부러 어긋나게 바꿔 FAIL 확인 (네 시험 합) | **91/91 잡힘**, 덮지 못하는 범위는 따로 출력 |
+| 테스트가 실제로 잡는지 | 92곳을 일부러 어긋나게 바꿔 FAIL 확인 (네 시험 합) | **92/92 잡힘**, 덮지 못하는 범위는 따로 출력 |
 | 과민한 검사가 아닌지 | 판정이 바뀌면 안 되는 변경 6가지를 넣어 통과 확인 | **6/6 그대로** (seed 4개, 환경 유래 2개) |
 | 같은 환경에서 두 번 돌린 결과 | 캐시만으로 전체 재실행 후 sha256 비교 | 결과 파일 14개 **바이트 일치** |
 | 다른 환경에서 돌린 결과 | 커밋된 산출물과 값 단위 대조 (Windows·3.14 → ubuntu·3.12) | **21,601개 그대로 일치**, 73개는 상대오차 ≤ 4.3e-16, 환경 유래 2자리 (7절) |
 | 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 198개 전부 일치 |
-| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **46개 전부 일치** (`src/verify_gameflow.py`), 역방향 29/29 잡힘 |
-| 허가사항 인용의 정확성 | 저장한 인용문 17개가 원문 안에 글자 그대로 있는지 | **17/17 그대로** (미국 9 · 한국 8) + 증량 표 9줄, 개정일 1/2026 (`src/verify_label.py`) |
+| 문서 문체 | 의문형 종결과 용언 명사형 종결을 기계가 본다 | **걸린 줄 없음** (`tests/check_style.py`), 역방향 14/14 (잡아야 할 6개 + 잡으면 안 되는 8개) |
+| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **47개 전부 일치** (`src/verify_gameflow.py`), 역방향 30/30 잡힘 |
+| 허가사항 인용의 정확성 | 저장한 인용문 18개가 원문 안에 글자 그대로 있는지 | **18/18 그대로** (미국 10 · 한국 8) + 증량 표 9줄, 미국 SPL 19판·개정 06/2026 (`src/verify_label.py`) |
 | 허가사항에 **없다**는 주장 | `caffeine`·`smoking`·`tobacco`·`nicotine`·`high-fat` 이 전문에 0회인지 | **6개 전부 0회**, `alcohol` 5회는 전부 MASH·알코올 솜 (`src/verify_label.py`) |
 | 고친 게임이 의도한 곳만 달라졌는지 | 원본과 고친 실행 파일을 다시 읽어 대조 | **13개 전부 맞음**, 바뀐 항목 179개 중 2개, 역방향 4/4 잡힘 |
 
@@ -373,31 +374,62 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
    시험 표를 따로 근거로 써야 하고, 그 수치도 시험 참여자 기준이라 실사용에 그대로 옮길 수 없다.
 3. **유명세가 신고를 끌어올린다.** 언론·소송·SNS 로 주목받은 약은 같은 사건도 더 많이 신고된다
    (notoriety bias, Weber effect). 4.5절의 음성 대조 상승이 그 흔적이다.
+   세마글루타이드는 이 편향이 특히 문제가 되는 약으로 문헌에 거듭 지적된다. 공황발작 신호를
+   다룬 연구는 규제기관 발표(2023년 7월) 전에는 신호가 없었고 그 뒤 급격히 올라갔다고 보고했고
+   (Melamed 외, 2026), 임신 결과 연구는 체중 관리 용도의 빠른 확산과 광범위한 언론 보도가
+   신고를 자극했을 것이라고 적었다 (2025).
 4. **신고 환경이 약마다 다르다.** 소비자 신고 비중 58~91%, 중대 신고 비중 18~54%, 중복 표시 6~75%.
    ROR 차이의 일부는 약이 아니라 이 차이에서 온다.
 5. **같은 환자의 후속 보고를 묶을 수 없다.** 공개 데이터에 환자 식별자가 없다.
-6. **경쟁 편향(competition bias).** 비교군이 FAERS 전체라, 어떤 약에 신고가 몰리면 다른 조합의 ROR 이 내려간다.
+6. **경쟁 편향·차폐(competition bias, masking).** 비교군이 FAERS 전체라, 어떤 약에 신고가
+   몰리면 다른 조합의 ROR 이 내려간다. 차폐 정도를 재는 지표(masking ratio)와 보정 방법이
+   문헌에 있으나 (Comin 외, 2016) **이 저장소는 어느 것도 적용하지 않았다.** 불균형분석의
+   편향을 정리한 2025년 종설은 이 방법이 신호 탐지에서 결정적이 아니라 보조적 역할이라고 적는다.
+7. **집단 수준으로 주목이 번진다.** 한 약이 주목받으면 같은 계열의 비교 약물 신고도 뒤따라
+   오른다. GLP-1 계열에서 2024년 중반 이후 터제파타이드·리라글루타이드 신고가 함께 오른 양상이
+   보고되었다. 이 저장소는 네 약을 서로 비교하는데, 그 비교가 이 파급으로 약해진다.
+8. **적응증을 보정하면 신호가 줄어든다.** 이 저장소의 비교군은 "그 약이 없는 모든 신고" 이고
+   보정이 없다. 같은 자료로 나이·성별·적응증을 보정한 연구에서는 보정 전 세마글루타이드 신호가
+   보정 뒤 유의하지 않게 줄었다 (Melamed 외, 2026). 10번과 같은 한계이고, 그 크기가 작지 않다.
+9. **중복 신고 처리가 결론을 바꾼다.** 중복 표시를 지우지 않기로 했는데([데이터점검](docs/데이터점검.md) 8절),
+   GLP-1 계열 FAERS 를 2021\~2024년 구간에서 중복 군집 처리와 함께 분석한 연구는 그 처리가
+   **어느 신호가 믿을 만한지를 실제로 바꿨다**고 보고했다 (2025). 이 저장소의 선택은 보수적인
+   쪽이 아니라 **확인되지 않은 쪽**이다.
 
 **이 분석의 선택에서 오는 한계**
 
-7. **조합 56개를 한 번에 훑었다.** 다중비교 보정을 하지 않았으므로([D7](DECISIONS.md)),
+10. **조합 56개를 한 번에 훑었다.** 다중비교 보정을 하지 않았으므로([D7](DECISIONS.md)),
    개별 신호 하나를 "발견"으로 읽으면 안 된다. 여러 약·여러 지표에서 같은 방향으로 나타나는 양상만 의미가 있다.
-8. **이상반응군을 묶는 기준이 판단이다.** 어떤 PT 를 넣고 빼는지에 따라 ROR 이 움직인다.
+11. **이상반응군을 묶는 기준이 판단이다.** 어떤 PT 를 넣고 빼는지에 따라 ROR 이 움직인다.
    묶은 목록을 전부 공개해 두었으나, 묶음 자체가 옳다는 보장은 없다.
-9. **기간 제한 분석의 기준일(2023-01-01)이 임의다.** 선을 바꾸면 결과가 바뀐다. 그래서 결론에 쓰지 않았다.
-10. **적응증·용량·병용약으로 층화하지 못했다.** 당뇨 치료용과 비만 치료용을 구분하지 못한다.
+12. **기간 제한 분석의 기준일(2023-01-01)이 임의다.** 선을 바꾸면 결과가 바뀐다. 그래서 결론에 쓰지 않았다.
+13. **적응증·용량·병용약으로 층화하지 못했다.** 당뇨 치료용과 비만 치료용을 구분하지 못한다.
     기획서의 관심사는 비만 치료용(위고비)인데, 세마글루타이드 신고에는 Ozempic·Rybelsus 가 함께 들어 있다.
-11. **`OFF LABEL USE` 는 오남용의 측정값이 아니다.** 신고자가 그렇게 적은 비율일 뿐이다([D14](DECISIONS.md)).
-12. **DB 갱신일(2026-10-28) 시점의 단면이다.** 나중에 다시 받으면 수치가 달라진다.
+14. **`OFF LABEL USE` 는 오남용의 측정값이 아니다.** 신고자가 그렇게 적은 비율일 뿐이다([D14](DECISIONS.md)).
+15. **DB 갱신일(2026-10-28) 시점의 단면이다.** 나중에 다시 받으면 수치가 달라진다.
     그래서 응답 캐시를 저장소에 함께 두었다.
-13. **시기 교란을 보정하지 못했다.** 9절에 적은 대로 시기 층화와 신고자 유형 층화를
+16. **시기 교란을 보정하지 못했다.** 9절에 적은 대로 시기 층화와 신고자 유형 층화를
     모두 시도했고, 둘 다 음성 대조를 1 에서 더 멀어지게 만들어 쓰지 않았다.
     1단계 수치는 보정되지 않은 전체 기간 값이고, 음성 대조가 1 근처라는 사실은
     교란이 없다는 뜻도 상쇄된 것이라는 뜻도 될 수 있어 구분이 안 된다.
     해결하려면 신고 연도별 FAERS 전체 구성을 분모에 반영하는 방식이 필요한데,
     공개 API 의 집계 응답으로는 층별 2×2 를 안정적으로 만들 수 없었다.
 
+17. **MedDRA 판에 기댄다.** PT 이름은 MedDRA 판마다 바뀌고, openFDA 는 어느 판으로 부호화된
+    신고인지 알려 주지 않는다. 설정한 PT 27개가 모두 0건이 아님은 확인했으나([데이터점검](docs/데이터점검.md) 3절),
+    과거 신고가 다른 이름으로 부호화되어 빠졌을 가능성은 확인할 수 없다.
+18. **판정이 허가사항의 판에 걸려 있다.** 게임 문항 판정은 허가사항을 근거로 하는데 그 문서가
+    바뀐다. 실제로 미국 허가사항은 2026년 6월에 개정되어 **상한이 2.4 mg 에서 7.2 mg 으로**
+    올라갔다. 처음 판정에 쓴 1/2026 판은 반년 만에 지난 판이 되었다([D36](DECISIONS.md)).
+    그래서 판 번호·발효일·sha256 을 출처 파일에 박고, 앞서 쓴 판에서 달라진 자리를 함께 적는다.
+19. **공개 API 가 최신 라벨을 주지 않는다.** openFDA 라벨 엔드포인트에서 WEGOVY 를 조회하면
+    2024년 4월 판(SPL 6판, 재포장업체 기재)이 나온다. 2026년 12월 현재판은 19판이다.
+    같은 기관의 API 끼리도 갱신 속도가 다르다는 뜻이라, 라벨은 DailyMed 의 품목 주소(setid)에서
+    직접 받는다.
+
 **하지 않은 것** — 인과 추론, 발생률 추정, 약물 간 안전성 순위, 임상 권고.
+차폐 보정, 적극 비교군(active comparator) 분석, 중복 군집 제거, 다중비교 보정도 하지 않았다.
+위 6\~9번이 그 결과다.
 
 ---
 
@@ -436,9 +468,11 @@ python -I tests/selftest_mutations.py          # 역방향 시험 24개 + 판정
 python src/validate_mh.py                      # 합산식 검산 M1~M5 (numpy·scipy 필요, -I 없이)
 python -I src/check_rerun.py                   # 같은 환경에서 재실행 바이트 일치
 python src/check_portable.py                   # 다른 환경에서 값 일치 (git 저장소 필요)
-python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 46개 (-I 없이)
-python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 29개 (-I 없이)
-python -I src/verify_label.py <미국 PI PDF> <한국 조항 xml 폴더>   # 인용문 17개 재대조 (원문 필요)
+python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 47개 (-I 없이)
+python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 30개 (-I 없이)
+python -I tests/check_style.py                 # 문서·주석 문체 검사
+python -I tests/check_style.py --selftest      # 그 검사의 역방향 시험 14개
+python -I src/verify_label.py <미국 SPL xml> <한국 조항 xml 폴더>   # 인용문 18개 재대조 (원문 필요)
 
 # 5) 게임 고치기 — 실행 파일과 파이썬 3.10 이 있을 때만 (저장소에 실행 파일은 없다)
 py -3.10 src/patch_game.py          <원본 exe> <결과 exe>
@@ -640,7 +674,7 @@ SPEC.md                         수집 전에 정한 목표·규칙·판정 기�
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
 SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 35건 (버린 대안 포함)
+DECISIONS.md                    판단 기록 36건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획·고친 기록
@@ -649,7 +683,7 @@ docs/
   데이터점검.md                  원자료 점검 (식별 필드, 결측, 신고 구성)
   출처대조.md                    STEP 1 표 3 을 논문과 대조한 기록
   퀴즈문항.md                    문항 6개·정답·근거 (생성물, 손으로 고치지 않음)
-  트러블슈팅.md                  막혔던 지점 29가지와 조치
+  트러블슈팅.md                  막혔던 지점 30가지와 조치
 src/
   config.py                     약물·이상반응군·임계값 정의 (유일한 출처)
   openfda_client.py             API 호출, 응답 캐시, 404=0건 처리
@@ -665,6 +699,7 @@ src/
   verify_step1.py               저장된 표를 같은 PDF 로 재대조
   build_gameflow_source.py      실행 파일에서 상수·정답·상태를 뽑아 data/sources/ 작성
   verify_gameflow.py            출처 파일 vs docs/게임내용.md vs 순서도 vs 허가사항 근거 (CI)
+  (tests)check_style.py         문서·주석의 의문형·용언 명사형 종결 검사 (CI)
   build_label_source.py         허가사항 PDF 에서 판정 근거 인용문을 뽑아 data/sources/ 작성
   build_avoidance_source.py     방해물 6종이 기대는 문헌·허가사항 조항과 그 방향을 작성
   verify_label.py               저장된 인용문을 같은 PDF 로 재대조
@@ -690,7 +725,7 @@ data/
   cache/                        openFDA 응답 687개 (질의 문자열·건수·수집시각)
   sources/step1_table3.json     STEP 1 표 3 (수치 + 인용문 + PDF sha256)
   sources/wegorush_flow.json    게임 상수·퀴즈 정답·상태 대입 (원본 줄 번호 + exe sha256)
-  sources/wegovy_label.json     허가사항 인용문 미국 9개·한국 8개 (둘 다 원문 + sha256)
+  sources/wegovy_label.json     허가사항 인용문 미국 10개·한국 8개 (둘 다 원문 + sha256 + 앞 판 기록)
   sources/avoidance_refs.json   방해물 6종 ↔ 문헌 7편·허가사항 조항, 방향(받침/반대/한계)
 results/                        counts / signals / summary / sensitivity / metadata /
                                 data_checks / quiz_items / strata_* /
@@ -732,8 +767,18 @@ README 의 숫자를 고치면 테스트가 FAIL 한다. 문항 쪽은 `tests/te
 - Norén GN, Hopstadius J, Bate A. **Shrinkage observed-to-expected ratios for robust and transparent large-scale pattern discovery.** Stat Methods Med Res. 2013;22(1):57-69.
 - Wilding JPH, Batterham RL, Calanna S, et al. **Once-Weekly Semaglutide in Adults with Overweight or Obesity.** N Engl J Med. 2021;384(11):989-1002. doi:10.1056/NEJMoa2032183 — 8절의 발생률 출처 (표 3)
 - openFDA. **Drug Adverse Event API reference.** https://open.fda.gov/apis/drug/event/
+불균형분석 자체의 편향이다. 6절 한계의 근거다.
+
+- Melamed OC, et al. **Semaglutide and Panic Attacks: Active-Comparator Disproportionality Analysis, Temporal Assessment of Notoriety Bias and Evidence Triangulation in Post-Marketing Pharmacovigilance.** Pharmacoepidemiol Drug Saf. 2026. doi:10.1002/pds.70517 (PMID 42946127) — 명성 편향의 시기 평가, 적응증 보정 전후 비교
+- **Duplicate-Report Clustering and Within-Class Safety Signals for GLP-1 Receptor Agonists: A FAERS Disproportionality Analysis, 2021-2024.** 2025. (PMID 43138018) — 중복 군집 처리가 신호의 신뢰도를 바꾼다
+- Comin C, et al. **A Method for the Minimization of Competition Bias in Signal Detection from Spontaneous Reporting Databases.** Drug Saf. 2016. (PMID 26715499) — 차폐 보정 방법
+- **Disproportionality analysis 의 편향 종설** (차폐·혼란변수·명성 편향·충돌 편향). Drug Saf. 2025. doi:10.1007/s40264-025-01644-4 — 불균형분석은 신호 탐지에서 보조적 역할
+- **Semaglutide Exposure During Pregnancy: Results from the FAERS Database.** Pharmaceuticals. 2025. doi:10.3390/ph19081249 — 언론 보도가 신고를 자극한 사례
+- **Semaglutide and Nonarteritic Anterior Ischemic Optic Neuropathy: Notoriety Bias or True Ocular Toxicity?** medRxiv 2026 (사전공개본) — 계열 수준 명성 파급
+
 - FDA. **Questions and Answers on FDA's Adverse Event Reporting System (FAERS).** https://www.fda.gov/drugs/surveillance/questions-and-answers-fdas-adverse-event-reporting-system-faers
-- FDA. **WEGOVY (semaglutide) injection and tablets, US Prescribing Information.** Revised 1/2026. Reference ID 5736871 — 게임 문항 판정의 허가사항 출처
+- FDA / DailyMed. **WEGOVY (semaglutide) injection and tablets — Structured Product Labeling.** 19판, 개정 06/2026 (발효 2026-06-18), setid `ee06186f-2aa3-4990-a760-757579d8f77b`. https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ee06186f-2aa3-4990-a760-757579d8f77b.xml — 게임 문항 판정의 미국 허가사항 출처 (2026년 12월 현재판)
+- FDA. **WEGOVY (semaglutide) injection and tablets, US Prescribing Information.** Revised 1/2026. Reference ID 5736871 — 2026-12-05 까지 쓴 판 (기록용, `prior_version`)
 - 식품의약품안전처 의약품안전나라. **위고비프리필드펜2.4(세마글루티드) 허가사항 — 효능효과·용법용량.** 노보노디스크제약(주), 품목기준코드 202301384, 허가일 2023-04-27. https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202301384 — 한국 허가사항 1차 출처 (조항 XML, sha256 기록)
 
 게임이 "피해야 할 것" 으로 둔 네 가지(기름진 음식·술·담배·카페인)의 근거다. 발표 자료가 든

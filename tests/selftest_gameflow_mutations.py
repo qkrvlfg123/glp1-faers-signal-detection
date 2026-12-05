@@ -200,7 +200,11 @@ def l_quote_without_section(tmp):
 
 
 def l_sha_zero(tmp):
-    patch_json(tmp, LABEL, lambda o: o["us"].update({"source_pdf_sha256": ""}))
+    patch_json(tmp, LABEL, lambda o: o["us"].update({"source_sha256": ""}))
+
+
+def l_prior_gone(tmp):
+    patch_json(tmp, LABEL, lambda o: o["us"]["prior_version"].update({"changed": {}}))
 
 
 def l_kr_sha_zero(tmp):
@@ -232,7 +236,8 @@ CASES = [
     ("2.1 표가 없는 근거 이름을 댐", l_unknown_id, "근거"),
     ("2.1 표에서 근거 하나를 뺌", l_drop_id, "근거"),
     ("허가사항 인용문에서 조항을 지움", l_quote_without_section, "근거"),
-    ("허가사항 PDF 해시를 비움", l_sha_zero, "근거"),
+    ("허가사항 원문 해시를 비움", l_sha_zero, "근거"),
+    ("앞서 쓴 판의 변경 기록을 지움", l_prior_gone, "근거"),
     ("한국 원문 파일 해시를 비움", l_kr_sha_zero, "근거"),
     ("한국 인용문에서 조항을 지움", l_kr_section_gone, "근거"),
     ("방해물이 없는 문헌 이름을 댐", a_unknown_ref, "방해물"),

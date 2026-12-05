@@ -1,6 +1,6 @@
 """`data/sources/wegovy_label.json` 이 허가사항 PDF 와 같은지 다시 대조한다.
 
-    python src/verify_label.py <WEGOVY US PI 경로.pdf> <의약품안전나라 xml 폴더>
+    python src/verify_label.py <WEGOVY SPL 경로.xml> <의약품안전나라 xml 폴더>
 
 `build_label_source.py` 가 넣은 값을 그대로 믿지 않기 위한 역방향 확인이다.
 `verify_step1.py` 가 논문 PDF 에 대해 하는 일과 같다. 세 가지를 본다.
@@ -36,7 +36,7 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from build_label_source import pdf_text, xml_text            # noqa: E402
+from build_label_source import spl_text, xml_text            # noqa: E402
 
 SRC = ROOT / "data" / "sources" / "wegovy_label.json"
 
@@ -47,7 +47,7 @@ def main() -> int:
         return 2
     pdf, kr_dir = Path(sys.argv[1]), Path(sys.argv[2])
     if not pdf.is_file():
-        print(f"[미달] PDF 가 없다: {pdf}")
+        print(f"[미달] SPL XML 이 없다: {pdf}")
         return 2
     if not SRC.is_file():
         print(f"[미달] 출처 파일이 없다: {SRC.relative_to(ROOT)}")
@@ -59,14 +59,15 @@ def main() -> int:
     sha = hashlib.sha256(raw).hexdigest()
 
     bad: list[str] = []
-    print("## PDF 동일성")
-    same = sha == us["source_pdf_sha256"]
-    print(f"  [{'일치' if same else '불일치'}] sha256 {sha[:16]} / {us['source_pdf_sha256'][:16]}")
+    print(f"## 미국 원문 동일성 (SPL {us['spl_version']}판, 개정 {us['revised']})")
+    same = sha == us["source_sha256"]
+    print(f"  [{'일치' if same else '불일치'}] sha256 {sha[:16]} / {us['source_sha256'][:16]}")
     if not same:
-        print("\n다른 PDF 다. 더 보지 않는다.")
+        print("\n다른 판이다. 더 보지 않는다. 현재판 확인:")
+        print(f"  {us['history_url']}")
         return 1
 
-    text = pdf_text(pdf)
+    text = spl_text(pdf)
 
     print(f"\n## 인용문 {len(us['quotes'])}개")
     for key, item in sorted(us["quotes"].items()):
@@ -133,6 +134,12 @@ def main() -> int:
             print(f"  [{'그대로' if hit else '없다'}] {row['weeks']:10s} {row['dose']}")
             if not hit:
                 bad.append(f"한국 증량 표 {row['weeks']} {row['dose']} 가 원문에 없다")
+
+    print("\n## 앞서 쓴 판 (기록)")
+    pv = us["prior_version"]
+    print(f"  {pv['document']} — {pv['used_until']} 까지 썼다")
+    for k, why in sorted(pv["changed"].items()):
+        print(f"    {k:14s} {why}")
 
     print("\n## 대조하지 못한 것")
     print(f"  {kr['limits']}")

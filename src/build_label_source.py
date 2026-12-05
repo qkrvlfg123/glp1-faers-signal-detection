@@ -1,6 +1,6 @@
 """허가사항에서 게임 문항 판정에 쓴 문장을 뽑아 출처 파일로 저장한다.
 
-    python src/build_label_source.py <WEGOVY US PI 경로.pdf> <의약품안전나라 xml 폴더>
+    python src/build_label_source.py <WEGOVY SPL 경로.xml> <의약품안전나라 xml 폴더>
 
 산출
     data/sources/wegovy_label.json
@@ -14,7 +14,11 @@
 허가사항이고, 미국 허가사항은 1.7 mg 조항처럼 갈리는 자리가 있어 함께 둔다.
 **둘 다 기계가 원문에서 뽑고, 인용문이 원문 안에 그대로 있는지 매번 확인한다.**
 
-    미국  accessdata.fda.gov 의 PI PDF. pypdf 로 글을 뽑는다.
+    미국  DailyMed 가 주는 FDA 구조화 라벨(SPL) XML. 판 번호와 개정일이 파일 안에 있다.
+          처음에는 accessdata.fda.gov 의 PI PDF(개정 1/2026)를 썼다. 2026년 12월에 다시
+          보니 **그 판이 더 이상 현재판이 아니었다** — SPL 19판, 개정 06/2026 이 올라와 있고
+          최대 용량에 7.2 mg 이 생겼다. PDF 는 판이 바뀌면 다른 주소에 올라가 추적이 어렵고,
+          SPL 은 품목마다 주소(setid)가 고정이라 같은 자리에서 현재판을 받을 수 있다(D36).
     한국  식약처 의약품안전나라(nedrug.mfds.go.kr)가 조항별로 주는 XML.
           효능효과 EE, 용법용량 UD. 받는 자리는 아래 KR_URLS 에 적어 두었다.
 
@@ -53,12 +57,14 @@ US_QUOTES = {
     },
     "adjunct": {
         "section": "1 INDICATIONS AND USAGE",
-        "quote": "To reduce excess body weight and maintain weight reduction long term in:",
+        # 06/2026 판에서 글머리 대문자가 소문자로 바뀌었다. 뜻은 같고 글자가 다르다.
+        # 대소문자까지 보기 때문에 이 한 글자로 대조가 실패했다(트러블슈팅 30번).
+        "quote": "to reduce excess body weight and maintain weight reduction long term in:",
         "supports": "식이·운동과 **함께** 쓰는 약이다 (단독 요법이 아니다)",
     },
     "comorbid": {
         "section": "1 INDICATIONS AND USAGE",
-        "quote": "Adults with overweight in the presence of at least one weight-related "
+        "quote": "adults with overweight in the presence of at least one weight-related "
                  "comorbid condition.",
         "supports": "과체중은 동반질환이 있을 때만 적응증이다. **효능효과 조항에 BMI 수치는 없다**",
     },
@@ -75,11 +81,20 @@ US_QUOTES = {
         "supports": "못 견디면 증량을 미룬다 (참고 올리는 약이 아니다)",
     },
     "maintenance": {
-        "section": "2.2 Recommended Dosage for WEGOVY Injection",
-        "quote": "The maintenance dosage of WEGOVY injection for weight reduction in adults and "
-                 "pediatric patients aged 12 years and older is either 2.4 mg (recommended) or "
-                 "1.7 mg once weekly.",
+        "section": "2.2 Recommended Dosage for WEGOVY Injection — Weight Reduction in Adults",
+        "quote": "The maintenance dosage of WEGOVY for weight reduction in adults is either "
+                 "1.7 mg or 2.4 mg (recommended) injected subcutaneously once weekly.",
         "supports": "권장 유지 용량은 2.4 mg 이다. 1.7 mg 도 유지 용량으로 인정된다",
+    },
+    # 06/2026 판에서 새로 생긴 조항. **2.4 mg 이 더 이상 상한이 아니다.**
+    # 2.4 mg 을 4주 이상 견디고 추가 감량이 임상적으로 필요하면 7.2 mg(WEGOVY HD)까지 올린다.
+    # 게임 2번 문항이 "최대 용량인 2.4mg" 이라고 적은 부분이 이 판에서는 사실과 다르다.
+    # 한국 허가사항은 여전히 2.4 mg 이 상한이다 — 나라가 갈린다(D36).
+    "max_hd": {
+        "section": "2.2 Recommended Dosage for WEGOVY Injection — Weight Reduction in Adults",
+        "quote": "the dosage may be increased to a maximum dosage of 7.2 mg subcutaneously "
+                 "once weekly",
+        "supports": "미국 06/2026 판에서 상한은 7.2 mg 이다. 2.4 mg 은 권장 유지 용량이지 상한이 아니다",
     },
     # 경구제(WEGOVY tablets) 복용법. 주사제와 별개다.
     # 카페인 방해물을 조사하다 찾았다. 주사제에는 카페인·흡연 관련 기재가 아예 없고,
@@ -118,7 +133,37 @@ US_ABSENT = ["caffeine", "smoking", "tobacco", "nicotine", "high-fat", "high fat
 # 'alcohol' 은 5번 나오는데 **전부 딴 뜻**이다. MASH 의 옛 이름(nonalcoholic
 # steatohepatitis)과 비알코올성 지방간(NAFLD), 그리고 주사 전에 쓰는 알코올 솜이다.
 # 음주에 관한 주의는 아니다. 낱말이 있다는 것만으로 근거를 삼지 않으려고 횟수를 박아 둔다.
-US_COUNTS = {"alcohol": 5}
+# SPL 에는 환자용 설명서가 함께 들어 있어 같은 문장이 여러 번 나온다. 그래서 11회다.
+US_COUNTS = {"alcohol": 11}
+
+# 받는 자리. 품목마다 setid 가 고정이라 이 주소에서 늘 현재판이 나온다.
+US_SPL = {
+    "document": "WEGOVY (semaglutide) injection and tablets — FDA Structured Product Labeling",
+    "setid": "ee06186f-2aa3-4990-a760-757579d8f77b",
+    "labeler": "Novo Nordisk Pharmaceuticals",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/"
+           "ee06186f-2aa3-4990-a760-757579d8f77b.xml",
+    "history_url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/"
+                   "ee06186f-2aa3-4990-a760-757579d8f77b/history.json",
+    "read_by": "machine",
+    "accessed": "2026-12-06",
+}
+
+# 2026-12-05 까지 이 저장소가 쓴 판. 기록으로 남긴다 — 어느 판을 보고 판정했는지가
+# 판정의 일부이기 때문이다. 아래 세 인용문이 06/2026 판에서 달라졌다.
+US_PRIOR = {
+    "document": "WEGOVY US PI (PDF), Revised 1/2026, Reference ID 5736871, 56쪽",
+    "url": "accessdata.fda.gov/drugsatfda_docs/label/2026/215256s030lbl.pdf",
+    "sha256": "80c398a0f300612012e60126d3dc82204bf38f22d0dc54c38662a1932e4ada66",
+    "bytes": 1387140,
+    "used_until": "2026-12-05",
+    "changed": {
+        "adjunct": "글머리 대문자가 소문자로 바뀌었다 (뜻은 같다)",
+        "comorbid": "글머리 대문자가 소문자로 바뀌었다 (뜻은 같다)",
+        "maintenance": "성인 체중 감량 조항이 심혈관 위험 감소 조항과 갈라지고 문장이 다시 쓰였다",
+        "max_hd": "없던 조항이 생겼다 — 7.2 mg(WEGOVY HD)까지 증량",
+    },
+}
 
 # --- 한국 허가사항 (식약처 원문에서 기계가 뽑는다) -----------------------------
 # 받는 자리. 조항별로 PDF·XML·HTML 을 주는데 XML 을 쓴다. 조항 제목이 태그로 들어 있어
@@ -210,7 +255,8 @@ KR_META = {
 CLAIM_MAP = {
     "quiz1": ["us:indication", "us:comorbid", "us:prescription",
               "kr:indication_bmi", "kr:indication_comorbid", "kr:indication_cv"],
-    "quiz2": ["us:escalation_start", "us:maintenance", "kr:maintenance", "kr:escalation"],
+    "quiz2": ["us:escalation_start", "us:maintenance", "us:max_hd",
+              "kr:maintenance", "kr:escalation", "kr:max"],
     "quiz3": ["us:indication", "us:adjunct", "kr:adjunct"],
     "quiz4": ["us:prescription"],
     "quiz5": ["us:escalation_start", "us:maintenance", "kr:escalation", "kr:maintenance"],
@@ -222,6 +268,11 @@ def pdf_text(path: Path) -> str:
     from pypdf import PdfReader
     t = "\n".join((pg.extract_text() or "") for pg in PdfReader(str(path)).pages)
     return re.sub(r"\s+", " ", t)
+
+
+def spl_text(path: Path) -> str:
+    """FDA 구조화 라벨(SPL) XML 에서 글만 남긴다. 규칙은 xml_text 와 같다."""
+    return xml_text(path)
 
 
 def xml_text(path: Path) -> str:
@@ -245,9 +296,10 @@ def main() -> int:
     if len(sys.argv) != 3:
         print(__doc__)
         return 2
-    pdf, kr_dir = Path(sys.argv[1]), Path(sys.argv[2])
-    if not pdf.is_file():
-        print(f"[미달] PDF 가 없다: {pdf}")
+    spl, kr_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    if not spl.is_file():
+        print(f"[미달] SPL XML 이 없다: {spl}")
+        print(f"       받는 자리: {US_SPL['url']}")
         return 2
     kr_files = {k: kr_dir / f"{k}.xml" for k in KR_URLS}
     for k, p in kr_files.items():
@@ -256,8 +308,10 @@ def main() -> int:
             print(f"       받는 자리: {KR_URLS[k]}")
             return 2
 
-    raw = pdf.read_bytes()
-    text = pdf_text(pdf)
+    raw = spl.read_bytes()
+    text = spl_text(spl)
+    ver = re.search(r'<versionNumber value="(\d+)"', raw.decode("utf-8"))
+    eff = re.search(r'<effectiveTime value="(\d{8})"', raw.decode("utf-8"))
     kr_text = {k: xml_text(p) for k, p in kr_files.items()}
 
     bad = []
@@ -281,9 +335,11 @@ def main() -> int:
         got = low.count(term)
         if got != want:
             bad.append(f"'{term}' 횟수가 {want} 가 아니라 {got} 다 — 쓰임을 다시 읽어야 한다")
-    m = re.search(r"Revised: (\d+/\d{4})", text)
+    m = re.search(r"Revised:?\s*(\d+/\d{4})", text)
     if not m:
         bad.append("개정일(Revised:)을 찾지 못했다")
+    if not ver or not eff:
+        bad.append("SPL 판 번호나 발효일을 찾지 못했다")
     for line in bad:
         print(f"  [실패] {line}")
     if bad:
@@ -294,12 +350,13 @@ def main() -> int:
         "note": "게임 문항 판정에 쓴 허가사항 문장이다. 미국 쪽은 PDF 에서 기계가 뽑고 "
                 "src/verify_label.py 가 같은 PDF 로 다시 대조한다. 한국 쪽은 사람이 읽어 적었다.",
         "us": {
-            "document": "WEGOVY (semaglutide) injection and tablets, US Prescribing Information",
+            **US_SPL,
             "revised": m.group(1),
-            "source_pdf_bytes": len(raw),
-            "source_pdf_sha256": hashlib.sha256(raw).hexdigest(),
-            "downloaded_from": "accessdata.fda.gov/drugsatfda_docs/label/2026/215256s030lbl.pdf",
-            "read_by": "machine",
+            "spl_version": ver.group(1),
+            "effective_time": eff.group(1),
+            "source_bytes": len(raw),
+            "source_sha256": hashlib.sha256(raw).hexdigest(),
+            "prior_version": US_PRIOR,
             "quotes": US_QUOTES,
             "table1_escalation": [{"weeks": w, "dose": d} for w, d in US_TABLE1],
             "absent_terms": US_ABSENT,
@@ -320,8 +377,9 @@ def main() -> int:
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                    encoding="utf-8", newline="\n")
     print(f"썼다: {OUT.relative_to(ROOT)}")
-    print(f"  미국 인용문 {len(US_QUOTES)}개 (개정 {m.group(1)}, sha256 "
-          f"{doc['us']['source_pdf_sha256'][:16]}…), 증량 표 {len(US_TABLE1)}줄")
+    print(f"  미국 인용문 {len(US_QUOTES)}개 (SPL {ver.group(1)}판, 개정 {m.group(1)}, "
+          f"발효 {eff.group(1)}, sha256 {doc['us']['source_sha256'][:16]}…), "
+          f"증량 표 {len(US_TABLE1)}줄")
     print(f"  한국 인용문 {len(KR_QUOTES)}개 (식약처 원문에서 기계가 뽑음), "
           f"증량 표 {len(KR_TABLE2)}줄")
     for k, p in sorted(kr_files.items()):

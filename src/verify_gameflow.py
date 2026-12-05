@@ -257,8 +257,12 @@ def check_label(text: str) -> None:
     check(f"허가사항 인용문 {len(known)}개에 조항과 받치는 내용이 적혀 있다",
           all(v.get("section") and v.get("supports") for v in lab["us"]["quotes"].values())
           and all(v.get("supports") for v in lab["kr"]["quotes"].values()), "빠진 항목이 있다")
-    check("미국 쪽 PDF sha256 이 있다",
-          len(lab["us"].get("source_pdf_sha256", "")) == 64, "없거나 길이가 다르다")
+    check("미국 쪽 원문 sha256 과 판 번호가 있다",
+          len(lab["us"].get("source_sha256", "")) == 64
+          and lab["us"].get("spl_version") and lab["us"].get("revised"),
+          "없거나 길이가 다르다")
+    check("앞서 쓴 판과 달라진 자리가 기록되어 있다",
+          bool(lab["us"].get("prior_version", {}).get("changed")), "기록이 없다")
     check("한국 쪽도 원문 파일 해시가 있다",
           lab["kr"].get("read_by") == "machine"
           and len(lab["kr"].get("source_files", [])) == 2
