@@ -5,6 +5,7 @@
 규칙은 [SPEC_게임.md](../SPEC_게임.md) 에 있다. 세 자리를 맞춘다.
 
     data/sources/wegorush_flow.json   기계가 실행 파일에서 뽑은 값 (가장 센 쪽)
+    data/sources/wegovy_label.json    허가사항에서 뽑은 판정 근거
     src/make_figure_gameflow.py       순서도의 노드·간선·글
     docs/게임내용.md                   1.2 전이 표 · 1.3 상수 표 · 2.1 퀴즈 표
 
@@ -33,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 SRC = ROOT / "data" / "sources" / "wegorush_flow.json"
+LABEL = ROOT / "data" / "sources" / "wegovy_label.json"
 DOC = ROOT / "docs" / "게임내용.md"
 
 # 찾을 글 조각의 틀이다. {v} 에는 **출처 파일의 값**이 들어간다.
@@ -232,6 +234,49 @@ def check_doc(src: dict, fig_pairs: set[tuple[str, str]] | None) -> None:
           f"표에만 {sorted(doc_pairs - fig_pairs)} / 그림에만 {sorted(fig_pairs - doc_pairs)}")
 
 
+def check_label(text: str) -> None:
+    """2.1 절 표가 대는 근거가 허가사항 출처 파일에 실제로 있는지 본다.
+
+    산문으로만 적어 두면 어느 조항인지 따라갈 수 없고, 실제로 한 건이 틀려 있었다(D33).
+    그래서 표에 근거 이름을 적게 하고, 그 이름이 출처 파일에 있는지를 여기서 본다.
+    """
+    print("\n## 문항 판정 ↔ 허가사항 출처")
+    if not LABEL.is_file():
+        check("허가사항 출처 파일이 있다", False, str(LABEL.relative_to(ROOT)))
+        return
+    lab = json.loads(LABEL.read_text(encoding="utf-8"))
+    known = ({f"us:{k}" for k in lab["us"]["quotes"]}
+             | {f"kr:{k}" for k in lab["kr"]["quotes"]})
+    check(f"허가사항 인용문 {len(known)}개에 조항과 받치는 내용이 적혀 있다",
+          all(v.get("section") and v.get("supports") for v in lab["us"]["quotes"].values())
+          and all(v.get("supports") for v in lab["kr"]["quotes"].values()), "빠진 항목이 있다")
+    check("미국 쪽 PDF sha256 이 있다",
+          len(lab["us"].get("source_pdf_sha256", "")) == 64, "없거나 길이가 다르다")
+    check("한국 쪽은 사람이 읽었다고 적혀 있다",
+          lab["kr"].get("read_by") == "hand" and bool(lab["kr"].get("limits")), "표시가 없다")
+
+    cmap = lab["claim_map"]
+    check(f"근거 이름 {sum(len(v) for v in cmap.values())}개가 모두 인용문에 있다",
+          all(i in known for v in cmap.values() for i in v),
+          str(sorted({i for v in cmap.values() for i in v} - known)))
+
+    block = text.split("### 2.1 퀴즈 6문항", 1)[1].split("### 2.2", 1)[0]
+    rows = {}
+    for line in block.split("\n"):
+        m = re.match(r"\|\s*(\d)\s*\|", line)
+        if not m:
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 5:
+            continue
+        rows[f"quiz{m.group(1)}"] = set(re.findall(r"`((?:us|kr):[a-z_0-9]+)`", cells[4]))
+    check(f"2.1 표가 문항 {len(cmap)}개에 근거를 달았다", set(rows) == set(cmap),
+          f"표에만 {sorted(set(rows) - set(cmap))} / 연결표에만 {sorted(set(cmap) - set(rows))}")
+    wrong = {k: (sorted(v), sorted(cmap.get(k, [])))
+             for k, v in rows.items() if v != set(cmap.get(k, []))}
+    check("문항마다 단 근거가 연결표와 같다", not wrong, str(wrong))
+
+
 def main() -> int:
     if not SRC.is_file():
         print(f"[미달] 출처 파일이 없다: {SRC.relative_to(ROOT)}")
@@ -253,6 +298,7 @@ def main() -> int:
         fig_pairs = check_figure(fig, src)
 
     check_doc(src, fig_pairs)
+    check_label(DOC.read_text(encoding="utf-8"))
 
     print(f"\n{'=' * 60}")
     if bad:

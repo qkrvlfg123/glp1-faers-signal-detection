@@ -1,0 +1,138 @@
+{
+ "built_by": "src/build_label_source.py",
+ "claim_map": {
+  "quiz1": [
+   "us:indication",
+   "us:comorbid",
+   "kr:indication_bmi",
+   "us:prescription"
+  ],
+  "quiz2": [
+   "us:escalation_start",
+   "us:maintenance",
+   "kr:maintenance",
+   "kr:escalation"
+  ],
+  "quiz3": [
+   "us:indication",
+   "us:adjunct",
+   "kr:adjunct"
+  ],
+  "quiz4": [
+   "us:prescription"
+  ],
+  "quiz5": [
+   "us:escalation_start",
+   "us:maintenance",
+   "kr:escalation",
+   "kr:maintenance"
+  ],
+  "quiz6": [
+   "us:escalation_delay",
+   "kr:max"
+  ]
+ },
+ "kr": {
+  "accessed": "2026-12-05",
+  "approved": "2023-04-27",
+  "classification": "전문의약품",
+  "company": "노보노디스크제약",
+  "limits": "1차 출처(의약품안전나라)가 아니다. sha256 이 없어 기계로 다시 대조하지 못한다. 개정일이 쪽에 적혀 있지 않아 어느 판인지 확정하지 못했다.",
+  "products": [
+   "위고비프리필드펜0.25 / 0.5 (품목기준코드 202301388)",
+   "위고비프리필드펜2.4mg (품목기준코드 202301384)"
+  ],
+  "quotes": {
+   "adjunct": {
+    "supports": "식이·운동과 함께 쓴다",
+    "text": "저열량 식이 및 신체 활동 증가에 대한 보조요법"
+   },
+   "escalation": {
+    "supports": "4주 간격 증량, 16주에 걸쳐 유지 용량에 도달한다",
+    "text": "1~4주차 0.25 mg / 5~8주차 0.5 mg / 9~12주차 1 mg / 13~16주차 1.7 mg / 유지용량 2.4 mg"
+   },
+   "indication_bmi": {
+    "supports": "**BMI 수치는 한국 허가사항의 효능효과에 있다.** 미국 쪽 효능효과에는 없다",
+    "text": "초기 체질량지수(BMI) 30 kg/m2 이상인 비만, 또는 27 kg/m2 이상 30 kg/m2 미만이면서 한 가지 이상의 체중 관련 동반질환[예, 이상혈당증(당뇨병 전단계 또는 제2형 당뇨병), 고혈압, 이상지질혈증, 폐쇄성 수면 무호흡 또는 심혈관 질환]이 있는 과체중"
+   },
+   "maintenance": {
+    "supports": "한국 허가사항은 유지 용량을 **2.4 mg 하나로** 적는다. 미국 1/2026 판처럼 1.7 mg 을 대안으로 두지 않는다",
+    "text": "주 1회 0.25 mg으로 시작하여 주 1회 유지 용량인 2.4 mg에 도달한다."
+   },
+   "max": {
+    "supports": "참고 올리는 약이 아니다",
+    "text": "주 1회 2.4 mg을 초과하지 않는다. 중대한 위장관 증상이 있으면 증량을 지연하거나 이전 용량으로 낮춘다."
+   }
+  },
+  "read_by": "hand",
+  "source": "약학정보원 health.kr — 식품의약품안전처 허가사항을 옮긴 2차 자료",
+  "urls": [
+   "https://health.kr/drug/2023042800007",
+   "https://health.kr/drug/2023042800003"
+  ]
+ },
+ "note": "게임 문항 판정에 쓴 허가사항 문장이다. 미국 쪽은 PDF 에서 기계가 뽑고 src/verify_label.py 가 같은 PDF 로 다시 대조한다. 한국 쪽은 사람이 읽어 적었다.",
+ "us": {
+  "document": "WEGOVY (semaglutide) injection and tablets, US Prescribing Information",
+  "downloaded_from": "accessdata.fda.gov/drugsatfda_docs/label/2026/215256s030lbl.pdf",
+  "quotes": {
+   "adjunct": {
+    "quote": "To reduce excess body weight and maintain weight reduction long term in:",
+    "section": "1 INDICATIONS AND USAGE",
+    "supports": "식이·운동과 **함께** 쓰는 약이다 (단독 요법이 아니다)"
+   },
+   "comorbid": {
+    "quote": "Adults with overweight in the presence of at least one weight-related comorbid condition.",
+    "section": "1 INDICATIONS AND USAGE",
+    "supports": "과체중은 동반질환이 있을 때만 적응증이다. **효능효과 조항에 BMI 수치는 없다**"
+   },
+   "escalation_delay": {
+    "quote": "If patients do not tolerate a dose during dosage escalation, consider delaying dosage escalation for 4 weeks.",
+    "section": "2.2 Recommended Dosage for WEGOVY Injection",
+    "supports": "못 견디면 증량을 미룬다 (참고 올리는 약이 아니다)"
+   },
+   "escalation_start": {
+    "quote": "The recommended starting dosage of WEGOVY injection is 0.25 mg administered subcutaneously once weekly.",
+    "section": "2.2 Recommended Dosage for WEGOVY Injection",
+    "supports": "0.25 mg 에서 시작한다"
+   },
+   "indication": {
+    "quote": "WEGOVY injection is indicated in combination with a reduced calorie diet and increased physical activity:",
+    "section": "1 INDICATIONS AND USAGE",
+    "supports": "적응증은 체중 관련 상태에 한정된다. 미용 목적은 그 밖이다"
+   },
+   "maintenance": {
+    "quote": "The maintenance dosage of WEGOVY injection for weight reduction in adults and pediatric patients aged 12 years and older is either 2.4 mg (recommended) or 1.7 mg once weekly.",
+    "section": "2.2 Recommended Dosage for WEGOVY Injection",
+    "supports": "권장 유지 용량은 2.4 mg 이다. 1.7 mg 도 유지 용량으로 인정된다"
+   },
+   "prescription": {
+    "quote": "WEGOVY injection is a prescription medicine used with a reduced-calorie diet and increased physical activity to:",
+    "section": "17 PATIENT COUNSELING INFORMATION",
+    "supports": "전문의약품이다"
+   }
+  },
+  "read_by": "machine",
+  "revised": "1/2026",
+  "source_pdf_bytes": 1503591,
+  "source_pdf_sha256": "80c398a0f300612012e60126d3dc82204bf38f22d0dc54c38662a1932e4ada66",
+  "table1_escalation": [
+   {
+    "dose": "0.25 mg",
+    "weeks": "1 through 4"
+   },
+   {
+    "dose": "0.5 mg",
+    "weeks": "5 through 8"
+   },
+   {
+    "dose": "1 mg",
+    "weeks": "9 through 12"
+   },
+   {
+    "dose": "1.7 mg",
+    "weeks": "13 through 16"
+   }
+  ]
+ }
+}

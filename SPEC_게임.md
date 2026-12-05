@@ -25,6 +25,7 @@
 | `data/sources/wegorush_flow.json` | 기계가 뽑은 값 + 근거 줄 번호 | `src/build_gameflow_source.py` 재실행만 |
 | `src/make_figure_gameflow.py` | 순서도의 노드·간선·글 | 손으로 고친다 |
 | `docs/게임내용.md` 1.2·1.3·2.1 절 표 | 사람이 읽은 전이와 값 | 손으로 고친다 |
+| `data/sources/wegovy_label.json` | 허가사항 인용문 + 조항 + PDF sha256 | 미국은 `src/build_label_source.py` 재실행, 한국은 손 |
 
 **아래 세 자리가 어긋나면 실패다.** 어느 쪽이 맞는지는 늘 왼쪽이 정한다.
 `src/verify_gameflow.py` 가 매번 대조한다.
@@ -59,6 +60,17 @@
 | 3·4열 | `→ ` + `` `상태이름` `` | 그 상태로 간다 |
 | 3·4열 | `유지` · `그대로` · `다음 줄로` · 그 밖의 글 | 전이가 아니다 |
 
+### 3.2.1 판정 근거를 적는 법
+
+게임이 맞는지 틀리는지의 판정은 허가사항·논문·자발신고에 기댄다. 그 근거는 **산문으로만
+적지 않는다.** 결론이 맞으면 틀린 근거가 드러나지 않기 때문이다. 실제로 그랬다(D33).
+
+- 인용문은 `data/sources/wegovy_label.json` 에 **조항과 함께** 넣는다. 요약하지 않는다.
+- 나라를 나눈다. 미국은 PDF 에서 기계가 뽑고 sha256 을 남긴다. 한국은 사람이 읽었다고
+  표시하고 해시가 없다고 밝힌다. 섞어 적지 않는다.
+- 문서 2.1 절 표에는 근거 **이름**을 단다. 그 이름이 출처 파일에 있는지 대조가 본다.
+- **"근거가 없다" 와 "내가 확인하지 않았다" 를 구별해 적는다.** 회피 요소 4종은 뒤쪽이다.
+
 ### 3.3 그림이 지켜야 하는 것
 
 - 분기 노드에서 나가는 간선은 **정확히 둘**이고, 라벨이 `Y` 와 `N` 이다.
@@ -71,7 +83,7 @@
 
 ### 3.4 판정
 
-`src/verify_gameflow.py` 가 위를 전부 본다. 종료코드 0 = 일치, 1 = 불일치.
+`src/verify_gameflow.py` 가 위를 전부 본다(37개). 종료코드 0 = 일치, 1 = 불일치.
 CI 에서 매번 돈다. 실행 파일이 없어도 돈다 — 출처 파일이 커밋되어 있기 때문이다.
 
 역방향 시험은 `tests/selftest_gameflow_mutations.py` 다. 일부러 어긋나게 바꾸고
@@ -128,6 +140,10 @@ python src/verify_gameflow.py
 
 # 대조가 어긋남을 잡는지
 python tests/selftest_gameflow_mutations.py
+
+# 허가사항 인용문 다시 만들기 / 재대조 — PDF 가 필요하다 (CI 에서는 돌지 않는다)
+python src/build_label_source.py <WEGOVY US PI.pdf>
+python src/verify_label.py       <WEGOVY US PI.pdf>
 
 # 2번 문항을 고친 실행 파일 만들기 (원본은 읽기만 한다)
 py -3.10 src/patch_game.py <원본 exe> <결과 exe>

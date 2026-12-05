@@ -37,6 +37,7 @@ RUNNER = "src/verify_gameflow.py"
 SRC = "data/sources/wegorush_flow.json"
 FIG = "src/make_figure_gameflow.py"
 DOC = "docs/게임내용.md"
+LABEL = "data/sources/wegovy_label.json"
 
 # 대조가 "어긋남을 보고했다" 고 인정하는 표지. 종료코드만 보면 도구가 죽어도 잡힌 것으로 센다.
 FAILURE_MARKERS = ("FAIL:", "[불일치]", "[미달]")
@@ -153,6 +154,30 @@ def d_unknown_state(tmp):
                "| `special` | 연출 4단계를 다 지남 | → `credits` |")
 
 
+def l_unknown_id(tmp):
+    patch_text(tmp, DOC, "| 4 | 투여 전 의사 상담과 처방전이 필수이다. | O | 맞다 | `us:prescription` |",
+               "| 4 | 투여 전 의사 상담과 처방전이 필수이다. | O | 맞다 | `us:없는항목` |")
+
+
+def l_drop_id(tmp):
+    patch_text(tmp, DOC, "| 3 | 식단과 운동을 병행하지 않고 약물 치료만 해도 된다. | X | 맞다 "
+                         "| `us:indication` `us:adjunct` `kr:adjunct` |",
+               "| 3 | 식단과 운동을 병행하지 않고 약물 치료만 해도 된다. | X | 맞다 "
+               "| `us:indication` `us:adjunct` |")
+
+
+def l_quote_without_section(tmp):
+    patch_json(tmp, LABEL, lambda o: o["us"]["quotes"]["maintenance"].pop("section"))
+
+
+def l_sha_zero(tmp):
+    patch_json(tmp, LABEL, lambda o: o["us"].update({"source_pdf_sha256": ""}))
+
+
+def l_kr_pretends_machine(tmp):
+    patch_json(tmp, LABEL, lambda o: o["kr"].update({"read_by": "machine", "limits": ""}))
+
+
 CASES = [
     ("출처의 낙하 속도 증가분 0.004 -> 0.4", s_const_value, "출처"),
     ("출처의 4번 정답 O -> X", s_quiz_answer, "출처"),
@@ -171,9 +196,17 @@ CASES = [
     ("문서 1.2 표에서 전이 한 줄 지움", d_transition_removed, "문서"),
     ("문서 1.2 표에 없는 전이 추가", d_transition_added, "문서"),
     ("문서 1.2 표에 없는 상태 이름", d_unknown_state, "문서"),
+    ("2.1 표가 없는 근거 이름을 댐", l_unknown_id, "근거"),
+    ("2.1 표에서 근거 하나를 뺌", l_drop_id, "근거"),
+    ("허가사항 인용문에서 조항을 지움", l_quote_without_section, "근거"),
+    ("허가사항 PDF 해시를 비움", l_sha_zero, "근거"),
+    ("사람이 읽은 한국 자료를 기계가 읽은 것처럼 표시", l_kr_pretends_machine, "근거"),
 ]
 
 NOT_COVERED = [
+    "허가사항 인용문이 PDF 에 실제로 있는지 (PDF 가 있어야 한다 - src/verify_label.py)",
+    "한국 허가사항 인용문 (2차 자료를 사람이 읽었다. 해시가 없어 기계로 못 본다)",
+    "근거가 그 문항을 정말 받치는지 (이름이 연결되어 있는지만 본다)",
     "전이의 뜻이 맞는지 (조건 글은 사람이 읽은 것이고, 기계는 가는 곳만 본다)",
     "퀴즈 문장이 그림에 그려진 글과 같은지 (그림 안 글자는 기계로 읽지 않았다)",
     "그림의 좌표·겹침 (눈으로 본다)",
