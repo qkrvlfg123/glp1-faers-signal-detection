@@ -120,7 +120,7 @@ STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행�
 | DB 갱신일 | 2026-10-28 (API 가 알려주는 값, `results/metadata.json`) |
 | 수집일 | 2026-12-04 |
 | 전체 신고 | 21,054,159건 |
-| 질의 수 | 2×2 집계 198개 + 데이터 점검 89개 = 287개 (모두 `data/cache/` 에 보존) |
+| 질의 수 | 2×2 집계 198개 + 데이터 점검 89개 + 층별 2×2 360개 + 신고자 유형 진단 40개 = 687개 (모두 `data/cache/` 에 보존) |
 | 세는 단위 | **신고(report) 1건.** 환자 수도 복용자 수도 아니다 |
 
 ### 2.1 대상 약물 — 성분명으로 찾는다
@@ -324,7 +324,7 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 | 과민한 검사가 아닌지 | 판정이 바뀌면 안 되는 변경 6가지를 넣어 통과 확인 | **6/6 그대로** (seed 4개, 환경 유래 2개) |
 | 같은 환경에서 두 번 돌린 결과 | 캐시만으로 전체 재실행 후 sha256 비교 | 결과 파일 14개 **바이트 일치** |
 | 다른 환경에서 돌린 결과 | 커밋된 산출물과 값 단위 대조 (Windows·3.14 → ubuntu·3.12) | **21,601개 그대로 일치**, 73개는 상대오차 ≤ 4.3e-16, 환경 유래 2자리 (7절) |
-| 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 287개 전부 일치 |
+| 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 198개 전부 일치 |
 
 역방향 시험(`tests/selftest_mutations.py`)은 ROR 식에 1.01 을 곱하거나, 결과 CSV 의 값을 바꾸거나,
 캐시 파일 하나를 지우거나, README 의 ROR 숫자를 바꾸는 등 24가지를 시도해 모두 FAIL 로 잡히는지 확인한다.
@@ -441,7 +441,7 @@ scipy 와의 최대 차이가 4.163336342344337e-15 로 **양쪽에서 똑같고
 없는 것처럼 만들면 통과한다(`tests/selftest_mutations.py` 의 판정 불변 사례).
 
 최신 FAERS 로 다시 받으려면 `data/cache/` 를 비우고 `python -I src/fetch_counts.py` 를 실행한다.
-API 키 없이 분당 240회·일 1,000회 제한이 있고, `fetch_counts.py` 는 질의 198개·약 3분, `data_checks.py` 는 89개가 더 든다.
+API 키 없이 분당 240회·일 1,000회 제한이 있고, `fetch_counts.py` 는 질의 198개·약 3분이다. `data_checks.py` 89개, `fetch_strata.py` 360개, `diagnose_comparator.py` 40개를 더하면 687개다.
 **다시 받으면 수치가 달라진다.** FAERS 가 매일 누적되기 때문이고, 그때의 DB 갱신일이
 `results/metadata.json` 에 기록된다.
 
@@ -636,7 +636,7 @@ tests/
   test_strata.py                층 합산·검산·실패 기록 테스트 18개
   selftest_strata_mutations.py  위 테스트의 역방향 시험 18개 + seed 불변 4개
 data/
-  cache/                        openFDA 응답 287개 (질의 문자열·건수·수집시각)
+  cache/                        openFDA 응답 687개 (질의 문자열·건수·수집시각)
   sources/step1_table3.json     STEP 1 표 3 (수치 + 인용문 + PDF sha256)
 results/                        counts / signals / summary / sensitivity / metadata /
                                 data_checks / quiz_items / strata_* /
