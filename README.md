@@ -5,7 +5,7 @@
 
 출발점은 복약안전 게임 **WE GO RUSH** 다. 기획서 요약은 [`docs/WeGoRush_기획요약.md`](docs/WeGoRush_기획요약.md),
 배포된 실행 파일에서 읽은 알고리즘 순서도·퀴즈 6문항·개선 기획은
-[`docs/게임내용.md`](docs/게임내용.md) 에 있다.
+[`docs/게임내용.md`](docs/게임내용.md) 에 있다 (순서도: `figures/fig10_game_flow.png`).
 그 기획서는 위고비의 "부작용 발생률 89.7%", "비만 기준 미달 처방 68.9%"를 근거로 오남용 위험을 말했지만
 출처가 적혀 있지 않다. **그 숫자를 확인할 수 있는 질문으로 바꿔 계산하고, 89.7% 와 같은 값이
 어디서 나온 수치인지 찾아 함께 적었다.**
@@ -411,8 +411,10 @@ python -I src/fetch_counts.py --offline
 # 2) 분석 — results/ 의 JSON·CSV 생성
 python -I src/analyze.py
 
-# 3) 그림 — figures/ 의 PNG 7장 (matplotlib 필요, -I 없이 실행)
-python src/make_figures.py
+# 3) 그림 — figures/ 의 PNG (matplotlib 필요, -I 없이 실행)
+python src/make_figures.py            # fig1~fig7
+python src/make_figures_strata.py     # fig8~fig9
+python src/make_figure_gameflow.py    # fig10 게임 순서도
 
 # 4) 검증
 python -I tests/test_disproportionality.py     # 계산·결과 회귀 테스트 27개
@@ -629,6 +631,7 @@ src/
   analyze.py                    신호 판정·민감도 비교 → results/*.json|csv
   data_checks.py                신고 구성 점검 → results/data_checks.json
   make_figures.py               그림 7장
+  make_figure_gameflow.py       게임 상태 전이 순서도 (fig10, 입력은 스크립트 안의 좌표)
   check_rerun.py                같은 환경 재실행 바이트 일치 (해시 시드를 바꿔 재실행)
   check_portable.py             다른 환경 값 일치 (커밋된 산출물과 값 단위 대조)
   build_step1_source.py         논문 PDF 에서 표 3 을 읽어 data/sources/ 작성
@@ -654,7 +657,7 @@ data/
 results/                        counts / signals / summary / sensitivity / metadata /
                                 data_checks / quiz_items / strata_* /
                                 mh_validation / comparator_diagnosis
-figures/                        fig1~fig9
+figures/                        fig1~fig9 (분석), fig10 (게임 순서도)
 ```
 
 ## 부록 B. 수치와 파일의 대응
