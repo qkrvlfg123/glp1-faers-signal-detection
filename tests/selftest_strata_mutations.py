@@ -27,12 +27,23 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
-COPY = ["src", "tests", "results", "data", "SPEC_민감도.md"]
+COPY = ["src", "tests", "results", "data", "SPEC.md", "SPEC_문항.md", "SPEC_민감도.md"]
 RUNNER = ("층화", "tests/test_strata.py")
 
 MHJ = "results/strata_mh.json"
 SUM = "results/strata_summary.json"
 VAL = "results/mh_validation.json"
+
+
+# 검사가 "어긋남을 보고했다"고 인정하는 표지. 종료코드만 보면 검사가 죽어도 잡힌 것으로 센다.
+# 실제로 그런 일이 있었다 — SPEC 문서를 임시 폴더에 복사하지 않아 check_rerun.py 가
+# FileNotFoundError 로 죽었고, 사례 두 개가 거짓 통과로 남아 있었다 (docs/트러블슈팅.md 19번).
+FAILURE_MARKERS = ("FAIL:", "[불일치]", "예상 못한 차이", "재실행 결과가 다르다",
+                   "값이 다르다", "판정 불일치", "값 불일치", "생성 중단", "[미달]")
+
+
+def reported_failure(text: str) -> bool:
+    return any(m in text for m in FAILURE_MARKERS)
 
 
 def patch_text(tmp: Path, rel: str, old: str, new: str) -> None:
@@ -242,7 +253,7 @@ NOT_COVERED = [
     "openFDA 가 돌려준 층별 건수가 FAERS 원본과 맞는지",
     "신고자 유형 외의 교란 (국가·중대성·병용약은 보지 않았다)",
     "몬테카를로 자료 생성 자체가 FAERS 를 닮았는지 (자릿수만 맞췄다)",
-    "seed 4개에서 M1~M5 가 통과함은 확인하지만, 어떤 seed 에서도 통과함을 증명하지는 않는다",
+    "seed 4개에서 M1~M5 가 통과하는지만 본다. 어떤 seed 에서도 통과한다는 뜻은 아니다",
 ]
 
 
@@ -272,7 +283,12 @@ def run_case(name, mutate) -> tuple[bool, str]:
                            errors="replace", env=env)
         out = (r.stdout or "") + (r.stderr or "")
         first = next((ln.strip() for ln in out.splitlines() if ln.startswith("FAIL:")), "")
-        return r.returncode != 0, f"[{label}] {first or '종료코드 ' + str(r.returncode)}"
+        if r.returncode == 0:
+            return False, f"[{label}] 통과해 버렸다"
+        if not reported_failure(out):
+            tail = next((ln.strip() for ln in reversed(out.splitlines()) if ln.strip()), "")
+            return False, f"[{label}] 검사가 실행되지 못했다 — {tail[:100]}"
+        return True, f"[{label}] {first or '종료코드 ' + str(r.returncode)}"
 
 
 def main() -> int:

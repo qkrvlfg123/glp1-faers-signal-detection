@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import csv
 import json
-import math
 import statistics
 import sys
 from pathlib import Path
@@ -57,22 +56,6 @@ def cells_for(block: dict, drug: str, outcome: str) -> tuple[int, int, int, int]
                              n_drug=c[f"D:{drug}"],
                              n_event=c[f"E:{outcome}"],
                              n_total=c["N"])
-
-
-def kind_of(outcome: str) -> str:
-    for o in C.ALL_OUTCOMES:
-        if o["group"] == outcome:
-            return o.get("category", "study") if o["group"] not in \
-                {x["group"] for x in C.CONTROLS} else o.get("control", "control")
-    return "study"
-
-
-def control_kind(outcome: str) -> str:
-    """대조 항목인지, 양성인지 음성인지. config.CONTROLS 의 정의를 그대로 쓴다."""
-    for o in C.CONTROLS:
-        if o["group"] == outcome:
-            return o["expect"] if "expect" in o else o.get("category", "control")
-    return "study"
 
 
 def main() -> int:

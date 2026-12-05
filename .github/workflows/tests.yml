@@ -49,8 +49,10 @@ jobs:
 
       - name: 층화 보정 회귀 테스트
         run: python -I tests/test_strata.py
-      - name: 재실행 일치 (결과 파일 sha256 비교)
+      - name: 재실행 일치 (같은 환경, 결과 파일 sha256 비교)
         run: python -I src/check_rerun.py
+      - name: 환경 간 값 대조 (커밋된 산출물 vs ubuntu python 3.12)
+        run: python src/check_portable.py
       - name: 역방향 시험 (테스트가 어긋남을 잡는지)
         run: python -I tests/selftest_mutations.py
       - name: 역방향 시험 (문항표)

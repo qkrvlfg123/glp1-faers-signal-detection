@@ -7,8 +7,12 @@
 `tests/test_disproportionality.py` 또는 `src/check_rerun.py` 를 그대로 돌려
 **어긋남이 FAIL 로 보고되는지** 확인한다. 보고되지 않는 변경은 덮이지 않는 범위이므로 표에 남긴다.
 
+뒤쪽에는 **반대 방향 사례**를 둔다. 환경에서 오는 차이(파이썬 버전 기록 등)는
+`src/check_portable.py` 가 통과시켜야 하는 변경이다. 잡히는 사례만 모으면 과민한 검사를
+걸러낼 수 없다.
+
 원본 파일은 바꾸지 않는다. 모든 변경은 임시 폴더에서만 적용된다.
-종료코드 0 = 모든 사례가 잡혔다, 1 = 잡히지 않은 사례가 있다.
+종료코드 0 = 어긋낸 사례가 전부 잡혔고 환경 유래 사례는 통과했다, 1 = 그렇지 않다.
 """
 from __future__ import annotations
 
@@ -28,13 +32,27 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
-COPY = ["src", "tests", "results", "data", "README.md"]
+COPY = ["src", "tests", "results", "data", "README.md",
+        "SPEC.md", "SPEC_문항.md", "SPEC_민감도.md"]
 
 TEST_RUNNER = ("tests", "tests/test_disproportionality.py")
 RERUN_RUNNER = ("재실행", "src/check_rerun.py")
+# 환경 간 대조는 기준이 필요하다. 임시 폴더에는 git 이 없으므로 저장소를 기준으로 준다
+PORTABLE_RUNNER = ("환경간", "src/check_portable.py", "--baseline", str(ROOT))
 
 
 # --------------------------------------------------------------------------- 바꾸는 방법
+
+# 검사가 "어긋남을 보고했다"고 인정하는 표지. 종료코드만 보면 검사가 죽어도 잡힌 것으로 센다.
+# 실제로 그런 일이 있었다 — SPEC 문서를 임시 폴더에 복사하지 않아 check_rerun.py 가
+# FileNotFoundError 로 죽었고, 사례 두 개가 거짓 통과로 남아 있었다 (docs/트러블슈팅.md 19번).
+FAILURE_MARKERS = ("FAIL:", "[불일치]", "예상 못한 차이", "재실행 결과가 다르다",
+                   "값이 다르다", "판정 불일치", "값 불일치", "생성 중단", "[미달]")
+
+
+def reported_failure(text: str) -> bool:
+    return any(m in text for m in FAILURE_MARKERS)
+
 
 def patch_text(tmp: Path, rel: str, old: str, new: str, all_: bool = False) -> None:
     """파일 안의 문자열을 바꾼다. all_=False 면 바꿀 대상이 정확히 1개여야 한다."""
@@ -170,7 +188,7 @@ def m_cache_total(tmp):
     sys.path.insert(0, str(tmp / "src"))
     from openfda_client import cache_key          # 임시 폴더 쪽 모듈
     path = tmp / "data" / "cache" / f"{cache_key(search)}.json"
-    patch_json(path.relative_to(tmp) and tmp, str(path.relative_to(tmp)),
+    patch_json(tmp, str(path.relative_to(tmp)),
                lambda o: o.__setitem__("total", o["total"] + 1))
 
 
@@ -207,6 +225,21 @@ def m_rerun_cache_change(tmp):
     m_cache_total(tmp)
 
 
+def m_portable_metric(tmp):
+    """ROR 식을 틀리게 바꾼다. 환경 간 대조가 값 불일치로 잡아야 한다."""
+    m_ror_formula(tmp)
+
+
+def m_portable_verdict(tmp):
+    """판정 임계값을 바꿔 status 가 달라지게 한다. 판정 불일치로 잡아야 한다."""
+    patch_text(tmp, "src/config.py", "PRR_CUT = 2.0", "PRR_CUT = 1.0")
+
+
+def m_portable_count(tmp):
+    """캐시 응답 건수를 바꾼다. 정수 불일치로 잡아야 한다."""
+    m_cache_total(tmp)
+
+
 CASES = [
     ("ROR 식에 1.01 배", m_ror_formula, TEST_RUNNER),
     ("PRR 식에 0.05 더함", m_prr_formula, TEST_RUNNER),
@@ -229,6 +262,21 @@ CASES = [
     ("README 의 FAERS 갱신일 변경", m_readme_date, TEST_RUNNER),
     ("analyze.py 가 실행 시각을 결과에 넣음", m_rerun_nondeterministic, RERUN_RUNNER),
     ("캐시 응답 변경 (재실행 비교)", m_rerun_cache_change, RERUN_RUNNER),
+    ("ROR 식 변경 (환경 간 대조)", m_portable_metric, PORTABLE_RUNNER),
+    ("PRR 기준 변경으로 판정 뒤집기 (환경 간 대조)", m_portable_verdict, PORTABLE_RUNNER),
+    ("캐시 응답 건수 변경 (환경 간 대조)", m_portable_count, PORTABLE_RUNNER),
+]
+
+# 판정이 바뀌면 안 되는 변경. 환경에서 오는 차이는 통과해야 한다
+INVARIANT_CASES = [
+    ("기록된 파이썬 버전이 달라짐", lambda tmp: patch_text(
+        tmp, "src/analyze.py",
+        '            "python": platform.python_version(),',
+        '            "python": "9.9.9-test",')),
+    ("scipy 가 없는 환경처럼 보이게", lambda tmp: patch_text(
+        tmp, "src/analyze.py",
+        "        from scipy.stats import chi2 as scipy_chi2",
+        "        raise ImportError(\"테스트\")")),
 ]
 
 # 테스트가 덮지 못한다고 미리 아는 범위. 거짓 안심을 막기 위해 같이 출력한다.
@@ -237,6 +285,7 @@ NOT_COVERED = [
     "MedDRA PT 선정 자체의 타당성 (다른 PT 를 넣었어야 하는지는 코드로 알 수 없다)",
     "openFDA 가 돌려준 건수가 FAERS 원본과 맞는지 (API 를 신뢰하는 지점)",
     "figures/ 그림의 모양 (수치 출처는 signals.csv 로 대조되지만 그림 자체는 눈으로 봐야 한다)",
+    "다른 운영체제·파이썬에서 실제로 돌린 결과 (여기서는 같은 환경에서 기준과만 대조한다. 환경 간 대조는 CI 가 ubuntu·python 3.12 로 돌린다)",
 ]
 
 
@@ -254,7 +303,7 @@ def prepare(tmp: Path) -> None:
 
 
 def run_case(name: str, mutate, runner) -> tuple[bool, str]:
-    label, script = runner
+    label, script, *extra = runner
     with tempfile.TemporaryDirectory(prefix="glp1_selftest_") as tmpdir:
         tmp = Path(tmpdir)
         prepare(tmp)
@@ -263,12 +312,39 @@ def run_case(name: str, mutate, runner) -> tuple[bool, str]:
         except AssertionError as e:
             return False, f"변경 적용 실패: {e}"
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
-        r = subprocess.run([sys.executable, "-I", script], cwd=tmp,
+        r = subprocess.run([sys.executable, "-I", script, *extra], cwd=tmp,
                            capture_output=True, text=True, encoding="utf-8",
                            errors="replace", env=env)
-        caught = r.returncode != 0
-        detail = first_failure(r.stdout + "\n" + r.stderr) if caught else "통과해 버렸다"
+        out = r.stdout + "\n" + r.stderr
+        if r.returncode == 0:
+            return False, f"[{label}] 통과해 버렸다"
+        if not reported_failure(out):
+            # 종료코드는 0 이 아니지만 어긋남을 보고한 것이 아니다. 검사가 죽은 것이다
+            return False, f"[{label}] 검사가 실행되지 못했다 — {first_failure(out)}"
+        caught = True
+        detail = first_failure(out)
         return caught, f"[{label}] {detail}"
+
+
+def run_invariant(mutate) -> tuple[bool, str]:
+    """환경 유래 차이만 만들고 `check_portable.py` 가 통과하는지 본다."""
+    label, script, *extra = PORTABLE_RUNNER
+    with tempfile.TemporaryDirectory(prefix="glp1_selftest_inv_") as tmpdir:
+        tmp = Path(tmpdir)
+        prepare(tmp)
+        try:
+            mutate(tmp)
+        except AssertionError as e:
+            return False, f"변경 적용 실패: {e}"
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+        r = subprocess.run([sys.executable, "-I", script, *extra], cwd=tmp,
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=env)
+        if r.returncode == 0:
+            n_env = next((ln.strip() for ln in r.stdout.splitlines()
+                          if "환경 유래 차이" in ln), "")
+            return True, n_env or "통과"
+        return False, first_failure(r.stdout + "\n" + r.stderr)
 
 
 def first_failure(text: str) -> str:
@@ -302,10 +378,21 @@ def main() -> int:
         print("놓친 사례:")
         for m in missed:
             print(f"  - {m}")
+
+    print()
+    print("판정이 바뀌면 안 되는 변경 (환경 유래 차이):")
+    changed = []
+    for name, mutate in INVARIANT_CASES:
+        same, detail = run_invariant(mutate)
+        print(f"  [{'그대로' if same else '달라짐'}] {name}")
+        print(f"          {detail}")
+        if not same:
+            changed.append(name)
+    print(f"\n그대로 {len(INVARIANT_CASES) - len(changed)} / {len(INVARIANT_CASES)}")
     print("\n이 시험이 덮지 않는 범위:")
     for n in NOT_COVERED:
         print(f"  - {n}")
-    return 1 if missed else 0
+    return 1 if (missed or changed) else 0
 
 
 if __name__ == "__main__":

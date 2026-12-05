@@ -48,7 +48,8 @@ import config as C          # noqa: E402
 RESULTS = ROOT / "results"
 FIGS = ROOT / "figures"
 
-# ---- 색과 잉크 (dataviz 기본 팔레트. 쓰는 조합은 validate_palette.js 로 통과 확인)
+# ---- 색과 잉크. 신호 여부는 색이 아니라 표식 모양으로 구분하므로(위 표기 규칙),
+#      색은 격자 그림의 배경과 계열 구분에만 쓴다. 대비 검사 도구는 이 저장소에 없다.
 SURFACE = "#ffffff"
 INK = "#191919"
 INK2 = "#666666"
@@ -454,7 +455,7 @@ def fig6_claims(rows, meta) -> None:
 
 AQUA = "#00b894"
 YELLOW = "#f2a600"
-LINE_COLORS = [BLUE, ORANGE, AQUA, YELLOW]      # 인접쌍 기준 검증 통과 (4개)
+LINE_COLORS = [BLUE, ORANGE, AQUA, YELLOW]      # 선 4개. 선마다 이름표를 직접 붙인다
 
 
 def fig7_reporting_profile(rows, meta) -> None:
@@ -519,7 +520,7 @@ def fig7_reporting_profile(rows, meta) -> None:
     ax.grid(axis="x"); ax.set_axisbelow(True)
     for s_ in ("top", "right", "left"):
         ax.spines[s_].set_visible(False)
-    ax.set_title("(나) 누가 신고했는가 — 약마다 구성이 다르다", loc="left")
+    ax.set_title("(나) 신고자 구성 — 약마다 다르다", loc="left")
     qual_legend = ax.get_legend_handles_labels()
     ax.legend().set_visible(False)
 

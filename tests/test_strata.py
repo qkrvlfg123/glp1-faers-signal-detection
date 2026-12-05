@@ -19,7 +19,6 @@ from __future__ import annotations
 import csv
 import functools
 import json
-import math
 import sys
 import traceback
 from pathlib import Path

@@ -20,6 +20,7 @@ from __future__ import annotations
 import csv
 import json
 import platform
+import statistics
 import sys
 from pathlib import Path
 
@@ -189,7 +190,10 @@ def shift_diagnostic(rows: list[dict]) -> dict:
             per_drug[d["key"]] = {
                 "label_ko": d["label_ko"],
                 "n_compared": len(ratios),
-                "median_ror_ratio": ratios[len(ratios) // 2] if ratios else None,
+                # statistics.median 을 쓴다. 짝수 개일 때 ratios[len//2] 는 중앙값이 아니라
+                # 위쪽 값이고, 문서에는 "중앙값"으로 적히기 때문이다.
+                # analyze_strata.py 와 diagnose_comparator.py 도 같은 함수를 쓴다.
+                "median_ror_ratio": statistics.median(ratios) if ratios else None,
                 "min_ror_ratio": ratios[0] if ratios else None,
                 "max_ror_ratio": ratios[-1] if ratios else None,
                 "negative_controls": neg,

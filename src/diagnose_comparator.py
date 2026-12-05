@@ -112,9 +112,12 @@ def main() -> int:
 
     neg = [r for r in rows if r["kind"] == "negative"]
     med_qual, med_time = med("or_mh_qual"), med("or_mh_time")
+    # 두 쪽 모두 같은 판정 기준(status == "signal")으로 센다. 한쪽만 구간 하한으로
+    # 세면 건수 하한(MIN_CASES)을 못 넘은 칸이 한쪽에서만 신호로 잡혀 D2 가 어긋난다.
+    # 지금 자료에서는 두 방식의 값이 같다(시기 층화 1칸).
     n_sig_qual = sum(1 for r in neg if r["status_qual"] == "signal")
-    n_sig_time = sum(1 for r in neg if (r["or_mh_time"] or 0) and
-                     float(time_mh[(r["drug"], r["outcome"])]["mh_lower"] or 0) > 1.0)
+    n_sig_time = sum(1 for r in neg
+                     if time_mh[(r["drug"], r["outcome"])]["status_mh"] == "signal")
 
     d1 = bool(med_qual is not None and med_time is not None
               and abs(med_qual - 1.0) < abs(med_time - 1.0))
@@ -140,9 +143,11 @@ def main() -> int:
     print(f"  시기 층화     {med_time:.4f}")
     print(f"  신고자 층화   {med_qual:.4f}")
     print(f"\n음성 대조 거짓 신호   시기 {n_sig_time}칸 -> 신고자 {n_sig_qual}칸")
+    # 확인되는 것은 두 층화 방식의 비교까지다. 신고자 구성이 교란의 전부라는 뜻도,
+    # 이 층화로 보정이 된다는 뜻도 아니다 (0.874 는 아직 ±10% 밖이다)
     for name, v in out["criteria"].items():
         print(f"  [{'지지' if v['ok'] else '미지지'}] {name}   {v['기준']}")
-    print("\n" + ("가설 지지: 교란의 위치는 시기가 아니라 신고자 구성이다"
+    print("\n" + ("가설 지지: 신고자 층화가 시기 층화보다 음성 대조를 1 에 가깝게 만든다"
                   if out["hypothesis_supported"] else "가설 미지지"))
     print(f"{OUT.relative_to(ROOT)} 작성")
     return 0

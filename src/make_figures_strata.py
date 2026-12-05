@@ -49,21 +49,21 @@ def fig8() -> None:
     """항목마다 세 값을 나란히. 음성 대조가 어디로 움직였는지 한눈에."""
     data = [r for r in rows() if r["drug"] == "semaglutide"]
     data.sort(key=lambda r: -(f(r["ror_primary"]) or 0))
-    labels, prim, rec, mh, kinds = [], [], [], [], []
+    labels, prim, rec, mh = [], [], [], []
     ko = {o["group"]: o.get("label_ko", o["group"]) for o in C.ALL_OUTCOMES}
     for r in data:
-        if f(r["ror_primary"]) is None or f(r["or_mh"]) is None:
+        # 세 값이 모두 있어야 한 줄로 견줄 수 있다. 없는 값을 다른 값으로 메우지 않는다
+        if any(f(r[k]) is None for k in ("ror_primary", "or_mh", "ror_recent")):
             continue
         labels.append(ko.get(r["outcome"], r["outcome"]))
         prim.append(f(r["ror_primary"]))
-        rec.append(f(r["ror_recent"]) or f(r["ror_primary"]))
+        rec.append(f(r["ror_recent"]))
         mh.append(f(r["or_mh"]))
-        kinds.append(r["kind"])
 
     y = list(range(len(labels)))
     fig, ax = plt.subplots(figsize=(9.2, 0.42 * len(labels) + 2.0))
     ax.axvline(1.0, color=GREY_MARK, lw=1.0, zorder=1)
-    for i, (p, rr, m) in enumerate(zip(prim, rec, mh)):
+    for i, (p, m) in enumerate(zip(prim, mh)):
         ax.plot([p, m], [i, i], color=NEUTRAL, lw=6, solid_capstyle="round", zorder=2)
     ax.scatter(prim, y, s=52, color=BLUE, zorder=4, label="1단계 (전체 기간)")
     ax.scatter(rec, y, s=40, marker="^", color=ORANGE, zorder=4, label="recent (2023~)")
@@ -86,7 +86,7 @@ def fig8() -> None:
 
 
 def fig9() -> None:
-    """음성 대조의 층별 교차비. 층 나누기 전 값과 층 합산값이 왜 다른지 보여준다."""
+    """음성 대조의 층별 교차비. 층 나누기 전 값과 층 합산값의 차이가 생긴 자리."""
     from matplotlib.lines import Line2D
     d = json.loads(MH_JSON.read_text(encoding="utf-8"))
     picks = [r for r in d["rows"]

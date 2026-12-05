@@ -28,7 +28,8 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
-COPY = ["src", "tests", "results", "data", "docs", "SPEC_문항.md"]
+COPY = ["src", "tests", "results", "data", "docs",
+        "SPEC.md", "SPEC_문항.md", "SPEC_민감도.md"]
 
 TEST_RUNNER = ("문항", "tests/test_quiz_items.py")
 GEN_RUNNER = ("생성", "src/make_quiz_items.py")
@@ -38,6 +39,17 @@ QUIZ = "results/quiz_items.json"
 
 
 # --------------------------------------------------------------------------- 바꾸는 방법
+
+# 검사가 "어긋남을 보고했다"고 인정하는 표지. 종료코드만 보면 검사가 죽어도 잡힌 것으로 센다.
+# 실제로 그런 일이 있었다 - SPEC 문서를 임시 폴더에 복사하지 않아 check_rerun.py 가
+# FileNotFoundError 로 죽었고, 사례 두 개가 거짓 통과로 남아 있었다 (docs/트러블슈팅.md 19번).
+FAILURE_MARKERS = ("FAIL:", "[불일치]", "예상 못한 차이", "재실행 결과가 다르다",
+                   "값이 다르다", "판정 불일치", "값 불일치", "생성 중단", "[미달]")
+
+
+def reported_failure(text: str) -> bool:
+    return any(m in text for m in FAILURE_MARKERS)
+
 
 def patch_text(tmp: Path, rel: str, old: str, new: str) -> None:
     p = tmp / rel
@@ -245,14 +257,18 @@ def run_case(name: str, mutate, runner) -> tuple[bool, str]:
         r = subprocess.run([sys.executable, "-I", script], cwd=tmp,
                            capture_output=True, text=True, encoding="utf-8",
                            errors="replace", env=env)
-        caught = r.returncode != 0
         out = (r.stdout or "") + (r.stderr or "")
+        if r.returncode == 0:
+            return False, f"[{label}] 통과해 버렸다"
+        if not reported_failure(out):
+            tail = next((ln.strip() for ln in reversed(out.splitlines()) if ln.strip()), "")
+            return False, f"[{label}] 검사가 실행되지 못했다 - {tail[:100]}"
         first = ""
         for line in out.splitlines():
             if line.startswith(("FAIL:", "생성 중단:")):
                 first = line.strip()
                 break
-        return caught, f"[{label}] {first}" if first else f"[{label}] 종료코드 {r.returncode}"
+        return True, f"[{label}] {first}" if first else f"[{label}] 종료코드 {r.returncode}"
 
 
 def main() -> int:

@@ -1,5 +1,7 @@
 # 수집(src/fetch_counts.py)과 계산(src/disproportionality.py), tests/ 는 표준 라이브러리만 쓴다.
-# 아래는 표 정리와 그림에만 필요하다.
+# 아래는 표 정리·그림·검산·출처 대조에만 필요하다.
+# numpy·scipy: src/validate_mh.py 의 몬테카를로 검산과 카이제곱 p 대조
+# pypdf: src/build_step1_source.py · src/verify_step1.py (논문 PDF 를 가진 경우만)
 pandas==3.0.3
 numpy==2.5.0
 scipy==1.18.0

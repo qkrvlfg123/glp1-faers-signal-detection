@@ -6,7 +6,7 @@
     1. src/, data/cache/, data/sources/ 를 임시 폴더로 복사한다.
     2. 그 안에서 1·2·3단계 스크립트를 처음부터 다시 돌린다
        (fetch_counts --offline → analyze → make_quiz_items → fetch_strata --offline
-        → analyze_strata → diagnose_comparator --offline).
+        → analyze_strata → diagnose_comparator --offline → data_checks --offline).
        네트워크를 쓰지 않으므로 캐시에 담긴 2026-10-28 응답이 그대로 재사용된다.
        이때 PYTHONHASHSEED 를 저장소 결과를 만든 실행과 다른 값으로 준다. 이 분석에는 난수가
        없지만, set·dict 순회 순서가 결과에 섞여 있으면 해시 시드가 바뀔 때 드러난다.
@@ -41,7 +41,8 @@ BYTE_EQUAL = ["signals.json", "signals.csv", "summary.json",
               "sensitivity_changes.csv", "metadata.json",
               "quiz_items.json", "quiz_items.csv",
               "strata_counts.json", "strata_mh.json", "strata_mh.csv",
-              "strata_summary.json", "comparator_diagnosis.json"]
+              "strata_summary.json", "comparator_diagnosis.json",
+              "data_checks.json"]
 # mh_validation.json 은 뺀다. 20,000회 반복이 3~4초라 시간 때문은 아니고, 이 파일에
 # numpy 버전 문자열과 scipy 대조 오차(4e-15 수준)가 들어 있어 환경이 바뀌면 바이트가 달라진다.
 # 대신 CI 가 src/validate_mh.py 를 실제로 돌려 M1~M5 판정을 다시 만들고,
@@ -92,6 +93,7 @@ def main() -> int:
         run([sys.executable, "-I", "src/fetch_strata.py", "--offline"], tmp)
         run([sys.executable, "-I", "src/analyze_strata.py"], tmp)
         run([sys.executable, "-I", "src/diagnose_comparator.py", "--offline"], tmp)
+        run([sys.executable, "-I", "src/data_checks.py", "--offline"], tmp)
 
         print("\n## 바이트 비교")
         for name in BYTE_EQUAL:

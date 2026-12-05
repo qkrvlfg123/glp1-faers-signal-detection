@@ -22,6 +22,10 @@ ln(OR_MH) 의 분산은 Robins-Breslow-Greenland (1986) 식.
 정보가 없는 층(약물 신고가 0, 또는 이상반응 신고가 0)은 R·S 에 0 을 더하므로 버린다.
 버린 층은 `n_strata_used` 와 `dropped` 로 함께 보고한다. 조용히 빼지 않는다.
 
+Breslow-Day 의 자유도는 **통계량에 실제로 들어간 층 수 − 1** 이다. 기대칸이 0 에 붙어
+분산이 발산하는 층은 통계량에 넣지 못하므로 자유도에서도 뺀다. 이 자료에서는 그런 층이
+없지만, 넣어 두면 통계량은 그대로인데 자유도만 커져 p 가 과대평가된다.
+
 참고
     Mantel N, Haenszel W. J Natl Cancer Inst. 1959;22(4):719-48.
     Robins J, Breslow N, Greenland S. Biometrics. 1986;42(2):311-23.
@@ -129,8 +133,10 @@ def breslow_day(cells: list[tuple[int, int, int, int]], or_mh: float) -> dict:
         A = _expected_a(n1_, n_1, n, or_mh)
         terms = [A, n1_ - A, n_1 - A, n - n1_ - n_1 + A]
         if min(terms) <= 1e-9:
+            # 기대칸이 0 에 붙으면 분산이 발산해 이 층은 통계량에 넣을 수 없다.
+            # 자유도도 올리지 않는다. 올리면 통계량은 그대로인데 자유도만 커져
+            # p 가 실제보다 크게 나온다(동질성을 과하게 인정한다).
             exp.append(A)
-            df += 1
             continue
         var = 1.0 / sum(1.0 / x for x in terms)
         stat += (a - A) ** 2 / var

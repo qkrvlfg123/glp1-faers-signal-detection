@@ -1,8 +1,6 @@
 {
   "metadata": {
     "api_last_updated": "2026-10-28",
-    "n_from_cache_this_run": 1,
-    "n_http_this_run": 89,
     "note": "건수는 모두 신고(report) 단위다. 환자 수도 복용자 수도 아니다.",
     "qualification_codes": {
       "1": "의사",

@@ -11,7 +11,7 @@
     5. 중복 표시            FAERS 가 중복 가능성으로 표시한 신고의 비중
     6. 결측                 위 항목의 합이 전체 신고 수에 못 미치는 만큼이 결측
 
-산출: results/data_checks.json
+산출: results/data_checks.json (실행마다 달라지는 네트워크 횟수는 화면에만 찍는다)
 """
 from __future__ import annotations
 
@@ -80,6 +80,17 @@ def main() -> int:
 
         qual_p = pack(qual, QUALIFICATION)
         ser_p = pack(serious, SERIOUS)
+
+        # total 은 기간 조건(ALL_SPAN)을 붙여 세고, 항목별 집계는 붙이지 않고 센다.
+        # 질의 문자열을 바꾸면 캐시 키가 바뀌어 오프라인 재현이 깨지므로 그대로 두고,
+        # 대신 분모가 뒤집히지 않았는지 확인한다. 뒤집히면 pct 가 100 을 넘고
+        # *_missing 이 음수가 된다.
+        for name, packed in (("qualification", qual_p), ("serious", ser_p)):
+            got = sum(x["n"] for x in packed)
+            if got > total:
+                raise SystemExit(
+                    f"{label}: {name} 합계 {got:,} 가 전체 {total:,} 보다 크다. "
+                    "집계 질의와 전체 질의의 조건이 어긋났다")
         report["subjects"][key] = {
             "label_ko": label,
             "search": q,
@@ -107,8 +118,9 @@ def main() -> int:
         "qualification_codes": QUALIFICATION,
         "serious_codes": SERIOUS,
         "note": "건수는 모두 신고(report) 단위다. 환자 수도 복용자 수도 아니다.",
-        "n_http_this_run": client.n_http,
-        "n_from_cache_this_run": client.n_cached,
+        # 이번 실행에서 네트워크를 몇 번 탔는지는 적지 않는다. 처음 받은 실행은 89/1,
+        # 캐시만 쓴 실행은 0/90 이라 파일이 달라지고 재실행 비교가 깨진다 (D11 과 같은 처리).
+        # 그 값은 화면에만 찍는다.
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
