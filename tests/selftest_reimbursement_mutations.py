@@ -214,6 +214,28 @@ def r_spec_rule_dropped(tmp):
                "| 1차 | 직접 읽었다 |")
 
 
+def r_conflict_date_dropped(tmp):
+    """충돌하는 날짜 하나를 문서 표에서 지운 꼴."""
+    patch_text(tmp, DOC,
+               "| 2026-10-08 | 머니투데이 단독 — \"노보 노디스크 한국법인은 "
+               "**이르면 다음주 중** … 급여 등재를 **신청할 계획**이다\" |",
+               "| | |")
+
+
+def r_conflict_resolved_by_picking(tmp):
+    """충돌을 한쪽으로 정리해 버린 꼴."""
+    patch_text(tmp, DOC,
+               "**풀지 못했다.** 업계 취재원이 몰랐을 수도",
+               "원장의 답이 맞다. 업계 취재원이 몰랐을 수도")
+
+
+def r_own_error_erased(tmp):
+    """내가 틀리게 적어 둔 것을 조용히 지운 꼴."""
+    patch_text(tmp, DOC,
+               "적어 두었다. **틀렸다.** 기사 원문을 열어 보니 그런 보도는 없다.",
+               "적지 않았다.")
+
+
 CASES = [
     ("보도로 아는 수를 1차 출처라고 적음", r_secondary_as_primary, "등급"),
     ("없는 것을 2차로 올려 적음", r_absent_as_secondary, "등급"),
@@ -238,6 +260,9 @@ CASES = [
     ("기사 제목의 틀린 값을 단정함", r_headline_asserted, "숨김"),
     ("README 한계에서 2차 자료를 지움", r_readme_limit_dropped, "숨김"),
     ("SPEC 에서 출처 등급 규칙을 지움", r_spec_rule_dropped, "숨김"),
+    ("충돌하는 날짜 하나를 지움", r_conflict_date_dropped, "숨김"),
+    ("충돌을 한쪽으로 정리함", r_conflict_resolved_by_picking, "숨김"),
+    ("내가 틀리게 적은 것을 조용히 지움", r_own_error_erased, "숨김"),
 ]
 
 

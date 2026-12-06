@@ -480,6 +480,27 @@ def a_arc_figure_missing(tmp):
     (tmp / "figures" / "fig13_project_arc.png").unlink()
 
 
+def a_body_says_all_quiet(tmp):
+    """표는 고쳐 놓고 **표 옆 글**이 옛 판정을 그대로 든 꼴.
+    탈모 판정을 뒤집었을 때 실제로 이렇게 남아 있었고 검사 96개가 전부 통과했다."""
+    patch_text(tmp, DOC, "계산 결과는 약과 분석에",
+               "네 약 어디에서도 신호가 서지 않았다. 계산 결과는 약과 분석에")
+
+
+def a_body_denies_table(tmp):
+    """본문이 표와 반대로 '받치지 못한다' 라고 적은 꼴."""
+    patch_text(tmp, DOC,
+               "그래도 **판정의 기준은 자발신고가 아니라 허가사항이다.**",
+               "탈모를 구토와 같은 크기의 장애물로 둔 것은 현재 공개 자료로는 "
+               "받치지 못한다.")
+
+
+def a_fired_drug_hidden(tmp):
+    """신호가 선 약(최근 기간 터제파타이드)을 본문에서 지운 꼴."""
+    patch_text(tmp, DOC, "**터제파타이드는 2.53 으로 신호가 선다.**",
+               "비슷하다.")
+
+
 CASES = [
     ("출처의 낙하 속도 증가분 0.004 -> 0.4", s_const_value, "출처"),
     ("출처의 4번 정답 O -> X", s_quiz_answer, "출처"),
@@ -545,6 +566,9 @@ CASES = [
     ("문헌의 방향을 정해진 값 밖으로 바꿈", a_bad_bearing, "방해물"),
     ("실행 파일에 없는 자원 이름을 씀", a_asset_not_in_exe, "방해물"),
     ("사람이 읽은 문헌을 기계가 읽은 것처럼 표시", a_pretends_machine, "방해물"),
+    ("표 옆 글이 '어디에서도 신호 없음' 이라고 적음", a_body_says_all_quiet, "방해물"),
+    ("본문이 표와 반대로 '받치지 못한다' 로 적음", a_body_denies_table, "방해물"),
+    ("신호가 선 약을 본문에서 지움", a_fired_drug_hidden, "방해물"),
 ]
 
 NOT_COVERED = [

@@ -231,8 +231,17 @@ def main() -> int:
 
     print()
     print("## 기존 결론을 제한한 것을 그 자리에 적었는지")
-    check("게임내용 문서가 바탕 보정을 가리킨다",
-          "대조.md" in game or "바탕" in game, "순위 주장 옆에 제한이 없다")
+    # "대조.md" 나 "바탕" 이 그 문서 어딘가에 있는지만 보면 느슨하다 — 실제로 2.3 절에
+    # 그 말을 새로 적자 이 검사가 저절로 헐거워졌다. **제한 블록 자체**를 본다
+    marker = "**나중에 제한된 것 (9단계).**"
+    meds = [f"{s['baseline'][k]['median']:.2f}" for k in keys]
+    check("게임내용의 순위 주장 바로 옆에 제한 블록이 있다", marker in game,
+          "순위 주장 옆에 제한이 없다")
+    blk = game[game.find(marker):game.find(marker) + 900] if marker in game else ""
+    check("제한 블록이 약마다의 바탕 중앙값을 수로 적는다",
+          sum(1 for m in meds if m in blk) >= 3, f"중앙값 {meds} 가 블록에 없다")
+    check("제한 블록이 단계적 관계가 받쳐지지 않는다고 적는다",
+          "받쳐지지 않" in blk, "무엇이 제한됐는지가 없다")
     # "대조.md" 만 보면 안 된다 — README 에 `출처대조.md` 가 따로 있어서 그냥 통과한다
     check("README 한계가 바탕 보정을 적고 문서로 이어 준다",
           "[docs/대조.md](docs/대조.md)" in rm and "읽는 법을 고쳤다" in rm,

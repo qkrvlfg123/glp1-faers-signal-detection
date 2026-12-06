@@ -212,6 +212,27 @@ def main() -> int:
           (not rough) or "96.4" in doc, "0.05%p 차이를 적지 않았다")
 
     print()
+    print("## 풀지 못한 충돌 — 네 날짜를 다 적었는지")
+    app = it["kr_application_date"]
+    dates = app.get("conflict_dates", [])
+    s57 = sec(doc, "### 5.7")
+    check("충돌에 날짜 목록이 있다", len(dates) >= 3, str(dates))
+    check("5.7 절이 충돌하는 날짜를 하나도 빼지 않고 적는다",
+          all(d in s57 for d in dates),
+          str([d for d in dates if d not in s57]))
+    check("충돌을 한쪽으로 정리하지 않는다",
+          "풀지 못했다" in s57 and "고를 자료가 없다" in s57,
+          "어느 쪽이 맞다고 적었다")
+    # 내가 틀리게 적어 둔 것을 지우지 않고 남겼는지
+    check("잘못 적어 둔 것을 지우지 않고 기록으로 남긴다",
+          bool(app.get("conflict_note")) and "틀렸다" in s57,
+          "번복 기록이 없다")
+    check("'신청하지 않았다는 보도' 를 사실처럼 적지 않는다",
+          "그런 보도는 없다" in s57
+          or "하지 않았다고 답한 보도가 따로 있다" not in s57,
+          "확인하지 않은 보도를 충돌로 적었다")
+
+    print()
     print("## SPEC 과 README")
     check("SPEC 에 이 단계의 절을 먼저 적었다",
           "## 8." in spec and "8.4" in spec and "급여" in spec,

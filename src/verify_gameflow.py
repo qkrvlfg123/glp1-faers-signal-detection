@@ -35,6 +35,9 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from docsec import sec                                   # noqa: E402
+sys.path.insert(0, str(ROOT / "src"))
+
 SRC = ROOT / "data" / "sources" / "wegorush_flow.json"
 LABEL = ROOT / "data" / "sources" / "wegovy_label.json"
 AVOID = ROOT / "data" / "sources" / "avoidance_refs.json"
@@ -579,6 +582,35 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
     check("게임근거.md 표의 판정이 출처 파일과 같다", not wrong, str(wrong))
 
     check("2.3 표의 자원 이름이 출처 파일과 같다", not bad_asset, str(bad_asset))
+
+    # **표만 보면 표 옆의 글이 옛 판정을 그대로 들고 있어도 통과한다.** 실제로 탈모
+    # 판정을 뒤집은 뒤에도 2.3 절 본문은 "받치지 못한다" 로 남아 있었고, 검사 96개가
+    # 전부 통과했다. 그래서 글도 본다 — 그것도 signals.csv 에서 **다시 세어서** 본다
+    al = [r for r in csv.DictReader((ROOT / "results" / "signals.csv")
+                                     .open(encoding="utf-8"))
+          if r["outcome"] == "alopecia"]
+    body = sec(text, "### 2.3")
+    quiet = [r for r in al if r["status"] == "no_signal"]
+    check("탈모 열두 줄이 모두 있다", len(al) == 12, str(len(al)))
+    check("본문이 '네 약 어디에서도 신호가 서지 않았다' 로 적지 않는다",
+          len(quiet) == len(al)
+          or ("어디에서도 신호가 서지 않" not in body
+              and "네 약 모두 신호가 없" not in body),
+          f"신호 없음은 {len(quiet)}/{len(al)} 줄뿐이다")
+    # 약 **이름**만 보면 다른 문장에 이름이 남아 있어서 통과한다. 신호가 선 줄의
+    # **값**을 요구한다
+    fired = [r for r in al if r["status"] == "signal"]
+    missing = [f'{r["drug"]}/{r["analysis"]} {float(r["ror"]):.2f}'
+               for r in fired if f'{float(r["ror"]):.2f}' not in body]
+    check("신호가 선 줄이 있으면 본문이 그 값을 적는다", not missing, str(missing))
+    # 표가 "받친다" 인데 본문이 "받치지 못한다" 로 남아 있으면 안 된다. 줄바꿈에
+    # 걸리지 않게 공백을 지우고 본다
+    tbl_verdict = obs.get("obst_gray_fin", {}).get("verdict", "")
+    flat = "".join(body.split())
+    denies = "탈모를구토와같은크기의장애물로둔것은현재공개자료로는받치지못한다" in flat
+    check("본문의 탈모 판정이 표와 어긋나지 않는다",
+          ("받치지 못한다" in tbl_verdict) or not denies,
+          "표는 받친다고 적는데 본문은 받치지 못한다고 적는다")
 
 
 def main() -> int:
