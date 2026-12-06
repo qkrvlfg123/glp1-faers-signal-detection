@@ -358,6 +358,27 @@ def check_prescribing(text: str) -> None:
     thin = [k for k, v in items.items() if v["kind"] == "primary"
             and not (v.get("citation") or v.get("urls"))]
     check("1차 자료에 찾아갈 자리(인용 서지 또는 주소)가 있다", not thin, str(thin))
+    # 옮겨 적은 표는 산술로 확인한다. 작성기에만 두면 출처 파일을 다시 만들 때까지
+    # 아무것도 보지 않는다 — 앞서 한 번 그래서 역방향 시험이 놓쳤다.
+    tb = items.get("kr_appetite_suppressant_bmi", {}).get("table", {})
+    bands, n5 = tb.get("구간", []), tb.get("n")
+    check("표 5-7 빈도 합이 n 과 같다",
+          bool(bands) and sum(b["빈도"] for b in bands) == n5,
+          f"{sum(b['빈도'] for b in bands) if bands else '표 없음'} != {n5}")
+    check("표 5-7 비율이 빈도에서 나온다",
+          bool(bands) and all(abs(round(b["빈도"] / n5 * 100, 1) - b["비율"]) <= 0.05
+                              for b in bands), "비율이 빈도와 안 맞는다")
+    u = [b for b in bands if b["구간"] in ("23 미만", "23 이상, 25 미만", "25 이상, 27 미만")]
+    sh = round(sum(b["빈도"] for b in u) / n5 * 100, 1) if bands else None
+    check("27 미만 세 구간을 더하면 68.9% 다", sh == 68.9, str(sh))
+    check("가장 큰 구간은 BMI 23 미만이다",
+          bool(bands) and max(bands, key=lambda b: b["빈도"])["구간"] == "23 미만",
+          "최대 구간이 다르다")
+    # 수는 맞지만 약이 다르다. 그 구별이 지워지면 68.9% 가 위고비의 수로 읽힌다.
+    lim = items.get("kr_appetite_suppressant_bmi", {}).get("limits", "")
+    check("68.9% 의 한계가 '약이 다르다' 를 말한다",
+          "약이 다르다" in lim and "식욕억제제" in lim, "그 말이 없다")
+
     # 2차 자료는 원자료로 대조할 수 없다. 그러면 보도된 수끼리의 산술이라도 맞는지 본다.
     cnt = items.get("kr_prescription_volume", {}).get("counts", {})
     parts = sum(v for k, v in cnt.items() if k not in ("합계", "부작용 보고"))
@@ -368,8 +389,14 @@ def check_prescribing(text: str) -> None:
           all(v.get("source") for v in items.values() if v["kind"] == "secondary"),
           "출처 표시가 없다")
     # 문서가 '모른다' 를 '모른다' 로 적는지. 수치를 지어내면 여기서 걸린다.
-    check("문서가 BMI 27 미만 비율을 모른다고 적는다",
-          "공개 자료에 없다" in text or "자료가 없다" in text, "그런 말이 없다")
+    check("문서가 위고비의 BMI 27 미만 비율을 모른다고 적는다",
+          "위고비의 같은 수는 여전히 공개 자료에 없다" in text, "그런 말이 없다")
+    # 68.9% 는 쓸 수 있다. 단 **경구용 식욕억제제의 수로만** 쓸 수 있다. 그래서 그 수가
+    # 나오는 자리마다 약 이름이 가까이 있어야 한다 — 없으면 위고비의 수로 읽힌다.
+    naked689 = [m.start() for m in re.finditer(r"68\.9", text)
+                if "식욕억제제" not in text[max(0, m.start() - 700):m.start() + 700]]
+    check("68.9% 는 늘 '식욕억제제' 와 같은 자리에 적힌다", not naked689,
+          f"{len(naked689)}곳이 약 이름 없이 적혀 있다")
     # 확인하지 못한 값을 아예 숨기면 '찾아봤다' 는 기록이 사라진다. 적되, 그 자리에
     # **확인하지 못했다**는 말이 같이 있어야 한다. 근거처럼 굴러다니지 않게.
     # '위약 1%' 안의 '약 1%' 가 걸렸다. 앞 글자를 본다.

@@ -292,6 +292,45 @@ def p_secondary_as_primary(tmp):
                                                                       "urls": None}))
 
 
+def p_table_freq_wrong(tmp):
+    """표 5-7 의 빈도 하나를 바꾼 꼴. 합이 n 과 어긋나야 한다.
+    표를 옮기다 틀리는 것이 가장 흔한 사고다."""
+    def f(o):
+        o["items"]["kr_appetite_suppressant_bmi"]["table"]["구간"][0]["빈도"] = 90
+    patch_json(tmp, PRESCRIBE, f)
+
+
+def p_table_pct_wrong(tmp):
+    """빈도는 그대로 두고 비율만 바꾼 꼴. 비율이 빈도에서 안 나와야 한다."""
+    def f(o):
+        o["items"]["kr_appetite_suppressant_bmi"]["table"]["구간"][2]["비율"] = 24.8
+    patch_json(tmp, PRESCRIBE, f)
+
+
+def p_table_subtotal_wrong(tmp):
+    """구간 이름을 바꿔 27 미만 부분합이 68.9% 가 되지 않게 한 꼴."""
+    def f(o):
+        o["items"]["kr_appetite_suppressant_bmi"]["table"]["구간"][2]["구간"] = "26 이상, 27 미만"
+    patch_json(tmp, PRESCRIBE, f)
+
+
+def p_biggest_band_moved(tmp):
+    """가장 큰 구간을 23 미만에서 옮긴 꼴. 사용자가 기억한 사실이 뒤집힌다."""
+    def f(o):
+        b = o["items"]["kr_appetite_suppressant_bmi"]["table"]["구간"]
+        b[0]["빈도"], b[4]["빈도"] = 32, 80
+        b[0]["비율"], b[4]["비율"] = 12.5, 31.1
+    patch_json(tmp, PRESCRIBE, f)
+
+
+def p_drug_difference_erased(tmp):
+    """한계에서 '약이 다르다' 를 지운 꼴. 그러면 68.9% 가 위고비의 수로 읽힌다."""
+    def f(o):
+        o["items"]["kr_appetite_suppressant_bmi"]["limits"] = (
+            "처방 기록이 아니라 설문이다. 분모가 복용 경험자다.")
+    patch_json(tmp, PRESCRIBE, f)
+
+
 def p_counts_dont_add_up(tmp):
     """보도된 수끼리의 산술을 깬 꼴. 2차 자료에서 할 수 있는 최소한의 대조다."""
     patch_json(tmp, PRESCRIBE,
@@ -301,8 +340,18 @@ def p_counts_dont_add_up(tmp):
 
 def p_doc_claims_a_number(tmp):
     """문서가 '모른다' 를 지우고 수치를 댄 꼴."""
-    patch_text(tmp, DOC, "BMI 27 미만인 사람에게 나간 처방의 비율은 공개 자료에 없다",
-               "BMI 27 미만인 사람에게 나간 처방의 비율은 68.9% 다")
+    patch_text(tmp, DOC, "위고비의 같은 수는 여전히 공개 자료에 없다",
+               "위고비를 BMI 27 미만인 사람이 쓴 비율은 68.9% 다")
+
+
+def p_689_attributed_to_wegovy(tmp):
+    """68.9% 를 위고비의 수로 적은 꼴. **기획서가 실제로 한 실수 그대로다.**
+    문서에서 약 이름을 바꾸면 수와 기준은 그대로인데 결론만 틀린다."""
+    q = tmp / DOC
+    t = q.read_text(encoding="utf-8")
+    assert "식욕억제제" in t
+    t = t.replace("경구용 식욕억제제", "위고비").replace("식욕억제제", "위고비")
+    q.write_text(t, encoding="utf-8", newline="\n")
 
 
 CASES = [
@@ -342,7 +391,13 @@ CASES = [
     ("'없다' 고만 적고 이유를 지움", p_absent_without_reason, "처방 실태"),
     ("2차 자료를 1차로 올림", p_secondary_as_primary, "처방 실태"),
     ("문서가 못 찾은 수를 댐", p_doc_claims_a_number, "처방 실태"),
+    ("68.9% 를 위고비의 수로 적음", p_689_attributed_to_wegovy, "표 5-7"),
     ("처방 건수 내부 합을 깸", p_counts_dont_add_up, "처방 실태"),
+    ("표 5-7 빈도 하나를 바꿈", p_table_freq_wrong, "표 5-7"),
+    ("표 5-7 비율만 바꿈", p_table_pct_wrong, "표 5-7"),
+    ("27 미만 부분합을 깸", p_table_subtotal_wrong, "표 5-7"),
+    ("가장 큰 구간을 옮김", p_biggest_band_moved, "표 5-7"),
+    ("한계에서 '약이 다르다' 를 지움", p_drug_difference_erased, "표 5-7"),
     ("방해물이 없는 문헌 이름을 댐", a_unknown_ref, "방해물"),
     ("2.3 표에서 문헌 하나를 뺌", a_doc_drops_ref, "방해물"),
     ("문헌에서 DOI·PMID 를 지움", a_ref_without_id, "방해물"),
