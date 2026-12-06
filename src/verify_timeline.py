@@ -18,6 +18,9 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from docsec import sec                                   # noqa: E402
 SRC = ROOT / "results" / "timeline.json"
 DOC = ROOT / "docs" / "변화.md"
 
@@ -124,6 +127,9 @@ def main() -> int:
     print()
     print("## 문서")
     if doc:
+        # **문서 전체가 아니라 그 절에서** 본다. 다른 절에 같은 말이 들어오면 이 자리를
+        # 지워도 통과한다. 7단계에서 5절을 새로 쓰자 실제로 그렇게 됐다 (docsec.py)
+        s12 = sec(doc, "### 1.2")
         check("문서가 '보고 수는 사용량이 아니다' 를 적는다",
               "사용량이 아니" in doc, "그 말이 없다")
         # 낱말이 있는지가 아니라, **걸린 달마다** 달과 집중도가 적혀 있는지 본다.
@@ -131,11 +137,12 @@ def main() -> int:
         for k, v in drugs.items():
             for b in v["bulk_submissions"]:
                 m, pct = b["month"], f"{b['top_share'] * 100:.1f}%"
-                check(f"문서가 {m} 대량 제출을 달과 집중도까지 적는다",
-                      f"{m[:4]}-{m[4:]}" in doc and pct in doc,
-                      f"'{m[:4]}-{m[4:]}' 또는 '{pct}' 가 문서에 없다")
-        check("문서가 대량 제출의 원인을 단정하지 않는다",
-              "확정하지 않는다" in doc or "단정하지 않는다" in doc, "단정 금지 문장이 없다")
+                check(f"1.2 절이 {m} 대량 제출을 달과 집중도까지 적는다",
+                      f"{m[:4]}-{m[4:]}" in s12 and pct in s12,
+                      f"'{m[:4]}-{m[4:]}' 또는 '{pct}' 가 1.2 절에 없다")
+        check("1.2 절이 대량 제출의 원인을 단정하지 않는다고 그 자리에서 적는다",
+              "확정하지 않는다" in s12 or "단정하지 않는다" in s12,
+              "1.2 절에 단정 금지 문장이 없다")
     check("그림 fig15_timeline.png 가 있다",
           (ROOT / "figures" / "fig15_timeline.png").exists(), "없다")
 

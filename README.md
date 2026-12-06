@@ -511,6 +511,16 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
     **1.0 근처의 ROR 은 이 선택 하나에 뒤집히므로 소수 둘째 자리를 읽지 않는다.**
     빼기 전과 뺀 뒤 중 무엇이 맞는지는 이 자료로 고르지 못한다. 둘 다 적어 둔다.
 
+35. **한국 쪽 수치는 거의 전부 2차 자료다.** 급여 심사와 DUR 처방 실태(8절)에서
+    1차 출처로 직접 확인한 것은 **약제급여평가위원회가 위고비를 심의하지 않았다**는 것
+    하나다(심평원 보도자료 제10·11·12차 본문). 나머지 — 신청일 2026-10-07, DUR 점검
+    129만건과 미변경률 97.3%, 중복 처방 유지 70,018건, 처방 건수와 연령 분포 — 는
+    **국회 제출자료를 보도가 인용한 것**이고 **원자료를 받지 못했다.** 비급여 처방은
+    건강보험 청구 자료가 아니라 DUR 점검 기록으로만 남고, 그 기록은 정기 공개 대상이
+    아니다. 옮겨 적은 수의 **내부 산술이 맞물리는 것은 확인했지만**(항목별 합 = 전체,
+    비율 = 유지/경고), 산술이 맞는다는 것이 자료가 옳다는 뜻은 아니다. 신청일을 두고
+    **출처 충돌 하나도 풀지 못한 채 남겨 두었다.**
+
 **하지 않은 것** — 인과 추론, 발생률 추정, 약물 간 안전성 순위, 임상 권고.
 차폐 보정, 적극 비교군(active comparator) 분석, 중복 군집 제거, 다중비교 보정도 하지 않았다.
 위 6\~9번이 그 결과다. 한국 허가사항의 **개정일**도 확인하지 못했다 — 조항 XML 에 날짜가
@@ -550,6 +560,8 @@ python src/make_figures_comparison.py # fig11~fig12
 python src/make_figure_arc.py         # fig13~fig14
 python src/make_figure_timeline.py    # fig15
 python src/make_figure_sensitivity.py # fig16
+python src/build_reimbursement_source.py  # 한국 급여 심사·DUR 출처
+python src/verify_reimbursement.py
 python src/make_figure_gameflow.py    # fig10 게임 순서도
 
 # 4) 검증
@@ -767,7 +779,7 @@ SPEC.md                         수집 전에 정한 목표·규칙·판정 기�
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
 SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 45건 (버린 대안 포함)
+DECISIONS.md                    판단 기록 46건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획·고친 기록
@@ -812,11 +824,14 @@ src/
   make_figures_comparison.py    그림 11~12 (네 약물 비교)
   make_figure_arc.py            그림 13~14 (전개도, 네 약물의 보고 수)
   fetch_timeline.py             월별 추이 수집 + 절벽·대량 제출 걸러내기
+  docsec.py                     문서를 절 단위로 자른다 (검사 범위를 좁힌다)
   verify_timeline.py            7단계 점검 21개
   make_figure_timeline.py       그림 15 (월별 추이)
   sensitivity_bulk.py           대량 제출을 뺀 재계산
-  verify_sensitivity.py         민감도 분석 점검 21개
+  verify_sensitivity.py         민감도 분석 점검 22개
   make_figure_sensitivity.py    그림 16 (빼기 전과 뒤)
+  build_reimbursement_source.py 한국 급여 심사·DUR 출처 11개
+  verify_reimbursement.py       한국 출처 점검 42개
 tests/
   test_disproportionality.py    계산·결과·README 회귀 테스트 27개
   selftest_mutations.py         위 테스트의 역방향 시험 24개 + 판정 불변 2개

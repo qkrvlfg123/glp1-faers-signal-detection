@@ -92,6 +92,15 @@ jobs:
       - name: 민감도 분석의 역방향 시험
         run: python tests/selftest_sensitivity_mutations.py
 
+      - name: 한국 급여 심사·DUR 출처 (받아 둔 기사에서 옮긴 값이다)
+        run: python -I src/build_reimbursement_source.py
+
+      - name: 한국 출처 점검
+        run: python -I src/verify_reimbursement.py
+
+      - name: 한국 출처 점검의 역방향 시험
+        run: python tests/selftest_reimbursement_mutations.py
+
       - name: 문체 검사 (의문형·용언 명사형 종결)
         run: python tests/check_style.py
 
