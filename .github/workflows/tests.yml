@@ -83,6 +83,15 @@ jobs:
       - name: 7단계 점검의 역방향 시험 15개
         run: python tests/selftest_timeline_mutations.py
 
+      - name: 민감도 분석 — 대량 제출을 뺀 재계산 (캐시만 쓴다)
+        run: python -I src/sensitivity_bulk.py --offline
+
+      - name: 민감도 분석 점검
+        run: python -I src/verify_sensitivity.py
+
+      - name: 민감도 분석의 역방향 시험
+        run: python tests/selftest_sensitivity_mutations.py
+
       - name: 문체 검사 (의문형·용언 명사형 종결)
         run: python tests/check_style.py
 

@@ -503,6 +503,14 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
     그 달 신고의 84.4%가 미국 소비자 신고다. **원인은 확정하지 않았다.** 이 덩어리를
     뺀 민감도 분석은 아직 하지 않았으므로, 기존 ROR 값에 이 구간이 들어 있다.
 
+34. **대량 제출을 빼면 음성 대조가 깨진다.** 7단계에서 찾은 덩어리 7일을 모든
+    질의에서 빼고 다시 계산하면 탈모 순위는 그대로지만(1.84 / 1.12 / 0.99 / 0.52),
+    **세마글루타이드의 음성 대조(교통사고)가 1.04 에서 1.20 으로 올라 음성에서
+    벗어난다**(95% 하한 1.05). 리라글루타이드도 하한이 1.00 이다. 세마글루타이드에서
+    빠진 19,069건이 위장관 증상에 몰려 있어 다른 결과의 몫이 저절로 올라가기 때문이다.
+    **1.0 근처의 ROR 은 이 선택 하나에 뒤집히므로 소수 둘째 자리를 읽지 않는다.**
+    빼기 전과 뺀 뒤 중 무엇이 맞는지는 이 자료로 고르지 못한다. 둘 다 적어 둔다.
+
 **하지 않은 것** — 인과 추론, 발생률 추정, 약물 간 안전성 순위, 임상 권고.
 차폐 보정, 적극 비교군(active comparator) 분석, 중복 군집 제거, 다중비교 보정도 하지 않았다.
 위 6\~9번이 그 결과다. 한국 허가사항의 **개정일**도 확인하지 못했다 — 조항 XML 에 날짜가
@@ -541,6 +549,7 @@ python src/make_figures_strata.py     # fig8~fig9
 python src/make_figures_comparison.py # fig11~fig12
 python src/make_figure_arc.py         # fig13~fig14
 python src/make_figure_timeline.py    # fig15
+python src/make_figure_sensitivity.py # fig16
 python src/make_figure_gameflow.py    # fig10 게임 순서도
 
 # 4) 검증
@@ -758,7 +767,7 @@ SPEC.md                         수집 전에 정한 목표·규칙·판정 기�
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
 SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 44건 (버린 대안 포함)
+DECISIONS.md                    판단 기록 45건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획·고친 기록
@@ -805,6 +814,9 @@ src/
   fetch_timeline.py             월별 추이 수집 + 절벽·대량 제출 걸러내기
   verify_timeline.py            7단계 점검 21개
   make_figure_timeline.py       그림 15 (월별 추이)
+  sensitivity_bulk.py           대량 제출을 뺀 재계산
+  verify_sensitivity.py         민감도 분석 점검 21개
+  make_figure_sensitivity.py    그림 16 (빼기 전과 뒤)
 tests/
   test_disproportionality.py    계산·결과·README 회귀 테스트 27개
   selftest_mutations.py         위 테스트의 역방향 시험 24개 + 판정 불변 2개

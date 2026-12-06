@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-06T08:36:42Z",
+  "http_status": 200,
+  "search": "((patient.reaction.reactionmeddrapt.exact:\"CONSTIPATION\")) AND NOT (receivedate:[20250715 TO 20250715] OR receivedate:[20250716 TO 20250716] OR receivedate:[20250718 TO 20250718] OR receivedate:[20260219 TO 20260219] OR receivedate:[20260423 TO 20260423] OR receivedate:[20260426 TO 20260426] OR receivedate:[20260428 TO 20260428])",
+  "total": 216402
+}
