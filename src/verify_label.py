@@ -6,7 +6,8 @@
 `verify_step1.py` 가 논문 PDF 에 대해 하는 일과 같다. 세 가지를 본다.
 
     1. sha256 이 JSON 에 적힌 것과 같은지 (다른 판으로 대조하면 뜻이 없다)
-    2. 저장한 인용문이 원문 안에 **그대로** 있는지 (미국 9개, 한국 8개)
+    2. 저장한 인용문이 원문 안에 **그대로** 있는지 (미국 14개, 한국 8개)
+    3. 한국 이상반응 항에 등재된 용어와, 용량에 따라 오르는 탈모 표
     3. 증량 표의 주차와 용량이 그 짝으로 원문에 있는지 (미국 4줄, 한국 5줄)
     4. 허가사항에 **없다**고 적어 둔 낱말이 정말 0회인지
 
@@ -84,6 +85,18 @@ def main() -> int:
             bad.append(f"증량 표 {row['weeks']} {row['dose']} 가 PDF 에 없다")
 
     low = text.lower()
+    rows = us.get("table_ar_hair_loss", [])
+    print(f"\n## 이상반응 표 — 탈모 {len(rows)}줄 (용량에 따라 오르는지)")
+    for row in rows:
+        want = f"{row['term']} {row['placebo_pct']} {row['dose_2_4mg_pct']} " \
+               f"{row['dose_7_2mg_pct']}"
+        hit = want in text
+        print(f"  [{'그대로' if hit else '없다'}] {want}  "
+              f"(위약 {row['placebo_pct']}% · 2.4mg {row['dose_2_4mg_pct']}% · "
+              f"7.2mg {row['dose_7_2mg_pct']}%)")
+        if not hit:
+            bad.append(f"이상반응 표의 '{want}' 가 원문에 없다")
+
     print(f"\n## 기재 없음 {len(us['absent_terms'])}개")
     for term in us["absent_terms"]:
         gone = term not in low
@@ -135,11 +148,37 @@ def main() -> int:
             if not hit:
                 bad.append(f"한국 증량 표 {row['weeks']} {row['dose']} 가 원문에 없다")
 
+        terms = kr.get("ae_terms", [])
+        print(f"\n## 한국 이상반응 항에 등재된 용어 {len(terms)}개")
+        for term in terms:
+            hit = term in kr_text["NB"]
+            print(f"  [{'등재' if hit else '없다'}] {term}")
+            if not hit:
+                bad.append(f"한국 이상반응 항에 '{term}' 가 없다")
+
+        head = kr.get("table_teen_header")
+        teen = kr.get("table_teen", [])
+        if head:
+            hit = head in kr_text["NB"]
+            print(f"\n## 한국 청소년 시험 표 {len(teen)}줄  [{'머리글 그대로' if hit else '머리글 없다'}] {head}")
+            if not hit:
+                bad.append(f"청소년 시험 표 머리글 '{head}' 가 원문에 없다")
+        for row in teen:
+            want = f"{row['term']} {row['drug_pct']} {row['placebo_pct']}"
+            hit = want in kr_text["NB"]
+            print(f"  [{'그대로' if hit else '없다'}] {want}  "
+                  f"(이 약 {row['drug_pct']}% · 위약 {row['placebo_pct']}%)")
+            if not hit:
+                bad.append(f"청소년 시험 표의 '{want}' 가 원문에 없다")
+
     print("\n## 앞서 쓴 판 (기록)")
     pv = us["prior_version"]
     print(f"  {pv['document']} — {pv['used_until']} 까지 썼다")
     for k, why in sorted(pv["changed"].items()):
         print(f"    {k:14s} {why}")
+
+    print("\n## 기준 문서")
+    print(f"  {doc.get('basis', '적혀 있지 않다')}")
 
     print("\n## 대조하지 못한 것")
     print(f"  {kr['limits']}")

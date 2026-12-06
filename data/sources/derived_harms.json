@@ -1,0 +1,188 @@
+{
+ "basis": "한국 허가사항 (식약처). 미국 쪽 조항은 두 나라가 갈리는 자리에만 쓰고, 그때 어느 나라 조항인지를 사슬마다 적는다.",
+ "built_by": "src/build_derived_source.py",
+ "chains": {
+  "gastric_to_aspiration": {
+   "basis": "kr",
+   "chain": [
+    "위 배출 지연",
+    "마취·깊은 진정",
+    "폐 흡인"
+   ],
+   "code": [],
+   "code_results": {},
+   "in_game": "없다",
+   "label_quotes": [
+    "aspiration"
+   ],
+   "note": "수술·내시경을 앞두고 알려야 하는 위험이다. 한국 허가사항 이상반응 항에도 '위 배출 지연' 이 등재되어 있지만, 마취 시 흡인을 잇는 문장은 미국 쪽 5.10 조항에서 확인했다. 두 나라 기재가 다른 자리다.",
+   "refs": [],
+   "us_also": [
+    "aspiration"
+   ],
+   "verdict": "허가사항이 경로를 직접 적는다"
+  },
+  "gi_to_aki": {
+   "basis": "kr",
+   "chain": [
+    "오심·구토·설사",
+    "탈수",
+    "급성 신손상"
+   ],
+   "code": [
+    "code:vomiting",
+    "code:acute_kidney_injury"
+   ],
+   "code_results": {
+    "acute_kidney_injury": {
+     "n_metrics_positive": 0,
+     "n_reports": 1604,
+     "ror": 0.96,
+     "status": "no_signal"
+    },
+    "vomiting": {
+     "n_metrics_positive": 3,
+     "n_reports": 10351,
+     "ror": 4.58,
+     "status": "signal"
+    }
+   },
+   "in_game": "절반 — 구토는 방해물로 있고 신장은 퀴즈에 있지만, 둘을 잇는 말은 없다",
+   "label_quotes": [
+    "dehydration_renal",
+    "gi_stop"
+   ],
+   "note": "게임에서 구토와 신장은 서로 다른 화면에 있다. 허가사항은 한 문장 안에 둔다. 물을 못 마시게 되는 것이 신장까지 가는 길이라는 말이 빠지면, 구토를 '참으면 되는 불편' 으로 읽게 된다.",
+   "refs": [],
+   "us_also": [
+    "aki_dehydration"
+   ],
+   "verdict": "허가사항이 경로를 직접 적는다"
+  },
+  "loss_to_alopecia": {
+   "basis": "kr",
+   "chain": [
+    "큰 체중 감량 (20% 이상)",
+    "모발 손실"
+   ],
+   "code": [
+    "code:alopecia"
+   ],
+   "code_results": {
+    "alopecia": {
+     "n_metrics_positive": 2,
+     "n_reports": 1169,
+     "ror": 1.13,
+     "status": "discordant"
+    }
+   },
+   "in_game": "있다 — 탈모 방해물",
+   "label_quotes": [
+    "alopecia",
+    "alopecia_weightloss"
+   ],
+   "note": "내가 처음에 틀린 자리다. FAERS 불균형 신호가 서지 않고 STEP 1 표 3 에 행이 없다는 두 가지만 보고 '받치지 못한다' 고 적었다. 정작 기준 문서인 한국 허가사항 이상반응 항에 모발 손실이 수치째로 올라 있었고, 체중 감소 폭이 클 때 더 빈번했다는 말까지 있었다. 미국 허가사항도 흔한 이상반응 목록에 hair loss 를 넣고, 용량이 오르면 1% → 3% → 6% 로 오른다. 불균형분석에서 신호가 서지 않는 것과 허가사항에 없는 것은 다른 말이다.",
+   "refs": [],
+   "us_also": [
+    "ar_common"
+   ],
+   "verdict": "한국 허가사항이 성인 수치로 받친다 (2.5% 대 위약 1.0%)"
+  },
+  "loss_to_lean_mass": {
+   "basis": "문헌",
+   "chain": [
+    "체중 감량",
+    "절대 제지방량 감소"
+   ],
+   "code": [],
+   "code_results": {},
+   "in_game": "없다",
+   "label_quotes": [],
+   "note": "절대 제지방량은 줄었고 체중에 대한 비율은 늘었다고 논문 본문이 적는다. 두 말이 함께 있어야 뜻이 산다. 인터넷에 도는 '감량분의 38~45%가 근육' 같은 수치는 보충자료 표 S5 에서 나온 것인데 그 파일을 받지 않았고, 출처마다 분모가 달라 값이 갈린다. 그래서 수치를 적지 않는다. DXA 하위집단은 140명이고 BMI 40 이하만 들어갔다.",
+   "refs": [],
+   "verdict": "STEP 1 본문이 한 문장으로 적는다. 킬로그램 수치는 확인하지 않았다"
+  },
+  "stop_to_regain": {
+   "basis": "문헌",
+   "chain": [
+    "투약 중단",
+    "체중 재증가"
+   ],
+   "code": [],
+   "code_results": {},
+   "in_game": "없다",
+   "label_quotes": [],
+   "note": "허가사항에서 'regain' 은 한 번도 나오지 않는다. 끊은 뒤의 일은 허가사항이 다루는 범위가 아니다. 그래서 문헌으로만 받친다.",
+   "refs": [
+    "ref:regain_step1ext",
+    "ref:regain_meta"
+   ],
+   "verdict": "문헌이 받친다. 허가사항에는 이 말이 없다"
+  },
+  "weight_loss_to_gallstone": {
+   "basis": "kr",
+   "chain": [
+    "빠른 체중 감량",
+    "담석증·담낭염"
+   ],
+   "code": [
+    "code:cholelithiasis",
+    "code:cholecystitis"
+   ],
+   "code_results": {
+    "cholecystitis": {
+     "n_metrics_positive": 3,
+     "n_reports": 671,
+     "ror": 5.49,
+     "status": "signal"
+    },
+    "cholelithiasis": {
+     "n_metrics_positive": 3,
+     "n_reports": 964,
+     "ror": 5.75,
+     "status": "signal"
+    }
+   },
+   "in_game": "없다",
+   "label_quotes": [
+    "gallstone_chole"
+   ],
+   "note": "한국 허가사항 이상반응 항에 '담석증' 이 등재되어 있고, 청소년 시험 빈도표에서는 4% 대 위약 0% 다. STEP 1 성인에서는 1.8% 대 0.6% 다.",
+   "refs": [],
+   "us_also": [
+    "gallbladder"
+   ],
+   "verdict": "허가사항이 직접 연결하고, 내 FAERS 계산도 같은 방향이다"
+  }
+ },
+ "note": "부작용에서 파생되는 위험이다. 허가사항·논문이 **경로를 적어 둔 것만** 넣는다. 그럴듯해 보여 내가 이어 붙인 연결은 넣지 않는다.",
+ "refs": {
+  "ref:regain_meta": {
+   "authors": "(체계적 문헌고찰 및 비선형 메타회귀)",
+   "bearing": "supports",
+   "journal": "eClinicalMedicine",
+   "limits": "이 저장소는 초록 수준까지만 확인했다. 수치를 인용하지 않는다.",
+   "says": "GLP-1 수용체 작용제를 끊은 뒤 체중이 되돌아오는 흐름을 여러 연구를 모아 본 것이다. 되돌아옴이 한 시험만의 일이 아니라는 쪽을 받친다.",
+   "supports": "되돌아옴이 STEP 1 하나에 그치지 않는다",
+   "title": "Trajectory of weight regain after cessation of GLP-1 receptor agonists: a systematic review and nonlinear meta-regression",
+   "url": "https://www.thelancet.com/journals/eclinm/article/PIIS2589-5370(26)00043-X/fulltext",
+   "year": 2026
+  },
+  "ref:regain_step1ext": {
+   "authors": "Wilding JPH, Batterham RL, Davies M, et al.",
+   "bearing": "supports",
+   "doi": "10.1111/dom.14725",
+   "journal": "Diabetes Obes Metab",
+   "limits": "연장 단계 분석은 전부 탐색적이라고 논문이 밝힌다. 되돌아오는 속도가 STEP 4 보다 빨랐던 것은 STEP 1 참가자가 더 많이 빠졌던 탓일 수 있다고 저자들이 적는다.",
+   "pages": "1553-1564",
+   "pmcid": "PMC9542252",
+   "says": "약을 끊고 1년 뒤 감량분의 약 3분의 2가 되돌아왔다. 68주에 17.3% 였던 감량이 120주에 11.6%p 되돌아와 순 5.6% 가 됐다 (연장 분석 327명).",
+   "supports": "약을 끊으면 체중이 되돌아온다. 게임이 다루지 않은 '끊은 뒤' 가 있다",
+   "title": "Weight regain and cardiometabolic effects after withdrawal of semaglutide: The STEP 1 trial extension",
+   "url": "https://dom-pubs.onlinelibrary.wiley.com/doi/10.1111/dom.14725",
+   "volume": "24",
+   "year": 2022
+  }
+ },
+ "signals_file": "results/signals.csv"
+}

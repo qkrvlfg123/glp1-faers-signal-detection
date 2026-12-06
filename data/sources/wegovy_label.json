@@ -1,4 +1,5 @@
 {
+ "basis": "한국 허가사항 (식약처). 게임은 한국에서 한국어로 만들어졌고 한국 환자를 상정하므로, 판정의 기준 문서는 한국 허가사항이다. 미국 쪽은 대조용이다 — 두 나라가 갈리는 자리를 드러내는 데 쓴다.",
  "built_by": "src/build_label_source.py",
  "claim_map": {
   "quiz1": [
@@ -39,6 +40,15 @@
  },
  "kr": {
   "accessed": "2026-12-05",
+  "ae_terms": [
+   "모발 손실",
+   "담석증",
+   "급성 췌장염",
+   "위 배출 지연",
+   "장 폐쇄",
+   "비동맥 전방 허혈성 시신경병증"
+  ],
+  "ae_terms_note": "식약처 허가사항 이상반응 항의 MedDRA 빈도표에 등재된 용어다. 등재 자체가 근거다 — 식약처가 이 약의 이상반응으로 인정했다는 뜻이기 때문이다. 게임의 탈모 방해물이 여기 있다.",
   "approved": "2023-04-27",
   "classification": "전문의약품",
   "company": "노보노디스크제약(주)",
@@ -52,6 +62,30 @@
     "section": "효능효과 — 성인",
     "supports": "식이·운동의 **보조요법**이다. 약만 쓰는 치료가 아니다"
    },
+   "alopecia": {
+    "file": "NB",
+    "quote": "모발 손실은 이 약으로 치료한 환자의 2.5%, 위약을 투여 받은 환자의 1.0%로 보고되었다.",
+    "section": "사용상의 주의사항 — 특정 약물이상반응 (모발 손실)",
+    "supports": "**게임의 탈모 방해물을 한국 허가사항이 성인 수치로 받친다** (2.5% 대 1.0%). 내가 FAERS 만 보고 '받치지 못한다' 고 쓴 자리다"
+   },
+   "alopecia_weightloss": {
+    "file": "NB",
+    "quote": "모발 손실은 큰 체중 감소 (20% 이상)를 보인 환자에서 더 빈번하게 보고되었다.",
+    "section": "사용상의 주의사항 — 특정 약물이상반응 (모발 손실)",
+    "supports": "모발 손실이 **체중 감소 폭에 따라** 더 자주 보고됐다. 체중 감량이 탈모를 부르는 경로가 허가사항에 적혀 있다"
+   },
+   "aspiration": {
+    "file": "NB",
+    "quote": "전신 마취 또는 깊은 진정 시술을 시행하기 전, 위 배출 지연 (3. 이상사례 항 참조)으로 인해 위 잔류물 관련 위험이 증가하는 것을 고려해야 한다.",
+    "section": "사용상의 주의사항 — 전신 마취 또는 깊은 진정과 관련한 흡인",
+    "supports": "위 배출 지연 → 마취 시 폐 흡인. 한국 허가사항도 이 경로를 적는다"
+   },
+   "dehydration_renal": {
+    "file": "NB",
+    "quote": "GLP-1 수용체 효능제의 사용은 탈수를 유발할 수 있는 위장관 약물이상반응과 관련이 있을 수 있으며, 이는 드물게 신 기능을 악화시킬 수 있다.",
+    "section": "사용상의 주의사항 — 일반적 주의 (탈수)",
+    "supports": "**파생 경로가 한국 허가사항에 적혀 있다** — 위장관 이상반응 → 탈수 → 신 기능 악화. 게임이 따로 둔 구토와 신장이 한 줄로 이어진다"
+   },
    "delay": {
     "file": "UD",
     "quote": "중대한 위장관 증상이 있는 경우, 증상이 개선될 때까지 용량 증량을 연기하거나 이전 용량으로 낮추는 것을 고려한다.",
@@ -63,6 +97,18 @@
     "quote": "투여 용량은 16주 동안 유지 용량인 주 1회 2.4 mg까지 단계적으로 증량한다",
     "section": "용법용량 — 성인",
     "supports": "16주에 걸쳐 올린다. 올리는 것이 목표가 아니라 유지 용량에 닿는 과정이다"
+   },
+   "gallstone_chole": {
+    "file": "NB",
+    "quote": "성인 임상 시험에서 담석증은 1.6% 보고되었으며 이 약으로 치료한 환자의 0.6%에서 담낭염으로 이어졌다.",
+    "section": "사용상의 주의사항 — 특정 약물이상반응 (급성 담석 질환/담석증)",
+    "supports": "담석증이 담낭염으로 '이어졌다' 는 말이 그대로 있다. 성인 수치까지 적혀 있다"
+   },
+   "gi_stop": {
+    "file": "NB",
+    "quote": "위장관 사례로 투여를 중단한 성인 환자는 4.3%였다.",
+    "section": "사용상의 주의사항 — 특정 약물이상반응 (위장관 약물이상반응)",
+    "supports": "위장관 부작용이 투약 중단으로 이어진 비율이다. STEP 1 의 4.5% 와 비슷하다"
    },
    "indication_bmi": {
     "file": "EE",
@@ -93,6 +139,18 @@
     "quote": "주 1회 2.4 mg을 초과하여 투여하는 것은 권장되지 않는다.",
     "section": "용법용량 — 성인",
     "supports": "2.4 mg 이 상한이다. 더 올리는 것은 권장되지 않는다"
+   },
+   "naion": {
+    "file": "NB",
+    "quote": "세마글루티드 노출이 비동맥 전방 허혈성 시신경 병증 발생의 상대 위험도를 약 2배 증가시키는 것과 관련이 있음을 시사한다.",
+    "section": "사용상의 주의사항 — 특정 약물이상반응 (비동맥 전방 허혈성 시신경 병증)",
+    "supports": "미국 SPL 19판에는 이 말이 없고 한국 허가사항에는 있다. 두 나라 기재가 갈리는 자리다"
+   },
+   "suicide": {
+    "file": "NB",
+    "quote": "만성 체중 관리 목적으로 이 약을 투여받는 환자의 우울증, 자살 충동이나 행동 그리고/또는 기분이나 행동의 비정상적인 변화가 발견되거나 악화되는지 모니터링이 필요하다.",
+    "section": "사용상의 주의사항 — 자살 행동 및 자살 생각",
+    "supports": "허가사항이 모니터링을 요구한다. 내 FAERS 분석의 자살관념 결과를 읽을 때 함께 놓아야 하는 조항이다"
    }
   },
   "read_by": "machine",
@@ -103,6 +161,12 @@
     "name": "EE.xml",
     "sha256": "697cce21ef16b05e1ab865d994c386ea2c42f263a93f50605010b99e7355c811",
     "url": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/EE"
+   },
+   {
+    "bytes": 47122,
+    "name": "NB.xml",
+    "sha256": "181028f28929d8af0765d6871ba18b03385a20c429b2429dd798445bef747080",
+    "url": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/NB"
    },
    {
     "bytes": 4989,
@@ -133,14 +197,29 @@
     "weeks": "유지용량"
    }
   ],
+  "table_teen": [
+   {
+    "drug_pct": "4",
+    "placebo_pct": "0",
+    "term": "모발 손실"
+   },
+   {
+    "drug_pct": "4",
+    "placebo_pct": "0",
+    "term": "담석증"
+   }
+  ],
+  "table_teen_header": "이 약 (n=133), %",
+  "table_teen_note": "청소년(12세 이상) 임상시험 수치다. 성인 수치가 아니다.",
   "urls": {
    "EE": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/EE",
+   "NB": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/NB",
    "UD": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/UD"
   }
  },
- "note": "게임 문항 판정에 쓴 허가사항 문장이다. 미국 쪽은 PDF 에서 기계가 뽑고 src/verify_label.py 가 같은 PDF 로 다시 대조한다. 한국 쪽은 사람이 읽어 적었다.",
+ "note": "게임 문항 판정에 쓴 허가사항 문장이다. 두 나라 모두 원문 파일에서 기계가 뽑고, src/verify_label.py 가 같은 파일로 다시 대조한다. 사람이 손으로 옮겨 적은 문장은 없다 — 옮겨 적다 요약이 섞인 적이 있어서다(D35).",
  "us": {
-  "absent_note": "허가사항 전문에 이 낱말이 한 번도 없다. 게임이 담배·카페인을 피해야 할 것으로 둔 전제를 허가사항은 받치지 않는다. 'alcohol' 5회는 전부 MASH·NAFLD 의 'non-alcoholic' 과 알코올 솜이다.",
+  "absent_note": "허가사항 전문에 이 낱말이 한 번도 없다. 게임이 담배·카페인을 피해야 할 것으로 둔 전제를 허가사항은 받치지 않는다. 'alcohol' 11회는 전부 MASH·NAFLD 의 'non-alcoholic' 과 주사 전 알코올 솜이다. 음주 주의가 아니다.",
   "absent_terms": [
    "caffeine",
    "smoking",
@@ -173,6 +252,21 @@
     "section": "1 INDICATIONS AND USAGE",
     "supports": "식이·운동과 **함께** 쓰는 약이다 (단독 요법이 아니다)"
    },
+   "aki_dehydration": {
+    "quote": "The majority of the reported events occurred in patients who experienced gastrointestinal adverse reactions leading to dehydration such as nausea, vomiting, or diarrhea",
+    "section": "5.4 Acute Kidney Injury",
+    "supports": "**파생 경로가 허가사항에 적혀 있다** — 오심·구토·설사 → 탈수 → 급성 신손상. 게임이 따로 둔 항목들이 실은 한 줄로 이어진다"
+   },
+   "ar_common": {
+    "quote": "gastroenteritis, gastroesophageal reflux disease, and hair loss",
+    "section": "6.1 Clinical Trials Experience — Most common adverse reactions",
+    "supports": "**탈모(hair loss)가 허가사항의 흔한 이상반응 목록에 있다.** 게임의 탈모 방해물은 허가사항 수준에서 받쳐진다"
+   },
+   "aspiration": {
+    "quote": "There have been rare postmarketing reports of pulmonary aspiration in patients receiving GLP-1 receptor agonists undergoing elective surgeries or procedures",
+    "section": "5.10 Pulmonary Aspiration During General Anesthesia or Deep Sedation",
+    "supports": "위 배출 지연 → 마취·깊은 진정 시 폐 흡인. 약을 끊는 시점까지 따져야 하는 위험이고, 게임에는 없다"
+   },
    "comorbid": {
     "quote": "adults with overweight in the presence of at least one weight-related comorbid condition.",
     "section": "1 INDICATIONS AND USAGE",
@@ -187,6 +281,11 @@
     "quote": "The recommended starting dosage of WEGOVY injection is 0.25 mg administered subcutaneously once weekly.",
     "section": "2.2 Recommended Dosage for WEGOVY Injection",
     "supports": "0.25 mg 에서 시작한다"
+   },
+   "gallbladder": {
+    "quote": "Treatment with WEGOVY is associated with an increased occurrence of cholelithiasis and cholecystitis",
+    "section": "5.3 Acute Gallbladder Disease",
+    "supports": "담석증·담낭염을 허가사항이 직접 연결한다. 내 FAERS 분석의 담석 신호(네 약 모두)와 같은 방향이다"
    },
    "indication": {
     "quote": "WEGOVY injection is indicated in combination with a reduced calorie diet and increased physical activity:",
@@ -241,6 +340,14 @@
    {
     "dose": "1.7 mg",
     "weeks": "13 through 16"
+   }
+  ],
+  "table_ar_hair_loss": [
+   {
+    "dose_2_4mg_pct": "3",
+    "dose_7_2mg_pct": "6",
+    "placebo_pct": "1",
+    "term": "Hair loss"
    }
   ],
   "term_counts": {

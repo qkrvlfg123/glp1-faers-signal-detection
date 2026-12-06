@@ -265,7 +265,8 @@ def check_label(text: str) -> None:
           bool(lab["us"].get("prior_version", {}).get("changed")), "기록이 없다")
     check("한국 쪽도 원문 파일 해시가 있다",
           lab["kr"].get("read_by") == "machine"
-          and len(lab["kr"].get("source_files", [])) == 2
+          and len(lab["kr"].get("source_files", [])) == len(lab["kr"].get("urls", {}))
+          and len(lab["kr"].get("source_files", [])) >= 3
           and all(len(f.get("sha256", "")) == 64 and f.get("url")
                   for f in lab["kr"]["source_files"]), "해시나 받는 자리가 없다")
     check("두 나라 모두 어느 조항의 문장인지 적혀 있다",
@@ -345,6 +346,26 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
     check("방해물마다 단 근거가 출처 파일과 같다", not wrong, str(wrong))
     bad_asset = {k: v[0] for k, v in rows.items()
                  if v[0] != obs.get(k, {}).get("asset")}
+
+    # docs/게임근거.md 의 방해물 표도 같은 출처와 맞춰야 한다. 2.3 표만 보고 있었더니
+    # 탈모 판정을 뒤집을 때 이 표가 옛 판정을 그대로 들고 있었고, 검사는 통과했다.
+    ref_doc = (ROOT / "docs" / "게임근거.md").read_text(encoding="utf-8")
+    seen = {}
+    for line in ref_doc.splitlines():
+        if not line.startswith("| ") or line.count("|") < 5:
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if cells[0] in obs:
+            seen[cells[0]] = cells[-1]
+    check(f"게임근거.md 표에 방해물 {len(obs)}종이 있다",
+          set(seen) == set(obs), f"빠진 것 {sorted(set(obs) - set(seen))}")
+    wrong = {}
+    for name, item in obs.items():
+        head = item["verdict"].split("(")[0].split("—")[0].strip()
+        if name in seen and head not in seen[name]:
+            wrong[name] = (head, seen[name][:46])
+    check("게임근거.md 표의 판정이 출처 파일과 같다", not wrong, str(wrong))
+
     check("2.3 표의 자원 이름이 출처 파일과 같다", not bad_asset, str(bad_asset))
 
 

@@ -90,6 +90,35 @@ US_QUOTES = {
     # 2.4 mg 을 4주 이상 견디고 추가 감량이 임상적으로 필요하면 7.2 mg(WEGOVY HD)까지 올린다.
     # 게임 2번 문항이 "최대 용량인 2.4mg" 이라고 적은 부분이 이 판에서는 사실과 다르다.
     # 한국 허가사항은 여전히 2.4 mg 이 상한이다 — 나라가 갈린다(D36).
+    "ar_common": {
+        "section": "6.1 Clinical Trials Experience — Most common adverse reactions",
+        "quote": "gastroenteritis, gastroesophageal reflux disease, and hair loss",
+        "supports": "**탈모(hair loss)가 허가사항의 흔한 이상반응 목록에 있다.** "
+                    "게임의 탈모 방해물은 허가사항 수준에서 받쳐진다",
+    },
+    "aki_dehydration": {
+        "section": "5.4 Acute Kidney Injury",
+        "quote": "The majority of the reported events occurred in patients who "
+                 "experienced gastrointestinal adverse reactions leading to dehydration "
+                 "such as nausea, vomiting, or diarrhea",
+        "supports": "**파생 경로가 허가사항에 적혀 있다** — 오심·구토·설사 → 탈수 → "
+                    "급성 신손상. 게임이 따로 둔 항목들이 실은 한 줄로 이어진다",
+    },
+    "aspiration": {
+        "section": "5.10 Pulmonary Aspiration During General Anesthesia or Deep Sedation",
+        "quote": "There have been rare postmarketing reports of pulmonary aspiration in "
+                 "patients receiving GLP-1 receptor agonists undergoing elective surgeries "
+                 "or procedures",
+        "supports": "위 배출 지연 → 마취·깊은 진정 시 폐 흡인. 약을 끊는 시점까지 "
+                    "따져야 하는 위험이고, 게임에는 없다",
+    },
+    "gallbladder": {
+        "section": "5.3 Acute Gallbladder Disease",
+        "quote": "Treatment with WEGOVY is associated with an increased occurrence of "
+                 "cholelithiasis and cholecystitis",
+        "supports": "담석증·담낭염을 허가사항이 직접 연결한다. 내 FAERS 분석의 담석 "
+                    "신호(네 약 모두)와 같은 방향이다",
+    },
     "max_hd": {
         "section": "2.2 Recommended Dosage for WEGOVY Injection — Weight Reduction in Adults",
         "quote": "the dosage may be increased to a maximum dosage of 7.2 mg subcutaneously "
@@ -123,6 +152,15 @@ US_QUOTES = {
 # 주차와 용량이 그 차례로 PDF 본문에 나오는지만 확인한다.
 US_TABLE1 = [("1 through 4", "0.25 mg"), ("5 through 8", "0.5 mg"),
              ("9 through 12", "1 mg"), ("13 through 16", "1.7 mg")]
+
+# 6.1 표의 탈모 행. 위약 1% · 2.4 mg 3% · 7.2 mg 6% 으로 용량에 따라 오른다.
+# 용량-반응은 우연한 동시 발생과 구별되는 근거라서 숫자째로 박아 둔다.
+US_TABLE_AR = [("Hair loss", "1", "3", "6")]
+
+# --- 파생 위험: 허가사항이 **경로를 적어 둔 것** -----------------------------
+# 게임은 부작용을 하나씩 떨어진 항목으로 둔다. 그런데 허가사항은 앞의 부작용이 뒤의
+# 부작용을 부르는 **경로**를 적는다. 그 경로가 적힌 조항만 모은다.
+# 내가 지어낸 연결이 아니라는 것을 보이려고 조항 문장을 그대로 둔다.
 
 # --- 허가사항에 **없는** 말 ---------------------------------------------------
 # 게임은 담배·카페인·기름진 음식을 피해야 할 것으로 둔다. 허가사항이 그렇게 적는지 보려고
@@ -171,10 +209,89 @@ US_PRIOR = {
 KR_URLS = {
     "EE": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/EE",
     "UD": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/UD",
+    "NB": "https://nedrug.mfds.go.kr/pbp/cmn/xml/drb/202301384/NB",
 }
+# NB 는 사용상의 주의사항이다. 이상반응 빈도표와 함께 **파생 경로를 적은 문장들**이 들어
+# 있다. 탈수가 신 기능을 악화시킨다는 말, 담석증이 담낭염으로 이어진다는 말, 마취 전에
+# 위 배출 지연을 고려해야 한다는 말이 전부 여기 있다. 처음에 EE·UD 만 받아서 이 문장들을
+# 못 봤고, 그 상태로 탈모를 "받치지 못한다" 고 썼다.
+
+# 이상반응 항(NB)에 **등재된 용어**. 표의 칸이라 문장이 아니고, 그래서 낱말로 대조한다.
+# 등재 자체가 근거다 — 식약처가 이 약의 이상반응으로 인정했다는 뜻이기 때문이다.
+# 게임이 방해물로 쓴 탈모가 여기 있다. 내가 FAERS 만 보고 "받치지 못한다" 고 쓴 자리다.
+KR_AE_TERMS = ["모발 손실", "담석증", "급성 췌장염", "위 배출 지연", "장 폐쇄",
+               "비동맥 전방 허혈성 시신경병증"]
+
+# 청소년(12세 이상) 임상시험 빈도표. 이 약 n=133, 위약 n=67.
+# 성인 수치가 아니라는 것을 흐리지 않으려고 표 머리글까지 같이 대조한다.
+KR_TABLE_TEEN_HEADER = "이 약 (n=133), %"
+KR_TABLE_TEEN = [("모발 손실", "4", "0"), ("담석증", "4", "0")]
 
 # 각 항목: 어느 조항 파일인지, 원문에 그대로 있어야 하는 문장, 그 문장이 받치는 것.
 KR_QUOTES = {
+    "dehydration_renal": {
+        "file": "NB",
+        "section": "사용상의 주의사항 — 일반적 주의 (탈수)",
+        "quote": "GLP-1 수용체 효능제의 사용은 탈수를 유발할 수 있는 위장관 약물이상반응과 "
+                 "관련이 있을 수 있으며, 이는 드물게 신 기능을 악화시킬 수 있다.",
+        "supports": "**파생 경로가 한국 허가사항에 적혀 있다** — 위장관 이상반응 → 탈수 → "
+                    "신 기능 악화. 게임이 따로 둔 구토와 신장이 한 줄로 이어진다",
+    },
+    "gallstone_chole": {
+        "file": "NB",
+        "section": "사용상의 주의사항 — 특정 약물이상반응 (급성 담석 질환/담석증)",
+        "quote": "성인 임상 시험에서 담석증은 1.6% 보고되었으며 이 약으로 치료한 환자의 "
+                 "0.6%에서 담낭염으로 이어졌다.",
+        "supports": "담석증이 담낭염으로 '이어졌다' 는 말이 그대로 있다. 성인 수치까지 적혀 있다",
+    },
+    "aspiration": {
+        "file": "NB",
+        "section": "사용상의 주의사항 — 전신 마취 또는 깊은 진정과 관련한 흡인",
+        "quote": "전신 마취 또는 깊은 진정 시술을 시행하기 전, 위 배출 지연 "
+                 "(3. 이상사례 항 참조)으로 인해 위 잔류물 관련 위험이 증가하는 것을 "
+                 "고려해야 한다.",
+        "supports": "위 배출 지연 → 마취 시 폐 흡인. 한국 허가사항도 이 경로를 적는다",
+    },
+    "alopecia": {
+        "file": "NB",
+        "section": "사용상의 주의사항 — 특정 약물이상반응 (모발 손실)",
+        "quote": "모발 손실은 이 약으로 치료한 환자의 2.5%, 위약을 투여 받은 환자의 "
+                 "1.0%로 보고되었다.",
+        "supports": "**게임의 탈모 방해물을 한국 허가사항이 성인 수치로 받친다** (2.5% 대 "
+                    "1.0%). 내가 FAERS 만 보고 '받치지 못한다' 고 쓴 자리다",
+    },
+    "alopecia_weightloss": {
+        "file": "NB",
+        "section": "사용상의 주의사항 — 특정 약물이상반응 (모발 손실)",
+        "quote": "모발 손실은 큰 체중 감소 (20% 이상)를 보인 환자에서 더 빈번하게 "
+                 "보고되었다.",
+        "supports": "모발 손실이 **체중 감소 폭에 따라** 더 자주 보고됐다. 체중 감량이 "
+                    "탈모를 부르는 경로가 허가사항에 적혀 있다",
+    },
+    "naion": {
+        "file": "NB",
+        "section": "사용상의 주의사항 — 특정 약물이상반응 (비동맥 전방 허혈성 시신경 병증)",
+        "quote": "세마글루티드 노출이 비동맥 전방 허혈성 시신경 병증 발생의 상대 위험도를 "
+                 "약 2배 증가시키는 것과 관련이 있음을 시사한다.",
+        "supports": "미국 SPL 19판에는 이 말이 없고 한국 허가사항에는 있다. 두 나라 기재가 "
+                    "갈리는 자리다",
+    },
+    "gi_stop": {
+        "file": "NB",
+        "section": "사용상의 주의사항 — 특정 약물이상반응 (위장관 약물이상반응)",
+        "quote": "위장관 사례로 투여를 중단한 성인 환자는 4.3%였다.",
+        "supports": "위장관 부작용이 투약 중단으로 이어진 비율이다. STEP 1 의 4.5% 와 "
+                    "비슷하다",
+    },
+    "suicide": {
+        "file": "NB",
+        "section": "사용상의 주의사항 — 자살 행동 및 자살 생각",
+        "quote": "만성 체중 관리 목적으로 이 약을 투여받는 환자의 우울증, 자살 충동이나 "
+                 "행동 그리고/또는 기분이나 행동의 비정상적인 변화가 발견되거나 악화되는지 "
+                 "모니터링이 필요하다.",
+        "supports": "허가사항이 모니터링을 요구한다. 내 FAERS 분석의 자살관념 결과를 읽을 "
+                    "때 함께 놓아야 하는 조항이다",
+    },
     "adjunct": {
         "file": "EE",
         "section": "효능효과 — 성인",
@@ -323,10 +440,21 @@ def main() -> int:
             bad.append(f"한국 증량 표의 '{weeks} {dose}' 를 찾지 못했다")
     for key, item in US_QUOTES.items():
         if re.sub(r"\s+", " ", item["quote"]) not in text:
-            bad.append(f"미국 인용문 {key} 를 PDF 에서 찾지 못했다")
+            bad.append(f"미국 인용문 {key} 를 SPL 원문에서 찾지 못했다")
     for weeks, dose in US_TABLE1:
         if f"{weeks} {dose}" not in text:
             bad.append(f"증량 표의 '{weeks} {dose}' 를 찾지 못했다")
+    for row in US_TABLE_AR:
+        if " ".join(row) not in text:
+            bad.append(f"이상반응 표의 '{' '.join(row)}' 를 찾지 못했다")
+    for term in KR_AE_TERMS:
+        if term not in kr_text["NB"]:
+            bad.append(f"한국 이상반응 항에서 '{term}' 를 찾지 못했다")
+    if KR_TABLE_TEEN_HEADER not in kr_text["NB"]:
+        bad.append(f"한국 청소년 시험 표 머리글 '{KR_TABLE_TEEN_HEADER}' 를 찾지 못했다")
+    for row in KR_TABLE_TEEN:
+        if " ".join(row) not in kr_text["NB"]:
+            bad.append(f"한국 청소년 시험 표의 '{' '.join(row)}' 를 찾지 못했다")
     low = text.lower()
     for term in US_ABSENT:
         if term in low:
@@ -347,8 +475,12 @@ def main() -> int:
 
     doc = {
         "built_by": "src/build_label_source.py",
-        "note": "게임 문항 판정에 쓴 허가사항 문장이다. 미국 쪽은 PDF 에서 기계가 뽑고 "
-                "src/verify_label.py 가 같은 PDF 로 다시 대조한다. 한국 쪽은 사람이 읽어 적었다.",
+        "basis": "한국 허가사항 (식약처). 게임은 한국에서 한국어로 만들어졌고 한국 "
+                 "환자를 상정하므로, 판정의 기준 문서는 한국 허가사항이다. 미국 쪽은 "
+                 "대조용이다 — 두 나라가 갈리는 자리를 드러내는 데 쓴다.",
+        "note": "게임 문항 판정에 쓴 허가사항 문장이다. 두 나라 모두 원문 파일에서 기계가 "
+                "뽑고, src/verify_label.py 가 같은 파일로 다시 대조한다. 사람이 손으로 "
+                "옮겨 적은 문장은 없다 — 옮겨 적다 요약이 섞인 적이 있어서다(D35).",
         "us": {
             **US_SPL,
             "revised": m.group(1),
@@ -359,14 +491,26 @@ def main() -> int:
             "prior_version": US_PRIOR,
             "quotes": US_QUOTES,
             "table1_escalation": [{"weeks": w, "dose": d} for w, d in US_TABLE1],
+            "table_ar_hair_loss": [{"term": r[0], "placebo_pct": r[1],
+                                    "dose_2_4mg_pct": r[2], "dose_7_2mg_pct": r[3]}
+                                   for r in US_TABLE_AR],
             "absent_terms": US_ABSENT,
             "term_counts": US_COUNTS,
             "absent_note": "허가사항 전문에 이 낱말이 한 번도 없다. 게임이 담배·카페인을 "
                            "피해야 할 것으로 둔 전제를 허가사항은 받치지 않는다. "
-                           "'alcohol' 5회는 전부 MASH·NAFLD 의 'non-alcoholic' 과 알코올 솜이다.",
+                           f"'alcohol' {US_COUNTS['alcohol']}회는 전부 MASH·NAFLD 의 "
+                           "'non-alcoholic' 과 주사 전 알코올 솜이다. 음주 주의가 아니다.",
         },
         "kr": dict(KR_META, urls=KR_URLS, quotes=KR_QUOTES,
                    table2_escalation=[{"weeks": w, "dose": d} for w, d in KR_TABLE2],
+                   ae_terms=KR_AE_TERMS,
+                   ae_terms_note="식약처 허가사항 이상반응 항의 MedDRA 빈도표에 등재된 "
+                                 "용어다. 등재 자체가 근거다 — 식약처가 이 약의 이상반응으로 "
+                                 "인정했다는 뜻이기 때문이다. 게임의 탈모 방해물이 여기 있다.",
+                   table_teen_header=KR_TABLE_TEEN_HEADER,
+                   table_teen=[{"term": r[0], "drug_pct": r[1], "placebo_pct": r[2]}
+                               for r in KR_TABLE_TEEN],
+                   table_teen_note="청소년(12세 이상) 임상시험 수치다. 성인 수치가 아니다.",
                    source_files=[{"name": f"{k}.xml", "url": KR_URLS[k],
                                   "bytes": p.stat().st_size,
                                   "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
@@ -387,6 +531,8 @@ def main() -> int:
               f"sha256 {hashlib.sha256(p.read_bytes()).hexdigest()[:16]}…")
     print(f"  문항 {len(CLAIM_MAP)}개에 근거를 연결")
     print(f"  기재 없음 확인 {len(US_ABSENT)}개: {', '.join(US_ABSENT)}")
+    print(f"  한국 이상반응 등재 용어 {len(KR_AE_TERMS)}개: {', '.join(KR_AE_TERMS)}")
+    print(f"  기준 문서: 한국 허가사항 (미국 쪽은 대조용)")
     return 0
 
 

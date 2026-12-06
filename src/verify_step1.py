@@ -110,6 +110,69 @@ def main() -> int:
             note = f"  (표 밖 본문·참고문헌에는 {elsewhere} 가 나온다)" if elsewhere else ""
             print(f"  [일치] {key}: 표 3 에 없다{note}")
 
+
+    # --- 표 3 밖의 수치 --------------------------------------------------------
+    flat = re.sub(r"\s+", " ", text)
+
+    bmi = stored.get("bmi", {})
+    print(f"\n## BMI 구간 {len(bmi.get('distribution', []))}줄")
+    for row in bmi.get("distribution", []):
+        want = f"{row['band']} {row['drug']} {row['placebo']}"
+        hit = want in flat
+        print(f"  [{'그대로' if hit else '없다'}] {want}")
+        if not hit:
+            ok = False
+    for name, q in (("BMI 평균", bmi.get("mean_quote")),
+                    ("등록 기준", bmi.get("enrollment_quote"))):
+        if q:
+            hit = re.sub(r"\s+", " ", q) in flat
+            print(f"  [{'그대로' if hit else '없다'}] {name}")
+            if not hit:
+                ok = False
+
+    th = stored.get("thresholds", {})
+    print(f"\n## 체중 감량 목표 달성 {len(th.get('rows', []))}줄 "
+          f"(논문 비율 / 무작위배정 기준 비율)")
+    nd, np_ = stored["n_drug"], stored["n_placebo"]
+    for row in th.get("rows", []):
+        lv = row["level"]
+        head = (f"{lv} ({row['drug_n']} participants [{row['drug_pct_as_published']}%]"
+                if lv.startswith("5%")
+                else f"{lv} ({row['drug_n']} [{row['drug_pct_as_published']}%]")
+        want = f"{head} vs. {row['placebo_n']} [{row['placebo_pct_as_published']}%])"
+        hit = want in flat
+        # 저장한 '무작위배정 기준' 비율을 여기서 다시 계산한다. 옮겨 적다 틀리면 걸린다.
+        calc = round(100 * row["drug_n"] / nd, 1)
+        same = abs(calc - row["drug_pct_of_randomized"]) < 1e-9
+        calc_p = round(100 * row["placebo_n"] / np_, 1)
+        same_p = abs(calc_p - row["placebo_pct_of_randomized"]) < 1e-9
+        print(f"  [{'그대로' if hit else '없다'}] {lv:12s} "
+              f"{row['drug_pct_as_published']}% → {row['drug_pct_of_randomized']}% "
+              f"[{'재계산 일치' if same and same_p else '재계산 불일치'}]")
+        if not (hit and same and same_p):
+            ok = False
+    dq = th.get("denominator_quote")
+    if dq:
+        hit = re.sub(r"\s+", " ", dq) in flat
+        d = th.get("denominator_published", {})
+        print(f"  [{'그대로' if hit else '없다'}] 분모 각주 — 68주 자료가 있던 사람 "
+              f"{d.get('drug')}·{d.get('placebo')} (무작위배정은 {nd}·{np_})")
+        if not hit:
+            ok = False
+
+    bc = stored.get("body_composition", {})
+    quotes = list(bc.get("lean_quotes", []))
+    if bc.get("dxa_quote"):
+        quotes.append(bc["dxa_quote"])
+    if stored.get("gi_discontinuation_quote"):
+        quotes.append(stored["gi_discontinuation_quote"])
+    print(f"\n## 체성분·중단율 인용문 {len(quotes)}개")
+    for q in quotes:
+        hit = re.sub(r"\s+", " ", q) in flat
+        print(f"  [{'그대로' if hit else '없다'}] {q[:62]}")
+        if not hit:
+            ok = False
+
     print("\n" + ("출처 대조 일치" if ok else "출처 대조 불일치"))
     return 0 if ok else 1
 

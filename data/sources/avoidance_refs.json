@@ -3,9 +3,10 @@
  "built_by": "src/build_avoidance_source.py",
  "code": {
   "alopecia": {
-   "bearing": "opposite",
+   "bearing": "none",
    "file": "results/signals.csv",
-   "says": "탈모는 네 약 어디에서도 신호가 서지 않았다 (ROR 0.52~1.84). STEP 1 표 3 에는 행 자체가 없다."
+   "limits": "**이 값만으로 '근거 없음' 이라고 적었던 것이 틀렸다.** 불균형분석에서 신호가 서지 않는 것과 허가사항에 기재가 없는 것은 다른 말이다. 기준 문서인 한국 허가사항에는 모발 손실이 수치째로 올라 있다 (kr:alopecia, kr:alopecia_weightloss).",
+   "says": "탈모는 세마글루타이드에서 세 지표가 엇갈렸다 (ROR 1.13, IC 양수, PRR 미달 — 보고 1,169건). 네 약을 통틀면 ROR 0.52~1.84 로 갈린다. STEP 1 표 3 에는 행 자체가 없다."
   },
   "vomiting": {
    "bearing": "supports",
@@ -69,12 +70,16 @@
   },
   "탈모": {
    "asset": "obst_gray_fin",
+   "corrected": "2026-12-06. 앞서 '받치지 못한다' 로 적었다. FAERS 불균형 신호와 STEP 1 표 3 만 보고, 정작 기준 문서인 허가사항을 보지 않았다. 한국 허가사항은 모발 손실을 성인 2.5% 대 위약 1.0% 로 적고, 체중 감소가 20% 이상인 환자에서 더 빈번했다고 덧붙인다. 미국 허가사항도 흔한 이상반응 목록에 hair loss 를 넣고 용량에 따라 1→3→6% 로 오른다. 게임이 맞았고 내가 틀렸다. (D38)",
    "kind": "부작용",
    "premise": "위고비의 대표 부작용이다",
    "refs": [
+    "kr:alopecia",
+    "kr:alopecia_weightloss",
+    "us:ar_common",
     "code:alopecia"
    ],
-   "verdict": "받치지 못한다"
+   "verdict": "받친다 (허가사항)"
   }
  },
  "read_by": "hand",

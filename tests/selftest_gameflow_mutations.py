@@ -215,6 +215,28 @@ def l_kr_section_gone(tmp):
     patch_json(tmp, LABEL, lambda o: o["kr"]["quotes"]["maintenance"].pop("section"))
 
 
+def l_kr_file_missing(tmp):
+    """받는 자리는 셋인데 파일 기록이 둘만 남은 꼴. 조항을 하나 빼먹으면 이렇게 된다."""
+    patch_json(tmp, LABEL, lambda o: o["kr"]["source_files"].pop())
+
+
+def a_ref_doc_stale_verdict(tmp):
+    """게임근거.md 표만 옛 판정을 들고 있는 꼴. 실제로 이렇게 한 번 지나갔다."""
+    patch_text(tmp, "docs/게임근거.md", "| 탈모 | 대표 부작용 | **C, D**, A, B | **받친다 (허가사항)**",
+               "| 탈모 | 대표 부작용 | A, B | **받치지 못한다**")
+
+
+def a_alopecia_back_to_none(tmp):
+    """탈모 판정을 되돌리는 꼴. 2.3 표와 출처가 어긋나야 한다."""
+    patch_json(tmp, AVOID,
+               lambda o: o["obstacles"]["탈모"].update({"refs": ["code:alopecia"]}))
+
+
+def l_kr_quote_fabricated(tmp):
+    """한국 인용문 이름을 지어낸 꼴. 방해물이 그 이름을 가리키고 있다."""
+    patch_json(tmp, LABEL, lambda o: o["kr"]["quotes"].pop("alopecia"))
+
+
 CASES = [
     ("출처의 낙하 속도 증가분 0.004 -> 0.4", s_const_value, "출처"),
     ("출처의 4번 정답 O -> X", s_quiz_answer, "출처"),
@@ -240,6 +262,10 @@ CASES = [
     ("앞서 쓴 판의 변경 기록을 지움", l_prior_gone, "근거"),
     ("한국 원문 파일 해시를 비움", l_kr_sha_zero, "근거"),
     ("한국 인용문에서 조항을 지움", l_kr_section_gone, "근거"),
+    ("한국 원문 파일 기록 하나를 뺌", l_kr_file_missing, "근거"),
+    ("한국 인용문 alopecia 를 지움", l_kr_quote_fabricated, "근거"),
+    ("탈모 판정을 되돌림", a_alopecia_back_to_none, "방해물"),
+    ("게임근거.md 표만 옛 판정을 둠", a_ref_doc_stale_verdict, "방해물"),
     ("방해물이 없는 문헌 이름을 댐", a_unknown_ref, "방해물"),
     ("2.3 표에서 문헌 하나를 뺌", a_doc_drops_ref, "방해물"),
     ("문헌에서 DOI·PMID 를 지움", a_ref_without_id, "방해물"),

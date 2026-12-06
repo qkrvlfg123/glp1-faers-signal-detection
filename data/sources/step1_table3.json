@@ -1,4 +1,39 @@
 {
+ "bmi": {
+  "distribution": [
+   {
+    "band": "<30",
+    "drug": "81 (6.2)",
+    "placebo": "36 (5.5)"
+   },
+   {
+    "band": "≥30 to <35",
+    "drug": "436 (33.4)",
+    "placebo": "207 (31.6)"
+   },
+   {
+    "band": "≥35 to <40",
+    "drug": "406 (31.1)",
+    "placebo": "208 (31.8)"
+   },
+   {
+    "band": "≥40",
+    "drug": "383 (29.3)",
+    "placebo": "204 (31.1)"
+   }
+  ],
+  "enrollment_quote": "either a BMI of 30 or greater or a BMI of 27 or greater with one or more treated or untreated weight-related coexist- ing conditions",
+  "mean_quote": "Mean 37.8±6.7 38.0±6.5",
+  "note": "허가 효능효과의 하한 구간(BMI 30 미만)에 있던 사람은 위고비군의 6.2% 뿐이다. 평균은 37.8 이다. 이 시험의 결과를 BMI 27~30 구간에 그대로 옮기는 것은 근거를 넘는 일이다."
+ },
+ "body_composition": {
+  "dxa_quote": "DXA subpopulation (140 participants)",
+  "lean_quotes": [
+   "Although total lean body mass decreased in ab",
+   "solute terms (kg), the proportion of lean body mass relative to total body mass increased with semaglutide"
+  ],
+  "note": "절대 제지방량은 줄었고, 체중에 대한 비율은 늘었다. 두 말이 함께 있어야 뜻이 산다. 킬로그램 수치는 보충자료 표 S5 에 있고 그 파일은 받지 않아 적지 않는다."
+ },
  "built_by": "src/build_step1_source.py",
  "citation": {
   "arm_drug": "semaglutide 2.4 mg once weekly, N = 1306",
@@ -13,6 +48,7 @@
   "volume": "384",
   "year": 2021
  },
+ "gi_discontinuation_quote": "discontinued treatment owing to gastrointestinal events (59 [4.5%] vs. 5 [0.8%])",
  "n_drug": 1306,
  "n_placebo": 655,
  "rows": {
@@ -542,5 +578,42 @@
   }
  },
  "source_pdf_bytes": 482854,
- "source_pdf_sha256": "24b37b83695332ec56374e2d0d4745d149daa935e2140dbe3e6beb93050f706f"
+ "source_pdf_sha256": "24b37b83695332ec56374e2d0d4745d149daa935e2140dbe3e6beb93050f706f",
+ "thresholds": {
+  "denominator_published": {
+   "drug": 1212,
+   "placebo": 577
+  },
+  "denominator_quote": "the numbers of participants for whom data were available at the week 68 visit",
+  "note": "논문이 쓴 비율의 분모는 68주 방문 자료가 있던 사람(위고비 1212, 위약 577)이고 무작위배정 인원(1306, 655)이 아니다. 무작위배정 기준으로 다시 나누면 비율이 모두 낮아진다. 둘을 함께 적는다.",
+  "rows": [
+   {
+    "drug_n": 1047,
+    "drug_pct_as_published": "86.4",
+    "drug_pct_of_randomized": 80.2,
+    "level": "5% or more",
+    "placebo_n": 182,
+    "placebo_pct_as_published": "31.5",
+    "placebo_pct_of_randomized": 27.8
+   },
+   {
+    "drug_n": 838,
+    "drug_pct_as_published": "69.1",
+    "drug_pct_of_randomized": 64.2,
+    "level": "10% or more",
+    "placebo_n": 69,
+    "placebo_pct_as_published": "12.0",
+    "placebo_pct_of_randomized": 10.5
+   },
+   {
+    "drug_n": 612,
+    "drug_pct_as_published": "50.5",
+    "drug_pct_of_randomized": 46.9,
+    "level": "15% or more",
+    "placebo_n": 28,
+    "placebo_pct_as_published": "4.9",
+    "placebo_pct_of_randomized": 4.3
+   }
+  ]
+ }
 }
