@@ -408,6 +408,32 @@ def check_comparison(text: str) -> None:
     for fig in ("fig11_alopecia_by_drug.png", "fig12_tirzepatide_vs_sema.png"):
         check(f"그림 {fig} 가 있다", (ROOT / "figures" / fig).exists(), "없다")
 
+    # 전개도와 보고 추이. 보고 수는 counts.json 에서 다시 읽는다
+    counts = json.loads((ROOT / "results" / "counts.json").read_text(encoding="utf-8"))
+    pri = counts["analyses"]["primary"]["counts"]
+    rec = counts["analyses"]["recent"]["counts"]
+    # 전개도와 보고 추이는 docs/이야기.md 에 적는다. text(게임내용.md) 가 아니다
+    story = (ROOT / "docs" / "이야기.md").read_text(encoding="utf-8")
+    four = ("semaglutide", "tirzepatide", "liraglutide", "dulaglutide")
+    check("보고가 가장 많은 약은 터제파타이드다",
+          max(four, key=lambda k: pri[f"D:{k}"]) == "tirzepatide",
+          "가장 많은 약이 다르다")
+    tz_share = rec["D:tirzepatide"] / pri["D:tirzepatide"]
+    check("터제파타이드 보고는 90% 넘게 2023년 이후다", tz_share > 0.90, f"{tz_share:.0%}")
+    # 문서가 옮겨 적은 보고 수가 계산 결과와 같아야 한다
+    for key, ko in (("tirzepatide", "181,060"), ("semaglutide", "111,027")):
+        check(f"문서의 {key} 보고 수가 counts.json 과 같다",
+              f"{pri[f'D:{key}']:,}" == ko and ko in story,
+              f"counts.json 은 {pri[f'D:{key}']:,}")
+    # 보고 수를 사용량으로 읽으면 안 된다. 그 말이 문서에 있어야 한다
+    check("문서가 '보고 수는 사용량이 아니다' 를 적는다",
+          "보고 수는 사용량이 아니다" in story, "그런 말이 없다")
+    # 팀이 함께 만든 것과 혼자 이어서 한 것을 가른다
+    check("문서가 팀 과제와 그 뒤를 가른다", "혼자 이어서" in story, "그 말이 없다")
+    for fig in ("fig13_project_arc.png", "fig14_reporting_shift.png"):
+        check(f"그림 {fig} 가 있다", (ROOT / "figures" / fig).exists(), "없다")
+
+
 
 def check_prescribing(text: str) -> None:
     """허가 범위 밖 처방: '없다' 는 기록이 기록으로 남아 있는지."""

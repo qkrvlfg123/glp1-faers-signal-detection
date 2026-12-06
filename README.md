@@ -23,7 +23,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 92개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 88개, 허가사항 인용문 30개 |
+| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 92개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 96개, 허가사항 인용문 30개 |
 | 판정 기준 | **한국 허가사항** (식약처). 게임이 한국에서 한국어로 만들어졌고 한국 환자를 상정하므로. 미국 허가사항은 대조용 — 두 나라가 갈리는 자리를 드러내는 데 쓴다 ([D37](DECISIONS.md)) |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
@@ -349,7 +349,7 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 | 다른 환경에서 돌린 결과 | 커밋된 산출물과 값 단위 대조 (Windows·3.14 → ubuntu·3.12) | **21,601개 그대로 일치**, 73개는 상대오차 ≤ 4.3e-16, 환경 유래 2자리 (7절) |
 | 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 198개 전부 일치 |
 | 문서 문체 | 의문형 종결과 용언 명사형 종결을 기계가 본다 | **걸린 줄 없음** (`tests/check_style.py`), 역방향 14/14 (잡아야 할 6개 + 잡으면 안 되는 8개) |
-| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **88개 전부 일치** (`src/verify_gameflow.py`), 역방향 58/58 잡힘 |
+| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **96개 전부 일치** (`src/verify_gameflow.py`), 역방향 64/64 잡힘 |
 | 허가사항 인용의 정확성 | 저장한 인용문 30개가 원문 안에 글자 그대로 있는지 | **30/30 그대로** (미국 14 · 한국 16) + 증량 표 9줄 + 이상반응 등재 용어 6개 + 탈모 용량-반응 표, 미국 SPL 19판·개정 06/2026 (`src/verify_label.py`) |
 | STEP 1 표 밖의 수치 | BMI 구간 분포·목표 달성 비율·체성분 인용문을 PDF 로 재대조하고, 무작위배정 기준 비율을 다시 계산 | **전부 일치** (`src/verify_step1.py`, PDF 필요) |
 | 파생 사슬의 근거 | 사슬이 가리키는 인용문·문헌·계산 결과 이름이 실제로 있는지, 기전마다 근거가 달려 있는지 | **6개 사슬 전부 연결됨**, 문헌 9편 (`src/verify_gameflow.py`) |
@@ -489,6 +489,11 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
     설계·추정량이 다르다. 둘라글루타이드는 **비만 적응증이 없어** 보고가 당뇨 환자에서
     나오므로 집단도 다르다.
 
+31. **보고 수는 사용량이 아니다.** 그림 14 는 네 약물의 FAERS 보고 수를 나란히 놓는데,
+    이 수에는 출시 시기, 제조사의 보고 관행, 언론의 관심이 섞여 있다. 터제파타이드 보고가
+    가장 많다는 것은 **그 약을 가장 많이 쓴다** 도 **그 약이 가장 위험하다** 도 뜻하지
+    않는다. 자발신고에는 분모가 없다.
+
 **하지 않은 것** — 인과 추론, 발생률 추정, 약물 간 안전성 순위, 임상 권고.
 차폐 보정, 적극 비교군(active comparator) 분석, 중복 군집 제거, 다중비교 보정도 하지 않았다.
 위 6\~9번이 그 결과다. 한국 허가사항의 **개정일**도 확인하지 못했다 — 조항 XML 에 날짜가
@@ -525,6 +530,7 @@ python -I src/analyze.py
 python src/make_figures.py            # fig1~fig7
 python src/make_figures_strata.py     # fig8~fig9
 python src/make_figures_comparison.py # fig11~fig12
+python src/make_figure_arc.py         # fig13~fig14
 python src/make_figure_gameflow.py    # fig10 게임 순서도
 
 # 4) 검증
@@ -533,8 +539,8 @@ python -I tests/selftest_mutations.py          # 역방향 시험 24개 + 판정
 python src/validate_mh.py                      # 합산식 검산 M1~M5 (numpy·scipy 필요, -I 없이)
 python -I src/check_rerun.py                   # 같은 환경에서 재실행 바이트 일치
 python src/check_portable.py                   # 다른 환경에서 값 일치 (git 저장소 필요)
-python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 88개 (-I 없이)
-python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 58개 (-I 없이)
+python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 96개 (-I 없이)
+python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 64개 (-I 없이)
 python -I tests/check_style.py                 # 문서·주석 문체 검사
 python -I tests/check_style.py --selftest      # 그 검사의 역방향 시험 14개
 python -I src/verify_label.py <미국 SPL xml> <한국 조항 xml 폴더>   # 인용문 30개 재대조 (원문 필요)
@@ -742,7 +748,7 @@ SPEC.md                         수집 전에 정한 목표·규칙·판정 기�
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
 SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 42건 (버린 대안 포함)
+DECISIONS.md                    판단 기록 43건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획·고친 기록
@@ -785,6 +791,7 @@ src/
   diagnose_comparator.py        신고자 유형 층화 진단 (질의 40개)
   make_figures_strata.py        그림 8~9
   make_figures_comparison.py    그림 11~12 (네 약물 비교)
+  make_figure_arc.py            그림 13~14 (전개도, 네 약물의 보고 수)
 tests/
   test_disproportionality.py    계산·결과·README 회귀 테스트 27개
   selftest_mutations.py         위 테스트의 역방향 시험 24개 + 판정 불변 2개

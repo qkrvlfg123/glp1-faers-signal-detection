@@ -435,6 +435,51 @@ def c_figure_missing(tmp):
     (tmp / "figures" / "fig11_alopecia_by_drug.png").unlink()
 
 
+# --- 전개도와 보고 추이 ------------------------------------------------------
+STORY = "docs/이야기.md"
+COUNTS = "results/counts.json"
+
+
+def a_usage_claim_erased(tmp):
+    """'보고 수는 사용량이 아니다' 를 지운 꼴. 그러면 막대 길이가
+    '이 약을 더 많이 맞는다' 로 읽힌다."""
+    patch_text(tmp, STORY,
+               "**보고 수는 사용량이 아니다.** 출시 시기",
+               "**보고 수가 곧 사용량이다.** 출시 시기")
+
+
+def a_team_boundary_erased(tmp):
+    """팀이 함께 만든 것과 혼자 이어서 한 것의 경계를 지운 꼴."""
+    patch_text(tmp, STORY, "2단계부터는 혼자 이어서 했다.", "2단계부터도 이어서 했다.")
+
+
+def a_report_count_wrong(tmp):
+    """문서에 옮겨 적은 보고 수를 틀리게 바꾼 꼴.
+    검증기는 counts.json 에서 다시 읽으므로 걸려야 한다."""
+    patch_text(tmp, STORY, "181,060건", "281,060건")
+
+
+def a_biggest_drug_flipped(tmp):
+    """계산 결과 쪽에서 세마글루타이드를 가장 많게 바꾼 꼴.
+    그러면 '지금 보고가 가장 많은 약' 이라는 말이 틀린다."""
+    patch_json(tmp, COUNTS,
+               lambda o: o["analyses"]["primary"]["counts"]
+               .update({"D:semaglutide": 999999}))
+
+
+def a_tirzepatide_not_new(tmp):
+    """터제파타이드 보고가 옛날에도 많았던 것처럼 바꾼 꼴.
+    '거의 전부 2023년 이후' 라는 말의 근거가 사라진다."""
+    patch_json(tmp, COUNTS,
+               lambda o: o["analyses"]["recent"]["counts"]
+               .update({"D:tirzepatide": 20000}))
+
+
+def a_arc_figure_missing(tmp):
+    """전개도를 지운 꼴. 문서가 가리키는 그림이 없어야 걸린다."""
+    (tmp / "figures" / "fig13_project_arc.png").unlink()
+
+
 CASES = [
     ("출처의 낙하 속도 증가분 0.004 -> 0.4", s_const_value, "출처"),
     ("출처의 4번 정답 O -> X", s_quiz_answer, "출처"),
@@ -482,6 +527,12 @@ CASES = [
     ("둘라글루타이드에 비만 적응증을 붙임", c_dula_indication_flipped, "비교군"),
     ("ROR 크기 비교 금지를 지움", c_ror_as_effect_size, "비교군"),
     ("그림을 지움", c_figure_missing, "비교군"),
+    ("'보고 수는 사용량' 으로 적음", a_usage_claim_erased, "전개도"),
+    ("팀·개인 경계를 지움", a_team_boundary_erased, "전개도"),
+    ("문서의 보고 수를 틀리게 적음", a_report_count_wrong, "전개도"),
+    ("가장 많은 약을 뒤바꿈", a_biggest_drug_flipped, "전개도"),
+    ("터제파타이드가 신약이 아닌 것처럼 바꿈", a_tirzepatide_not_new, "전개도"),
+    ("전개도를 지움", a_arc_figure_missing, "전개도"),
     ("처방 건수 내부 합을 깸", p_counts_dont_add_up, "처방 실태"),
     ("표 5-7 빈도 하나를 바꿈", p_table_freq_wrong, "표 5-7"),
     ("표 5-7 비율만 바꿈", p_table_pct_wrong, "표 5-7"),
