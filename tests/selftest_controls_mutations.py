@@ -29,6 +29,7 @@ NC = "results/negative_controls.json"
 DOC = "docs/대조.md"
 SPEC = "SPEC_대조.md"
 RM = "README.md"
+REB = "docs/반론.md"
 GAME = "docs/게임내용.md"
 
 FAILURE_MARKERS = ("FAIL:", "[불일치]", "[미달]")
@@ -305,7 +306,33 @@ def o_limit38_value_dropped(tmp):
     patch_text(tmp, RM, "갑상선 종양 2.66 ·", "갑상선 종양 ·")
 
 
+def r_rebuttal_missing(tmp):
+    """반론 문서를 통째로 지운 꼴."""
+    (tmp / "docs" / "반론.md").unlink()
+
+
+def r_rebuttal_baseline_stale(tmp):
+    """반론 1 의 바탕 범위를 자료와 다르게 적은 꼴."""
+    patch_text(tmp, REB, "세마글루타이드 0.28~3.14", "세마글루타이드 0.90~1.10")
+
+
+def r_rebuttal_turns_defensive(tmp):
+    """반론을 받아들이지 않고 받아친 꼴."""
+    patch_text(tmp, REB, "**맞는 부분.** 전부 맞다.",
+               "**맞는 부분.** 틀린 지적이다.")
+
+
+def r_rebuttal_drops_residual(tmp):
+    """'그래도 남는 것' 을 하나 지워 변호문으로 만든 꼴."""
+    patch_text(tmp, REB, "**그래도 남는 것.** 바탕 보정은 만능이 아니다.",
+               "**정리.** 바탕 보정으로 해결된다.")
+
+
 CASES = [
+    ("반론 문서를 지움", r_rebuttal_missing, "숨김"),
+    ("반론의 바탕 범위를 자료와 다르게 적음", r_rebuttal_baseline_stale, "숨김"),
+    ("반론을 받아들이지 않고 받아침", r_rebuttal_turns_defensive, "숨김"),
+    ("'그래도 남는 것' 을 지워 변호문으로 만듦", r_rebuttal_drops_residual, "숨김"),
     ("9단계 확장의 한계를 README 에서 지움", o_limit38_removed, "숨김"),
     ("그 한계에서 갈리는 칸의 값을 지움", o_limit38_value_dropped, "숨김"),
     ("결과 하나를 통째로 뺌", o_outcome_dropped, "확장"),

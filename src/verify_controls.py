@@ -256,6 +256,33 @@ def main() -> int:
           (ROOT / "figures" / "fig18_outcomes_vs_baseline.png").exists(), "없다")
 
     print()
+    print("## 반론 문서가 자료와 어긋나지 않는지")
+    reb_p = ROOT / "docs" / "반론.md"
+    check("docs/반론.md 가 있다", reb_p.exists(), "없다")
+    reb = reb_p.read_text(encoding="utf-8") if reb_p.exists() else ""
+    # 바탕 범위와 너비를 **다시 계산해** 문서와 맞춘다
+    for k in ("semaglutide", "tirzepatide"):
+        b = s["baseline"][k]
+        want = f"{b['min']:.2f}~{b['max']:.2f}"
+        check(f"반론 1 이 {ko[k]} 바탕 범위를 자료대로 적는다",
+              want in reb, want)
+    bw = s["baseline"]["semaglutide"]
+    check("반론 1 이 바탕 너비를 자료대로 적는다",
+          f"{bw['max'] / bw['min']:.1f}배" in reb, f"{bw['max'] / bw['min']:.1f}배")
+    inside = sum(1 for g in s.get("outcomes", {})
+                 if s["outcomes"][g].get("semaglutide", {}).get("verdict") == "범위 안")
+    check("반론 1 이 띠 안에 든 결과 수를 자료대로 적는다",
+          f"14개 중 {inside}개" in reb, f"14개 중 {inside}개")
+    # 반론을 변호로 바꿔 버리지 않았는지
+    flat = "".join(reb.split())
+    check("반론 1 이 지적을 받아들인다",
+          "전부맞다" in flat, "맞는 부분을 적지 않았다")
+    check("세 반론 모두 '그래도 남는 것' 을 적는다",
+          reb.count("**그래도 남는 것") >= 3, str(reb.count("**그래도 남는 것")))
+    for bad in ("문제없다", "반박한다", "틀린 지적이다"):
+        check(f"반론 문서가 '{bad}' 로 받아치지 않는다", bad not in reb, bad)
+
+    print()
     print("## 상품명 짝 — 가설대로인지, 어긋나는 것이 있는지")
     pairs = s["indication_pairs"]
     check("짝지을 수 없는 성분에 이유가 적혀 있다",
