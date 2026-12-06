@@ -164,6 +164,98 @@ def main() -> int:
               f"적힌 것 {s['robustness'][k]}, 다시 낸 것 {flips}")
 
     print()
+    print("## 결과 14개 확장 (대조 4.4~4.5)")
+    oc = s.get("outcomes", {})
+    import csv as _csv
+    pri = {}
+    with (ROOT / "results" / "signals.csv").open(encoding="utf-8") as fh:
+        for r in _csv.DictReader(fh):
+            if r["analysis"] == "primary":
+                pri[(r["drug"], r["outcome"])] = r
+    check(f"결과 {len(C.OUTCOMES)}개가 모두 있다",
+          len(oc) == len(C.OUTCOMES), str(sorted(oc)))
+    # **적힌 ROR 을 믿지 않는다.** signals.csv 의 2x2 칸에서 다시 계산한다
+    badv, badr = [], []
+    for g, row in oc.items():
+        for k, r in row.items():
+            src = pri.get((k, g))
+            if not src:
+                badr.append(f"{k}/{g} 가 signals.csv 에 없다")
+                continue
+            again = D.evaluate(int(src["a"]), int(src["b"]),
+                               int(src["c"]), int(src["d"]))
+            if abs(again["ror"] - r["ror"]) > 1e-9:
+                badr.append(f"{k}/{g} {r['ror']:.4f}!={again['ror']:.4f}")
+            b = s["baseline"][k]
+            want = ("범위 밖 (위)" if again["ror"] > b["max"] else
+                    "범위 밖 (아래)" if again["ror"] < b["min"] else "범위 안")
+            if want != r["verdict"]:
+                badv.append(f"{k}/{g} {r['verdict']}!={want}")
+    check("ROR 을 signals.csv 의 칸에서 다시 계산해도 같다", not badr, str(badr[:3]))
+    check("판정을 바탕에서 다시 지어도 같다", not badv, str(badv[:3]))
+
+    # 양성 대조 구실 — 위장관 증상이 네 약 모두에서 벗어나야 이 자를 쓸 수 있다.
+    # 다 깎여 내려오면 '범위 안' 은 아무것도 뜻하지 않는다
+    gi = [g for g in ("nausea", "vomiting", "constipation", "gastric_emptying")
+          if g in oc]
+    notout = [f"{k}/{g}" for g in gi for k, r in oc[g].items()
+              if r["verdict"] != "범위 밖 (위)"]
+    check("위장관 증상 넷은 네 약 모두에서 바탕을 벗어난다 (자가 작동한다)",
+          not notout, str(notout))
+
+    # 갈리는 칸을 다시 지어 본다
+    want_moved = set()
+    for g, row in oc.items():
+        for k, r in row.items():
+            if ((r["status"] in ("signal", "discordant"))
+                    != (r["verdict"] == "범위 밖 (위)")):
+                want_moved.add((k, g))
+    got_moved = {(m["drug"], m["outcome"]) for m in s.get("moved", [])}
+    check("1단계와 갈리는 칸 목록을 다시 지어도 같다", want_moved == got_moved,
+          str(sorted(want_moved ^ got_moved)))
+
+    s44 = sec(doc, "### 4.4")
+    s45 = sec(doc, "### 4.5")
+    check("4.4 절에 결과 14개가 모두 적혀 있다",
+          all(o["label_ko"] in s44 for o in C.OUTCOMES),
+          str([o["label_ko"] for o in C.OUTCOMES if o["label_ko"] not in s44]))
+    # 값이 그 절 **어딘가에** 있는지만 보면 뚫린다 — 바로 위 큰 표에 같은 수가
+    # 이미 있어서, 갈리는 칸의 표를 지워도 그냥 통과했다. **줄 단위로** 본다
+    lines44 = [" ".join(ln.split()) for ln in s44.splitlines()]
+    miss = []
+    for m in s["moved"]:
+        want = (m["drug_ko"], m["outcome_ko"], f"{m['ror']:.2f}")
+        if not any(all(w in ln for w in want) for ln in lines44):
+            miss.append("/".join(want))
+    check("갈리는 칸이 약·결과·값을 한 줄에 담아 4.4 절에 적혀 있다",
+          not miss, str(miss))
+    # 갈리는 칸이 한 약에 몰린 것은 유리한 사실이 아니다. 지우면 걸려야 한다.
+    # "모두" 와 약 이름은 그 절의 다른 자리에도 있으므로 **붙은 꼴**을 요구한다
+    only = sorted({m["drug_ko"] for m in s["moved"]})
+    flat44 = "".join(s44.split())
+    if len(only) == 1:
+        said = f"모두{only[0]}" in flat44
+        denied = any(w in flat44 for w in ("약마다흩어져", "방향도제각각",
+                                           "여러약에걸쳐"))
+        check("갈리는 칸이 한 약에 몰린 것을 4.4 절이 그대로 적는다",
+              said and not denied, f"{only[0]} 에 몰렸다 (적었나={said})")
+    else:
+        check("갈리는 칸이 여러 약에 걸쳐 있다", True, str(only))
+    check("4.5 절이 바탕 너비를 수로 적는다",
+          all(f"{s['baseline'][k]['max'] / s['baseline'][k]['min']:.1f}배"
+              in s45 for k in keys),
+          str([k for k in keys
+               if f"{s['baseline'][k]['max'] / s['baseline'][k]['min']:.1f}배"
+               not in s45]))
+    check("4.5 절이 '범위 안' 을 신호 없음으로 읽지 말라고 적는다",
+          "구별하지 못한다" in s45 and "일어나지 않는다" in s45,
+          "둔한 자와 없는 신호를 가르지 않았다")
+    check("4.5 절이 자가 무뎌지는 쪽을 숨기지 않는다",
+          "무디기 때문이다" in s45, "방법의 한계가 없다")
+    check("그림 fig18 이 있다",
+          (ROOT / "figures" / "fig18_outcomes_vs_baseline.png").exists(), "없다")
+
+    print()
     print("## 상품명 짝 — 가설대로인지, 어긋나는 것이 있는지")
     pairs = s["indication_pairs"]
     check("짝지을 수 없는 성분에 이유가 적혀 있다",
@@ -243,9 +335,31 @@ def main() -> int:
     check("제한 블록이 단계적 관계가 받쳐지지 않는다고 적는다",
           "받쳐지지 않" in blk, "무엇이 제한됐는지가 없다")
     # "대조.md" 만 보면 안 된다 — README 에 `출처대조.md` 가 따로 있어서 그냥 통과한다
-    check("README 한계가 바탕 보정을 적고 문서로 이어 준다",
-          "[docs/대조.md](docs/대조.md)" in rm and "읽는 법을 고쳤다" in rm,
-          "한계에서 바탕 보정이나 문서 연결이 빠졌다")
+    # 링크가 README **어딘가에** 있는지만 보면 뚫린다 — 한계를 하나 더 쓰면서
+    # 같은 링크를 또 달자 이 검사가 저절로 헐거워졌다. **그 항목 안에서** 본다
+    def lim_item(text: str, phrase: str) -> str:
+        """번호 매긴 한계 항목 중 phrase 를 담은 것만 떼어 낸다."""
+        i = text.find(phrase)
+        if i < 0:
+            return ""
+        br = '\n\n'
+        j = text.rfind(br, 0, i)
+        k = text.find(br, i)
+        return text[(j if j >= 0 else 0):(k if k >= 0 else len(text))]
+
+    it37 = lim_item(rm, "읽는 법을 고쳤다")
+    check("README 한계가 바탕 보정을 적고 그 항목에서 문서로 이어 준다",
+          bool(it37) and "[docs/대조.md](docs/대조.md)" in it37,
+          "바탕 보정 한계에 문서 연결이 없다")
+    # 9단계 확장의 한계도 같은 방식으로 본다
+    it38 = lim_item(rm, "자가 무뎌진다")
+    need = [f"{m['ror']:.2f}" for m in s["moved"]]
+    check("README 한계가 결과 14개 확장을 적는다", bool(it38), "없다")
+    check("그 한계가 갈리는 칸의 값을 빼지 않고 적는다",
+          all(v in it38 for v in need),
+          str([v for v in need if v not in it38]))
+    check("그 한계가 '범위 안' 을 신호 없음으로 읽지 말라고 적는다",
+          "구별하지 못한다는 뜻이다" in it38, "둔한 자와 없는 신호를 섞었다")
     check("README 가 새 스크립트를 적는다",
           "build_controls.py" in rm and "verify_controls.py" in rm)
     check("그림 fig17_controls.png 가 있다",

@@ -110,6 +110,9 @@ jobs:
       - name: 음성 대조 점검의 역방향 시험
         run: python tests/selftest_controls_mutations.py
 
+      - name: 결과 14개 대 바탕 그림
+        run: python -I src/make_figure_outcomes.py
+
       - name: 문체 검사 (의문형·용언 명사형 종결)
         run: python tests/check_style.py
 

@@ -605,6 +605,22 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
     check("신호가 선 줄이 있으면 본문이 그 값을 적는다", not missing, str(missing))
     # 표가 "받친다" 인데 본문이 "받치지 못한다" 로 남아 있으면 안 된다. 줄바꿈에
     # 걸리지 않게 공백을 지우고 본다
+    # 표의 "받치지 못한다" 를 "몸에 해롭지 않다" 로 읽을 길을 막아 두었는지 본다.
+    # 전제를 판정한 것이지 물질을 판정한 것이 아니다
+    basis = (ROOT / "docs" / "게임근거.md").read_text(encoding="utf-8")
+    b32 = sec(basis, "### 3.2")
+    flat32 = "".join(b32.split())
+    # "게임의전제" 만 보면 **표 머리글**에 그 낱말이 있어서 그냥 통과한다
+    check("게임근거 3.2 절이 무엇을 판정한 것인지 밝힌다",
+          "전제**를판정한것" in flat32 and "약물기전과충돌하는" in flat32,
+          "전제를 판정한 것이라는 말이 없다")
+    check("'받치지 못한다' 를 '해롭지 않다' 로 읽지 못하게 적는다",
+          "몸에해롭지않다는뜻이아니다" in flat32,
+          "오해를 막는 단서가 없다")
+    check("담배가 체중에서는 반대 방향이라는 것도 적는다",
+          "반대방향" in flat32 and "식욕을누르고" in flat32,
+          "불리한 쪽을 적지 않았다")
+
     tbl_verdict = obs.get("obst_gray_fin", {}).get("verdict", "")
     flat = "".join(body.split())
     denies = "탈모를구토와같은크기의장애물로둔것은현재공개자료로는받치지못한다" in flat

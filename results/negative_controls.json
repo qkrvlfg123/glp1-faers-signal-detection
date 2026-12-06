@@ -73,6 +73,12 @@
    ]
   }
  },
+ "baseline_width": {
+  "dulaglutide": 9.085857443804578,
+  "liraglutide": 4.106342090403835,
+  "semaglutide": 11.08443258325874,
+  "tirzepatide": 7.832416098628407
+ },
  "brands": [
   {
    "events": {
@@ -940,6 +946,7 @@
    }
   }
  },
+ "fragile_cells": 6,
  "indication_pairs": [
   {
    "HYPOGLYCAEMIA": {
@@ -1014,6 +1021,68 @@
    "substance": "LIRAGLUTIDE"
   }
  ],
+ "moved": [
+  {
+   "direction": "신호였는데 바탕 안",
+   "drug": "semaglutide",
+   "drug_ko": "세마글루타이드",
+   "outcome": "diarrhoea",
+   "outcome_ko": "설사",
+   "ror": 2.737380591188959,
+   "status": "signal",
+   "verdict": "범위 안"
+  },
+  {
+   "direction": "신호였는데 바탕 안",
+   "drug": "semaglutide",
+   "drug_ko": "세마글루타이드",
+   "outcome": "alopecia",
+   "outcome_ko": "탈모",
+   "ror": 1.1297835356104518,
+   "status": "discordant",
+   "verdict": "범위 안"
+  },
+  {
+   "direction": "신호였는데 바탕 안",
+   "drug": "semaglutide",
+   "drug_ko": "세마글루타이드",
+   "outcome": "depression",
+   "outcome_ko": "우울",
+   "ror": 1.606822344801778,
+   "status": "discordant",
+   "verdict": "범위 안"
+  },
+  {
+   "direction": "신호였는데 바탕 안",
+   "drug": "semaglutide",
+   "drug_ko": "세마글루타이드",
+   "outcome": "suicidal_ideation",
+   "outcome_ko": "자살생각",
+   "ror": 1.7189039021001515,
+   "status": "discordant",
+   "verdict": "범위 안"
+  },
+  {
+   "direction": "신호였는데 바탕 안",
+   "drug": "semaglutide",
+   "drug_ko": "세마글루타이드",
+   "outcome": "thyroid_neoplasm",
+   "outcome_ko": "갑상선 종양",
+   "ror": 2.6550646245856706,
+   "status": "signal",
+   "verdict": "범위 안"
+  },
+  {
+   "direction": "신호였는데 바탕 안",
+   "drug": "semaglutide",
+   "drug_ko": "세마글루타이드",
+   "outcome": "off_label_use",
+   "outcome_ko": "허가외 사용",
+   "ror": 2.604831143102535,
+   "status": "signal",
+   "verdict": "범위 안"
+  }
+ ],
  "n_drug": {
   "dulaglutide": 89477,
   "liraglutide": 36730,
@@ -1021,6 +1090,720 @@
   "tirzepatide": 181060
  },
  "n_total": 21054159,
+ "outcomes": {
+  "acute_kidney_injury": {
+   "dulaglutide": {
+    "a": 1149,
+    "fragile": [
+     "계절성 알레르기"
+    ],
+    "lower": 0.8067939123295617,
+    "margin": 1.3411884677789225,
+    "ratio_to_median": 1.79980003215524,
+    "ror": 0.8552305065882491,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 0.9065750351130819,
+    "verdict": "범위 안"
+   },
+   "liraglutide": {
+    "a": 1113,
+    "fragile": [],
+    "lower": 1.9399996101472297,
+    "margin": 1.7541865853869891,
+    "ratio_to_median": 2.3963780908081027,
+    "ror": 2.0594760229239837,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.1863104852257673,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 1604,
+    "fragile": [],
+    "lower": 0.9176553417634782,
+    "margin": 3.2538674668623195,
+    "ratio_to_median": 0.9278939763308673,
+    "ror": 0.9641464240927619,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 1.0129928795537428,
+    "verdict": "범위 안"
+   },
+   "tirzepatide": {
+    "a": 815,
+    "fragile": [
+     "여드름"
+    ],
+    "lower": 0.27595244513461464,
+    "margin": 2.5665816837346416,
+    "ratio_to_median": 0.6779317388125203,
+    "ror": 0.2956357751128135,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 0.3167230914874426,
+    "verdict": "범위 안"
+   }
+  },
+  "alopecia": {
+   "dulaglutide": {
+    "a": 434,
+    "fragile": [],
+    "lower": 0.4695734196109117,
+    "margin": 2.2226217559992225,
+    "ratio_to_median": 1.0860467107906715,
+    "ror": 0.5160685976517935,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 0.5671675319760793,
+    "verdict": "범위 안"
+   },
+   "liraglutide": {
+    "a": 336,
+    "fragile": [],
+    "lower": 0.8796683414488328,
+    "margin": 1.1985919260290736,
+    "ratio_to_median": 1.1397463417656477,
+    "ror": 0.9795116522243489,
+    "status": "no_signal",
+    "thin": true,
+    "upper": 1.0906872870553126,
+    "verdict": "범위 안"
+   },
+   "semaglutide": {
+    "a": 1169,
+    "fragile": [],
+    "lower": 1.0663327056515917,
+    "margin": 2.776819261179943,
+    "ratio_to_median": 1.0873030393046066,
+    "ror": 1.1297835356104518,
+    "status": "discordant",
+    "thin": false,
+    "upper": 1.1970099299884938,
+    "verdict": "범위 안"
+   },
+   "tirzepatide": {
+    "a": 3066,
+    "fragile": [],
+    "lower": 1.775666335842922,
+    "margin": 2.040278756529648,
+    "ratio_to_median": 4.221007611205191,
+    "ror": 1.840717561153792,
+    "status": "discordant",
+    "thin": false,
+    "upper": 1.9081519267140583,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "cholecystitis": {
+   "dulaglutide": {
+    "a": 155,
+    "fragile": [],
+    "lower": 1.3102508997581732,
+    "margin": 1.3379330637330011,
+    "ratio_to_median": 3.2295978859507533,
+    "ror": 1.5346430640800004,
+    "status": "discordant",
+    "thin": false,
+    "upper": 1.79746438988405,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 185,
+    "fragile": [],
+    "lower": 3.887208855667653,
+    "margin": 3.8277244662899563,
+    "ratio_to_median": 5.229019036560365,
+    "ror": 4.493881566734581,
+    "status": "signal",
+    "thin": false,
+    "upper": 5.195237067437746,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 671,
+    "fragile": [],
+    "lower": 5.084650547347049,
+    "margin": 1.7504509451538068,
+    "ratio_to_median": 5.285038552450925,
+    "ror": 5.491522901880527,
+    "status": "signal",
+    "thin": false,
+    "upper": 5.930953071615285,
+    "verdict": "범위 밖 (위)"
+   },
+   "tirzepatide": {
+    "a": 394,
+    "fragile": [],
+    "lower": 1.7557900119913026,
+    "margin": 2.150123934535327,
+    "ratio_to_median": 4.448259564367122,
+    "ror": 1.9398186999153568,
+    "status": "discordant",
+    "thin": false,
+    "upper": 2.143135889168018,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "cholelithiasis": {
+   "dulaglutide": {
+    "a": 278,
+    "fragile": [],
+    "lower": 1.780622496651604,
+    "margin": 1.7472198791135873,
+    "ratio_to_median": 4.217563479694719,
+    "ror": 2.0041053933019906,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.255637247656307,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 386,
+    "fragile": [],
+    "lower": 6.210382582954594,
+    "margin": 5.851239794722237,
+    "ratio_to_median": 7.993324635442666,
+    "ror": 6.869558895270343,
+    "status": "signal",
+    "thin": false,
+    "upper": 7.598700850590244,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 964,
+    "fragile": [],
+    "lower": 5.389430326654714,
+    "margin": 1.8320849525371539,
+    "ratio_to_median": 5.5315115412579,
+    "ror": 5.74762549210681,
+    "status": "signal",
+    "thin": false,
+    "upper": 6.12962721386945,
+    "verdict": "범위 밖 (위)"
+   },
+   "tirzepatide": {
+    "a": 820,
+    "fragile": [],
+    "lower": 2.7632906177720264,
+    "margin": 3.2832182999128916,
+    "ratio_to_median": 6.792449016502367,
+    "ror": 2.9620842555997746,
+    "status": "signal",
+    "thin": false,
+    "upper": 3.175179288361022,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "constipation": {
+   "dulaglutide": {
+    "a": 2420,
+    "fragile": [],
+    "lower": 2.5653210240936613,
+    "margin": 2.3292016836422964,
+    "ratio_to_median": 5.622392507780394,
+    "ror": 2.671653243004418,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.782392918398123,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 1189,
+    "fragile": [],
+    "lower": 3.024587423948041,
+    "margin": 2.7299033827058885,
+    "ratio_to_median": 3.7292957948918084,
+    "ror": 3.20500145675299,
+    "status": "signal",
+    "thin": false,
+    "upper": 3.3961770311074497,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 6473,
+    "fragile": [],
+    "lower": 5.906607148608303,
+    "margin": 1.9313233820449387,
+    "ratio_to_median": 5.831136576329786,
+    "ror": 6.058956757857175,
+    "status": "signal",
+    "thin": false,
+    "upper": 6.215235933243479,
+    "verdict": "범위 밖 (위)"
+   },
+   "tirzepatide": {
+    "a": 7625,
+    "fragile": [],
+    "lower": 4.212365643295602,
+    "margin": 4.7792662708709965,
+    "ratio_to_median": 9.88753092721307,
+    "ror": 4.311802652489364,
+    "status": "signal",
+    "thin": false,
+    "upper": 4.413586969498898,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "depression": {
+   "dulaglutide": {
+    "a": 723,
+    "fragile": [],
+    "lower": 0.5720278157840184,
+    "margin": 1.863496144172957,
+    "ratio_to_median": 1.2953453405217796,
+    "ror": 0.6155232981380543,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 0.6623260619441595,
+    "verdict": "범위 안"
+   },
+   "liraglutide": {
+    "a": 569,
+    "fragile": [],
+    "lower": 1.0965367583180932,
+    "margin": 1.014713293756335,
+    "ratio_to_median": 1.3861904576547466,
+    "ror": 1.191308676079272,
+    "status": "discordant",
+    "thin": true,
+    "upper": 1.294271579074642,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 2301,
+    "fragile": [],
+    "lower": 1.5415624632719775,
+    "margin": 1.9524278416940317,
+    "ratio_to_median": 1.5464049209935797,
+    "ror": 1.606822344801778,
+    "status": "discordant",
+    "thin": false,
+    "upper": 1.6748449117489725,
+    "verdict": "범위 안"
+   },
+   "tirzepatide": {
+    "a": 2108,
+    "fragile": [
+     "계절성 알레르기"
+    ],
+    "lower": 0.8531247522366637,
+    "margin": 1.0128955479959898,
+    "ratio_to_median": 2.042499530117832,
+    "ror": 0.8907031448500031,
+    "status": "no_signal",
+    "thin": true,
+    "upper": 0.9299367884541268,
+    "verdict": "범위 안"
+   }
+  },
+  "diarrhoea": {
+   "dulaglutide": {
+    "a": 6220,
+    "fragile": [],
+    "lower": 2.3121348988620993,
+    "margin": 2.0686214168080763,
+    "ratio_to_median": 4.993385346136452,
+    "ror": 2.372761086159526,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.4349769447983745,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 2318,
+    "fragile": [],
+    "lower": 2.043586780632982,
+    "margin": 1.8155548146177016,
+    "ratio_to_median": 2.4802126618994818,
+    "ror": 2.1315244570659386,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.223246183684438,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 8785,
+    "fragile": [
+     "일광화상"
+    ],
+    "lower": 2.6779948461782173,
+    "margin": 1.1460608337565727,
+    "ratio_to_median": 2.6344535415140293,
+    "ror": 2.737380591188959,
+    "status": "signal",
+    "thin": true,
+    "upper": 2.7980832419120154,
+    "verdict": "범위 안"
+   },
+   "tirzepatide": {
+    "a": 11312,
+    "fragile": [],
+    "lower": 2.084011415974583,
+    "margin": 2.354717944473809,
+    "ratio_to_median": 4.871531565996069,
+    "ror": 2.1244012162971884,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.1655738031043565,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "gastric_emptying": {
+   "dulaglutide": {
+    "a": 2009,
+    "fragile": [],
+    "lower": 38.26108422433776,
+    "margin": 34.98693624951349,
+    "ratio_to_median": 84.45395245114567,
+    "ror": 40.130900793285065,
+    "status": "signal",
+    "thin": false,
+    "upper": 42.09209517005952,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 620,
+    "fragile": [],
+    "lower": 24.849881742533412,
+    "margin": 22.956077269005075,
+    "ratio_to_median": 31.360085111017796,
+    "ror": 26.95123261672669,
+    "status": "signal",
+    "thin": false,
+    "upper": 29.230277515472004,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 4551,
+    "fragile": [],
+    "lower": 91.34600772581824,
+    "margin": 30.180474773560693,
+    "ratio_to_median": 91.12221804966129,
+    "ror": 94.68232678412663,
+    "status": "signal",
+    "thin": false,
+    "upper": 98.14050146739291,
+    "verdict": "범위 밖 (위)"
+   },
+   "tirzepatide": {
+    "a": 1879,
+    "fragile": [],
+    "lower": 17.186796968796006,
+    "margin": 20.00311080418365,
+    "ratio_to_median": 41.38320936882873,
+    "ror": 18.046591534185268,
+    "status": "signal",
+    "thin": false,
+    "upper": 18.949398575722075,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "nausea": {
+   "dulaglutide": {
+    "a": 10607,
+    "fragile": [],
+    "lower": 3.4025286984283962,
+    "margin": 3.027515861462134,
+    "ratio_to_median": 7.3080328836328965,
+    "ror": 3.472637267234948,
+    "status": "signal",
+    "thin": false,
+    "upper": 3.5441904120776626,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 4448,
+    "fragile": [],
+    "lower": 3.428679080265578,
+    "margin": 3.0136635107563796,
+    "ratio_to_median": 4.11693788471835,
+    "ror": 3.5381457099641738,
+    "status": "signal",
+    "thin": false,
+    "upper": 3.651107254974774,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 15568,
+    "fragile": [],
+    "lower": 4.162745236119279,
+    "margin": 1.3497703447232154,
+    "ratio_to_median": 4.075286044757091,
+    "ror": 4.234505845963833,
+    "status": "signal",
+    "thin": false,
+    "upper": 4.307503520493627,
+    "verdict": "범위 밖 (위)"
+   },
+   "tirzepatide": {
+    "a": 19737,
+    "fragile": [],
+    "lower": 3.1361304362849847,
+    "margin": 3.5285047749938205,
+    "ratio_to_median": 7.299907164036752,
+    "ror": 3.183379076589309,
+    "status": "signal",
+    "thin": false,
+    "upper": 3.2313395603758996,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "off_label_use": {
+   "dulaglutide": {
+    "a": 2128,
+    "fragile": [],
+    "lower": 0.43012709474773986,
+    "margin": 2.554357624131766,
+    "ratio_to_median": 0.945001210727188,
+    "ror": 0.4490464772405403,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 0.4687980394269237,
+    "verdict": "범위 안"
+   },
+   "liraglutide": {
+    "a": 2250,
+    "fragile": [],
+    "lower": 1.1557258386170324,
+    "margin": 1.0273398226693553,
+    "ratio_to_median": 1.4034394421710894,
+    "ror": 1.206132659893619,
+    "status": "discordant",
+    "thin": true,
+    "upper": 1.258737967650572,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 13625,
+    "fragile": [
+     "일광화상"
+    ],
+    "lower": 2.55828033036628,
+    "margin": 1.204379289979791,
+    "ratio_to_median": 2.506888027218723,
+    "ror": 2.604831143102535,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.6522290006839873,
+    "verdict": "범위 안"
+   },
+   "tirzepatide": {
+    "a": 10379,
+    "fragile": [],
+    "lower": 1.102583777032088,
+    "margin": 1.2466965075264316,
+    "ratio_to_median": 2.579213958039134,
+    "ror": 1.1247561871086198,
+    "status": "discordant",
+    "thin": false,
+    "upper": 1.1473744732980082,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "pancreatitis": {
+   "dulaglutide": {
+    "a": 1902,
+    "fragile": [],
+    "lower": 5.773021139293668,
+    "margin": 5.2699029953773895,
+    "ratio_to_median": 12.720866263331102,
+    "ror": 6.04471202592558,
+    "status": "signal",
+    "thin": false,
+    "upper": 6.3291892745156035,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 1967,
+    "fragile": [],
+    "lower": 15.091520943720468,
+    "margin": 13.459355070692771,
+    "ratio_to_median": 18.386700637492133,
+    "ror": 15.80175067066597,
+    "status": "signal",
+    "thin": false,
+    "upper": 16.545404879273605,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 2244,
+    "fragile": [],
+    "lower": 5.522427030070197,
+    "margin": 1.8365658542035852,
+    "ratio_to_median": 5.545040476828699,
+    "ror": 5.7616829977972195,
+    "status": "signal",
+    "thin": false,
+    "upper": 6.011304592409177,
+    "verdict": "범위 밖 (위)"
+   },
+   "tirzepatide": {
+    "a": 1845,
+    "fragile": [],
+    "lower": 2.721247631069531,
+    "margin": 3.159588609473284,
+    "ratio_to_median": 6.5366791308206,
+    "ror": 2.850546877903765,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.9859897388071563,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "suicidal_ideation": {
+   "dulaglutide": {
+    "a": 96,
+    "fragile": [],
+    "lower": 0.20045025063919014,
+    "margin": 1.9398461066045753,
+    "ratio_to_median": 0.5153655978175951,
+    "ror": 0.24489186210975722,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 0.29918657590273506,
+    "verdict": "범위 안"
+   },
+   "liraglutide": {
+    "a": 151,
+    "fragile": [],
+    "lower": 0.8046032474862711,
+    "margin": 1.2434527181819863,
+    "ratio_to_median": 1.0986270269759815,
+    "ror": 0.9441732207751513,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 1.1079536077116487,
+    "verdict": "범위 안"
+   },
+   "semaglutide": {
+    "a": 825,
+    "fragile": [],
+    "lower": 1.6046172548919655,
+    "margin": 1.825119297718768,
+    "ratio_to_median": 1.6542721487051848,
+    "ror": 1.7189039021001515,
+    "status": "discordant",
+    "thin": false,
+    "upper": 1.8413304578692535,
+    "verdict": "범위 안"
+   },
+   "tirzepatide": {
+    "a": 509,
+    "fragile": [],
+    "lower": 0.5891709561850867,
+    "margin": 1.4033590537840248,
+    "ratio_to_median": 1.4742048196873254,
+    "ror": 0.6428784191557589,
+    "status": "no_signal",
+    "thin": false,
+    "upper": 0.7014817303492006,
+    "verdict": "범위 안"
+   }
+  },
+  "thyroid_neoplasm": {
+   "dulaglutide": {
+    "a": 142,
+    "fragile": [],
+    "lower": 1.8900429451030942,
+    "margin": 1.9441307391463252,
+    "ratio_to_median": 4.6928809036532195,
+    "ror": 2.2299671301725383,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.6310266729831913,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 173,
+    "fragile": [],
+    "lower": 5.739314115052806,
+    "margin": 5.680958182340984,
+    "ratio_to_median": 7.760704497666448,
+    "ror": 6.669642363719246,
+    "status": "signal",
+    "thin": false,
+    "upper": 7.75077445983442,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 209,
+    "fragile": [
+     "일광화상"
+    ],
+    "lower": 2.3159459016751303,
+    "margin": 1.1815925885934497,
+    "ratio_to_median": 2.5552327015478213,
+    "ror": 2.6550646245856706,
+    "status": "signal",
+    "thin": true,
+    "upper": 3.043839735473709,
+    "verdict": "범위 안"
+   },
+   "tirzepatide": {
+    "a": 162,
+    "fragile": [],
+    "lower": 1.0728123458570615,
+    "margin": 1.3883377072645613,
+    "ratio_to_median": 2.872246750857997,
+    "ror": 1.2525433548701141,
+    "status": "discordant",
+    "thin": false,
+    "upper": 1.4623851616621046,
+    "verdict": "범위 밖 (위)"
+   }
+  },
+  "vomiting": {
+   "dulaglutide": {
+    "a": 5977,
+    "fragile": [],
+    "lower": 3.0756525646871613,
+    "margin": 2.753159390378941,
+    "ratio_to_median": 6.64577174140881,
+    "ror": 3.1579434556786845,
+    "status": "signal",
+    "thin": false,
+    "upper": 3.2424360877959537,
+    "verdict": "범위 밖 (위)"
+   },
+   "liraglutide": {
+    "a": 2597,
+    "fragile": [],
+    "lower": 3.209442236297873,
+    "margin": 2.8452543027769948,
+    "ratio_to_median": 3.8868756213000544,
+    "ror": 3.3404274462615438,
+    "status": "signal",
+    "thin": false,
+    "upper": 3.4767584839317185,
+    "verdict": "범위 밖 (위)"
+   },
+   "semaglutide": {
+    "a": 10351,
+    "fragile": [],
+    "lower": 4.482601862230602,
+    "margin": 1.4583590444274281,
+    "ratio_to_median": 4.40314182722625,
+    "ror": 4.575170823158446,
+    "status": "signal",
+    "thin": false,
+    "upper": 4.669651399882345,
+    "verdict": "범위 밖 (위)"
+   },
+   "tirzepatide": {
+    "a": 9395,
+    "fragile": [],
+    "lower": 2.3716446012939874,
+    "margin": 2.684475811005426,
+    "ratio_to_median": 5.553747395588036,
+    "ror": 2.4219052185864633,
+    "status": "signal",
+    "thin": false,
+    "upper": 2.473230974242943,
+    "verdict": "범위 밖 (위)"
+   }
+  }
+ },
  "robustness": {
   "dulaglutide": [],
   "liraglutide": [],
@@ -1041,5 +1824,6 @@
   "product_field": "patient.drug.medicinalproduct.exact",
   "verdict_by": "범위 (중앙값 하나로 나누면 이상치에 흔들린다)",
   "why_not_brand_name": "patient.drug.openfda.brand_name.exact 는 신고에 적힌 병용약까지 센다. 세마글루타이드 신고를 그 field 로 세면 메트포르민과 아스피린이 상위에 올라온다. 지표 약을 가리는 데 쓸 수 없다."
- }
+ },
+ "thin_cells": 3
 }

@@ -224,7 +224,100 @@ def c_figure_missing(tmp):
     (tmp / "figures" / "fig17_controls.png").unlink()
 
 
+def o_outcome_dropped(tmp):
+    """결과 하나를 통째로 뺀 꼴. 14개를 다 재지 않았다는 뜻이다."""
+    def fn(o):
+        del o["outcomes"]["thyroid_neoplasm"]
+    patch_json(tmp, fn)
+
+
+def o_ror_doctored(tmp):
+    """ROR 만 고친 꼴. signals.csv 의 칸에서 다시 계산하면 드러난다."""
+    def fn(o):
+        o["outcomes"]["alopecia"]["semaglutide"]["ror"] = 3.90
+    patch_json(tmp, fn)
+
+
+def o_verdict_flipped(tmp):
+    """값은 그대로 두고 판정만 유리하게 바꾼 꼴."""
+    def fn(o):
+        o["outcomes"]["thyroid_neoplasm"]["semaglutide"]["verdict"] = "범위 밖 (위)"
+    patch_json(tmp, fn)
+
+
+def o_moved_hidden(tmp):
+    """1단계와 갈리는 칸 하나를 목록에서 지운 꼴 — 불리한 쪽이다."""
+    def fn(o):
+        o["moved"] = [m for m in o["moved"] if m["outcome"] != "thyroid_neoplasm"]
+    patch_json(tmp, fn)
+
+
+def o_moved_value_hidden_in_doc(tmp):
+    """갈리는 칸의 값을 문서 표에서 지운 꼴."""
+    patch_text(tmp, DOC, "| 세마글루타이드 | 갑상선 종양 | 2.66 |", "| | | |")
+
+
+def o_concentration_hidden(tmp):
+    """갈리는 칸이 한 약에 몰렸다는 말을 지운 꼴.
+    방법이 그 약에서 무디다는 뜻이므로 지우면 유리해진다."""
+    patch_text(tmp, DOC,
+               "개가 **모두 세마글루타이드**이고 **모두 한 방향**이다",
+               "개는 약마다 흩어져 있고 방향도 제각각이다")
+
+
+def o_blunt_tool_hidden(tmp):
+    """자가 무뎌서 그렇다는 설명을 지우고 결과인 척한 꼴."""
+    patch_text(tmp, DOC,
+               "그 약의 자가 가장 무디기 때문이다.**",
+               "그 약에서 신호가 실제로 없기 때문이다.**")
+
+
+def o_inside_read_as_absent(tmp):
+    """'범위 안' 을 '일어나지 않는다' 로 읽어 버린 꼴."""
+    patch_text(tmp, DOC,
+               "\"**이 자로는 이 약의 바탕과 구별하지 못한다**\" 는 뜻이다.",
+               "그 약에서 갑상선 종양이 일어나지 않는다는 뜻이다.")
+
+
+def o_positive_control_broken(tmp):
+    """위장관 증상이 바탕 안으로 들어온 꼴. 그러면 이 자를 쓸 수 없다."""
+    def fn(o):
+        o["outcomes"]["nausea"]["semaglutide"]["verdict"] = "범위 안"
+    patch_json(tmp, fn)
+
+
+def o_figure_missing(tmp):
+    """그림을 지운 꼴."""
+    (tmp / "figures" / "fig18_outcomes_vs_baseline.png").unlink()
+
+
+def o_limit38_removed(tmp):
+    """9단계 확장의 한계를 README 에서 통째로 지운 꼴."""
+    p = tmp / RM
+    t = p.read_text(encoding="utf-8")
+    i = t.index("38. **결과 14개를 바탕으로 읽으면")
+    j = t.index("39. **방해물의")
+    p.write_text(t[:i] + t[j:], encoding="utf-8", newline='\n')
+
+
+def o_limit38_value_dropped(tmp):
+    """그 한계에서 갈리는 칸의 값 하나를 지운 꼴."""
+    patch_text(tmp, RM, "갑상선 종양 2.66 ·", "갑상선 종양 ·")
+
+
 CASES = [
+    ("9단계 확장의 한계를 README 에서 지움", o_limit38_removed, "숨김"),
+    ("그 한계에서 갈리는 칸의 값을 지움", o_limit38_value_dropped, "숨김"),
+    ("결과 하나를 통째로 뺌", o_outcome_dropped, "확장"),
+    ("ROR 만 고침", o_ror_doctored, "확장"),
+    ("판정만 유리하게 바꿈", o_verdict_flipped, "확장"),
+    ("갈리는 칸을 목록에서 지움", o_moved_hidden, "확장"),
+    ("갈리는 칸의 값을 문서에서 지움", o_moved_value_hidden_in_doc, "확장"),
+    ("한 약에 몰린 것을 흩어졌다고 적음", o_concentration_hidden, "숨김"),
+    ("자가 무딘 것을 신호가 없는 것으로 적음", o_blunt_tool_hidden, "숨김"),
+    ("'범위 안' 을 '일어나지 않는다' 로 읽음", o_inside_read_as_absent, "숨김"),
+    ("위장관 증상이 바탕 안으로 들어옴", o_positive_control_broken, "확장"),
+    ("그림 fig18 을 지움", o_figure_missing, "확장"),
     ("계산 뒤에 크기 기준을 바꿈", c_rule_changed_after, "기준"),
     ("경로에 걸린 대조를 바탕에 넣음", c_excluded_control_sneaks_in, "기준"),
     ("불편한 대조를 기준 없이 뺌", c_inconvenient_control_dropped, "기준"),

@@ -501,7 +501,33 @@ def a_fired_drug_hidden(tmp):
                "비슷하다.")
 
 
+def a_premise_scope_erased(tmp):
+    """무엇을 판정한 것인지 밝힌 단서를 지운 꼴.
+    그러면 '받치지 못한다' 가 '담배는 괜찮다' 로 읽힌다."""
+    patch_text(tmp, "docs/게임근거.md",
+               "가운뎃줄의 **게임의 전제**를 판정한 것이고, 그",
+               "네 항목을 자료로 확인한 것이고, 그")
+
+
+def a_harmless_reading_allowed(tmp):
+    """'몸에 해롭지 않다는 뜻이 아니다' 를 지운 꼴."""
+    patch_text(tmp, "docs/게임근거.md",
+               "> 다. 그러므로 **받치지 못한다** 는 **그 물질이 몸에 해롭지 "
+               "않다는 뜻이 아니다.**",
+               "> 다.")
+
+
+def a_smoking_weight_hidden(tmp):
+    """담배가 체중에서는 반대 방향이라는 불리한 사실을 지운 꼴."""
+    patch_text(tmp, "docs/게임근거.md",
+               "체중만 놓고 보면 담배는 오히려 **반대 방향**이다. 니코틴은 식욕을 누르고 흡연자의",
+               "담배는 건강에 해롭다. 흡연자의")
+
+
 CASES = [
+    ("무엇을 판정한 것인지를 지움", a_premise_scope_erased, "숨김"),
+    ("'해롭지 않다는 뜻이 아니다' 를 지움", a_harmless_reading_allowed, "숨김"),
+    ("담배가 체중에서 반대 방향인 것을 지움", a_smoking_weight_hidden, "숨김"),
     ("출처의 낙하 속도 증가분 0.004 -> 0.4", s_const_value, "출처"),
     ("출처의 4번 정답 O -> X", s_quiz_answer, "출처"),
     ("출처에서 story2 상태 삭제", s_state_dropped, "출처"),

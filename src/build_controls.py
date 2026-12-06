@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import statistics
 import sys
@@ -213,6 +214,103 @@ def main() -> int:
               f"바탕 {b['min']:.2f}~{b['max']:.2f}  "
               f"중앙값 대비 {focus[k]['ratio_to_median']:>5.2f}배  -> {verdict}")
 
+    # ------------------------------- 결과 14개를 모두 바탕과 견준다 (9단계 확장)
+    print()
+    print("## 결과 14개를 모두 바탕과 견준다")
+    pri = {}
+    with SIGNALS.open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["analysis"] == "primary":
+                pri[(r["drug"], r["outcome"])] = r
+    ko_out = {o["group"]: o["label_ko"] for o in C.OUTCOMES}
+    outcomes = {}
+    for o in C.OUTCOMES:
+        g = o["group"]
+        row = {}
+        for k in keys:
+            r = pri.get((k, g))
+            if not r:
+                continue
+            # **적힌 ROR 을 읽지 않는다.** 2x2 칸에서 다시 계산한다
+            res = D.evaluate(int(r["a"]), int(r["b"]), int(r["c"]), int(r["d"]))
+            b = baseline[k]
+            v = ("범위 밖 (위)" if res["ror"] > b["max"] else
+                 "범위 밖 (아래)" if res["ror"] < b["min"] else "범위 안")
+            # 대조를 하나씩 빼면 판정이 뒤집히는지 — 바탕이 넓으면 둔해진다
+            flips = []
+            for drop in base_list:
+                vals = sorted(c["rows"][k]["ror"] for c in base_list if c is not drop)
+                vv = ("범위 밖 (위)" if res["ror"] > vals[-1] else
+                      "범위 밖 (아래)" if res["ror"] < vals[0] else "범위 안")
+                if vv != v:
+                    flips.append(drop["ko"])
+            # 경계에서 얼마나 떨어졌는지. 1.0 에 가까우면 아슬아슬한 판정이다.
+            # 대조를 하나 빼도 안 뒤집힌다고 해서 든든한 것은 아니다
+            if v == "범위 밖 (위)":
+                margin = res["ror"] / b["max"]
+            elif v == "범위 밖 (아래)":
+                margin = b["min"] / res["ror"]
+            else:
+                margin = min(b["max"] / res["ror"], res["ror"] / b["min"])
+            row[k] = {"a": int(r["a"]), "ror": res["ror"],
+                      "lower": res["ror_lower"], "upper": res["ror_upper"],
+                      "status": res["status"], "verdict": v,
+                      "ratio_to_median": res["ror"] / b["median"],
+                      "margin": margin, "thin": margin < 1.2,
+                      "fragile": flips}
+        outcomes[g] = row
+
+    def mark(v):
+        return {"범위 밖 (위)": "위", "범위 안": "안", "범위 밖 (아래)": "아래"}[v]
+
+    print(f"  {'결과':<12}" + "".join(f"{ko_of[k][:4]:>13}" for k in keys))
+    for o in C.OUTCOMES:
+        g = o["group"]
+        line = f"  {ko_out[g]:<12}"
+        for k in keys:
+            r = outcomes[g].get(k)
+            if not r:
+                line += f"{'-':>13}"
+                continue
+            tag = mark(r["verdict"]) + ("*" if r["fragile"] else
+                                        "~" if r["thin"] else "")
+            line += f"{r['ror']:>8.2f} {tag:<4}"
+        print(line)
+    print("  (위/안/아래 = 그 약의 음성 대조 범위 기준)")
+    print("  (* = 대조 하나를 빼면 뒤집힌다, ~ = 경계에서 20% 안쪽인 아슬아슬한 판정)")
+
+    # 1단계의 status 와 바탕 판정이 갈리는 칸
+    moved = []
+    for g, row in outcomes.items():
+        for k, r in row.items():
+            was = r["status"] in ("signal", "discordant")
+            now = r["verdict"] == "범위 밖 (위)"
+            if was != now:
+                moved.append({"outcome": g, "outcome_ko": ko_out[g], "drug": k,
+                              "drug_ko": ko_of[k], "ror": r["ror"],
+                              "status": r["status"], "verdict": r["verdict"],
+                              "direction": "신호였는데 바탕 안" if was else
+                                           "신호가 아니었는데 바탕 밖"})
+    print()
+    print(f"  1단계 판정과 갈리는 칸 {len(moved)}개 / {len(keys) * len(C.OUTCOMES)}개")
+    for m in moved:
+        print(f"    {m['drug_ko']:<10} {m['outcome_ko']:<12} ROR {m['ror']:>6.2f}  "
+              f"{m['status']:<11} -> {m['verdict']}  ({m['direction']})")
+    fragile_n = sum(1 for row in outcomes.values() for r in row.values()
+                    if r["fragile"])
+    thin_n = sum(1 for row in outcomes.values() for r in row.values()
+                 if r["thin"] and not r["fragile"])
+    print(f"  대조 하나에 뒤집히는 칸 {fragile_n}개, "
+          f"경계에서 20% 안쪽인 칸 {thin_n}개")
+    # 바탕이 넓으면 방법이 둔해진다. 약마다 얼마나 둔한지 적어 둔다
+    width = {k: baseline[k]["max"] / baseline[k]["min"] for k in keys}
+    print("  바탕의 너비 (최대/최소) — 넓을수록 '범위 안' 이 쉽게 나온다")
+    for k in keys:
+        inside = sum(1 for g in outcomes if outcomes[g].get(k, {}).get("verdict")
+                     == "범위 안")
+        print(f"    {ko_of[k]:<10} {width[k]:>6.1f}배   범위 안 {inside}/"
+              f"{len(C.OUTCOMES)}개")
+
     # ------------------------------------- 견고성: 대조를 하나씩 빼 본다
     print()
     print("## 견고성 — 대조를 하나씩 빼도 판정이 그대로인지")
@@ -306,6 +404,11 @@ def main() -> int:
         "baseline": baseline,
         "focus": {"outcome": FOCUS, "pt": FOCUS_PT, "n_event": n_focus,
                   "rows": focus},
+        "outcomes": outcomes,
+        "moved": moved,
+        "fragile_cells": fragile_n,
+        "thin_cells": thin_n,
+        "baseline_width": width,
         "robustness": robust,
         "brands": brands,
         "indication_pairs": pairs,
