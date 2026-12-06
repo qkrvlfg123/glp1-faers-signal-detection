@@ -294,6 +294,92 @@ def check_label(text: str) -> None:
     check("문항마다 단 근거가 연결표와 같다", not wrong, str(wrong))
 
 
+def check_derived(text: str) -> None:
+    """파생 사슬: 기전과 그 근거가 붙어 있는지, 문서가 같은 말을 하는지."""
+    src = json.loads((ROOT / "data" / "sources" / "derived_harms.json")
+                     .read_text(encoding="utf-8"))
+    chains = src["chains"]
+    refs = src["refs"]
+    print("\n## 파생 사슬 ↔ 기전")
+    check(f"사슬 {len(chains)}개에 기전이 적혀 있다",
+          all(c.get("mechanism") for c in chains.values()),
+          str([k for k, c in chains.items() if not c.get("mechanism")]))
+    # 기전만 적어 두고 근거를 안 달면 그럴듯한 설명이 근거처럼 읽힌다.
+    # 문헌 기반 사슬에는 기전 근거가 있어야 한다.
+    no_ref = [k for k, c in chains.items()
+              if not c.get("mechanism_refs") and not c.get("label_quotes")]
+    check("기전에 문헌이나 조항이 달려 있다", not no_ref, str(no_ref))
+    bad_ref = {k: [r for r in c.get("mechanism_refs", []) if r not in refs]
+               for k, c in chains.items()}
+    bad_ref = {k: v for k, v in bad_ref.items() if v}
+    check("기전이 가리키는 문헌 이름이 모두 출처에 있다", not bad_ref, str(bad_ref))
+    check(f"문헌 {len(refs)}편이 모두 DOI·PMID·PMCID·URL 중 하나로 찾아갈 수 있다",
+          all(any(r.get(k) for k in ("doi", "pmid", "pmcid", "url"))
+              for r in refs.values()),
+          str([k for k, r in refs.items()
+               if not any(r.get(x) for x in ("doi", "pmid", "pmcid", "url"))]))
+    check(f"문헌 {len(refs)}편에 방향과 한계가 적혀 있다",
+          all(r.get("bearing") and r.get("limits") for r in refs.values()),
+          str([k for k, r in refs.items() if not (r.get("bearing") and r.get("limits"))]))
+    # 2.7 표가 사슬을 다 담는지. 표를 안 고치면 조용히 어긋난다.
+    for key, ch in chains.items():
+        arrow = " → ".join(ch["chain"])
+        flat = re.sub(r"\s+", "", text)
+        check(f"2.7 표에 '{arrow[:26]}' 가 있다",
+              re.sub(r"\s+", "", arrow) in flat, "표에 없다")
+    lab = json.loads((ROOT / "data" / "sources" / "wegovy_label.json")
+                     .read_text(encoding="utf-8"))
+    bare = set(lab["us"]["quotes"]) | set(lab["kr"]["quotes"])
+    ids = {q for c in chains.values() for q in c.get("label_quotes", [])}
+    ids |= {q for c in chains.values() for q in c.get("us_also", [])}
+    check(f"사슬이 가리키는 조항 {len(ids)}개가 모두 인용문에 있다",
+          ids <= bare, str(sorted(ids - bare)))
+
+
+def check_prescribing(text: str) -> None:
+    """허가 범위 밖 처방: '없다' 는 기록이 기록으로 남아 있는지."""
+    src = json.loads((ROOT / "data" / "sources" / "prescribing_reality.json")
+                     .read_text(encoding="utf-8"))
+    items = src["items"]
+    absent = {k: v for k, v in items.items() if v["kind"] == "absent"}
+    print("\n## 허가 범위 밖 처방")
+    check(f"항목 {len(items)}개에 자료의 급이 적혀 있다",
+          all(v["kind"] in ("primary", "secondary", "absent") for v in items.values()),
+          "급이 없다")
+    # 찾지 못한 것을 '없다' 로만 적으면 안 찾은 것과 구별되지 않는다.
+    check(f"찾지 못한 항목 {len(absent)}건에 찾은 곳과 막힌 이유가 있다",
+          all(v.get("searched") and v.get("why") for v in absent.values()),
+          str([k for k, v in absent.items() if not (v.get("searched") and v.get("why"))]))
+    check("1차·2차 자료에 방향과 한계가 있다",
+          all(v.get("bearing") and v.get("limits")
+              for v in items.values() if v["kind"] != "absent"), "빠진 것이 있다")
+    # 1차 자료라고 적었으면 찾아갈 자리가 있어야 한다. 2차 자료를 1차로 올려 적으면
+    # 보도를 논문처럼 읽게 된다. 작성기에만 있던 검사라 역방향 시험이 한 번 놓쳤다.
+    thin = [k for k, v in items.items() if v["kind"] == "primary"
+            and not (v.get("citation") or v.get("urls"))]
+    check("1차 자료에 찾아갈 자리(인용 서지 또는 주소)가 있다", not thin, str(thin))
+    # 2차 자료는 원자료로 대조할 수 없다. 그러면 보도된 수끼리의 산술이라도 맞는지 본다.
+    cnt = items.get("kr_prescription_volume", {}).get("counts", {})
+    parts = sum(v for k, v in cnt.items() if k not in ("합계", "부작용 보고"))
+    check("처방 건수의 내부 합이 보도된 총계와 같다",
+          bool(cnt) and parts == cnt.get("합계"),
+          f"{parts:,} != {cnt.get('합계')}")
+    check("2차 자료가 2차라고 표시되어 있다",
+          all(v.get("source") for v in items.values() if v["kind"] == "secondary"),
+          "출처 표시가 없다")
+    # 문서가 '모른다' 를 '모른다' 로 적는지. 수치를 지어내면 여기서 걸린다.
+    check("문서가 BMI 27 미만 비율을 모른다고 적는다",
+          "공개 자료에 없다" in text or "자료가 없다" in text, "그런 말이 없다")
+    # 확인하지 못한 값을 아예 숨기면 '찾아봤다' 는 기록이 사라진다. 적되, 그 자리에
+    # **확인하지 못했다**는 말이 같이 있어야 한다. 근거처럼 굴러다니지 않게.
+    # '위약 1%' 안의 '약 1%' 가 걸렸다. 앞 글자를 본다.
+    naked = [m.start() for m in re.finditer(r"(?<!위)약 1%", text)
+             if not any(w in text[m.start():m.start() + 140]
+                        for w in ("확인하지 못했", "쓰지 않는다"))]
+    check("확인하지 못한 '약 1%' 는 늘 그 말과 함께 적힌다", not naked,
+          f"{len(naked)}곳이 수치만 적혀 있다")
+
+
 def check_avoidance(text: str, label_ids: set, src: dict) -> None:
     """2.3 절 방해물 표가 대는 근거가 출처 파일에 있는지 본다.
 
@@ -393,6 +479,8 @@ def main() -> int:
     doc_text = DOC.read_text(encoding="utf-8")
     check_label(doc_text)
     check_avoidance(doc_text, LABEL_IDS, src)
+    check_derived(doc_text)
+    check_prescribing(doc_text)
 
     print(f"\n{'=' * 60}")
     if bad:

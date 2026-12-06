@@ -237,6 +237,74 @@ def l_kr_quote_fabricated(tmp):
     patch_json(tmp, LABEL, lambda o: o["kr"]["quotes"].pop("alopecia"))
 
 
+# --- 기전과 허가 범위 밖 처방 -------------------------------------------------
+DERIVED = "data/sources/derived_harms.json"
+PRESCRIBE = "data/sources/prescribing_reality.json"
+
+
+def d_mechanism_gone(tmp):
+    """사슬에서 기전을 지운 꼴. 설명 없이 결론만 남는다."""
+    patch_json(tmp, DERIVED, lambda o: o["chains"]["loss_to_alopecia"].pop("mechanism"))
+
+
+def d_mechanism_unsourced(tmp):
+    """기전을 적고 근거를 떼어 낸 꼴. 그럴듯한 설명이 근거처럼 읽힌다."""
+    patch_json(tmp, DERIVED,
+               lambda o: o["chains"]["stop_to_regain"].update(
+                   {"mechanism_refs": [], "refs": [], "label_quotes": []}))
+
+
+def d_mechanism_bad_ref(tmp):
+    """기전이 없는 문헌 이름을 가리키는 꼴."""
+    patch_json(tmp, DERIVED,
+               lambda o: o["chains"]["gi_to_aki"].update(
+                   {"mechanism_refs": ["ref:없는문헌"]}))
+
+
+def d_chain_renamed(tmp):
+    """사슬 이름만 바꾼 꼴. 2.7 표와 어긋나야 한다."""
+    patch_json(tmp, DERIVED,
+               lambda o: o["chains"]["gallstone_to_chole"].update(
+                   {"chain": ["담석증", "췌장염"]})
+               if "gallstone_to_chole" in o["chains"]
+               else o["chains"]["weight_loss_to_gallstone"].update(
+                   {"chain": ["담석증", "췌장염"]}))
+
+
+def d_ref_no_limits(tmp):
+    """문헌에서 한계를 지운 꼴. 한계 없는 문헌은 과장으로 읽힌다."""
+    patch_json(tmp, DERIVED, lambda o: o["refs"]["ref:gallbladder_rct"].pop("limits"))
+
+
+def p_absent_without_reason(tmp):
+    """'없다' 고만 적고 어디를 봤는지·왜 막혔는지를 지운 꼴.
+    그러면 찾아보고 없는 것과 안 찾아본 것이 구별되지 않는다."""
+    patch_json(tmp, PRESCRIBE,
+               lambda o: [o["items"]["kr_bmi_under27_share"].pop("why"),
+                          o["items"]["kr_bmi_under27_share"].pop("searched")])
+
+
+def p_secondary_as_primary(tmp):
+    """2차 자료를 1차로 올린 꼴."""
+    patch_json(tmp, PRESCRIBE,
+               lambda o: o["items"]["kr_prescription_volume"].update({"kind": "primary",
+                                                                      "citation": None,
+                                                                      "urls": None}))
+
+
+def p_counts_dont_add_up(tmp):
+    """보도된 수끼리의 산술을 깬 꼴. 2차 자료에서 할 수 있는 최소한의 대조다."""
+    patch_json(tmp, PRESCRIBE,
+               lambda o: o["items"]["kr_prescription_volume"]["counts"].update(
+                   {"위고비": 300000}))
+
+
+def p_doc_claims_a_number(tmp):
+    """문서가 '모른다' 를 지우고 수치를 댄 꼴."""
+    patch_text(tmp, DOC, "BMI 27 미만인 사람에게 나간 처방의 비율은 공개 자료에 없다",
+               "BMI 27 미만인 사람에게 나간 처방의 비율은 68.9% 다")
+
+
 CASES = [
     ("출처의 낙하 속도 증가분 0.004 -> 0.4", s_const_value, "출처"),
     ("출처의 4번 정답 O -> X", s_quiz_answer, "출처"),
@@ -266,6 +334,15 @@ CASES = [
     ("한국 인용문 alopecia 를 지움", l_kr_quote_fabricated, "근거"),
     ("탈모 판정을 되돌림", a_alopecia_back_to_none, "방해물"),
     ("게임근거.md 표만 옛 판정을 둠", a_ref_doc_stale_verdict, "방해물"),
+    ("사슬에서 기전을 지움", d_mechanism_gone, "기전"),
+    ("기전을 적고 근거를 뗌", d_mechanism_unsourced, "기전"),
+    ("기전이 없는 문헌을 가리킴", d_mechanism_bad_ref, "기전"),
+    ("사슬 이름만 바꿈", d_chain_renamed, "기전"),
+    ("문헌에서 한계를 지움", d_ref_no_limits, "기전"),
+    ("'없다' 고만 적고 이유를 지움", p_absent_without_reason, "처방 실태"),
+    ("2차 자료를 1차로 올림", p_secondary_as_primary, "처방 실태"),
+    ("문서가 못 찾은 수를 댐", p_doc_claims_a_number, "처방 실태"),
+    ("처방 건수 내부 합을 깸", p_counts_dont_add_up, "처방 실태"),
     ("방해물이 없는 문헌 이름을 댐", a_unknown_ref, "방해물"),
     ("2.3 표에서 문헌 하나를 뺌", a_doc_drops_ref, "방해물"),
     ("문헌에서 DOI·PMID 를 지움", a_ref_without_id, "방해물"),

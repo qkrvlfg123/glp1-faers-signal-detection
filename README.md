@@ -23,7 +23,7 @@
 | 대상 | 세마글루타이드 · 터제파타이드 · 둘라글루타이드 · 리라글루타이드 (성분명 기준) |
 | 비교군 | 해당 약물이 없는 모든 신고 (FAERS 전체) |
 | 방법 | 불균형분석 — ROR, PRR + Yates 카이제곱, IC(BCPNN). 각 95% 구간 |
-| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 92개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 49개, 허가사항 인용문 30개 |
+| 검증 | 양성·음성 대조, 민감도 3종, 테스트 62개, 역방향 시험 92개, 판정 불변 시험 6개, 재실행 바이트 일치 14개 파일, 환경 간 값 대조 21,676개, 게임 대조 69개, 허가사항 인용문 30개 |
 | 판정 기준 | **한국 허가사항** (식약처). 게임이 한국에서 한국어로 만들어졌고 한국 환자를 상정하므로. 미국 허가사항은 대조용 — 두 나라가 갈리는 자리를 드러내는 데 쓴다 ([D37](DECISIONS.md)) |
 | 도구 | Python 표준 라이브러리 (수집·계산·테스트), matplotlib (그림), scipy (검산용) |
 
@@ -349,10 +349,11 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
 | 다른 환경에서 돌린 결과 | 커밋된 산출물과 값 단위 대조 (Windows·3.14 → ubuntu·3.12) | **21,601개 그대로 일치**, 73개는 상대오차 ≤ 4.3e-16, 환경 유래 2자리 (7절) |
 | 수치의 출처 | counts.json 의 모든 건수를 캐시 응답과 대조 | 198개 전부 일치 |
 | 문서 문체 | 의문형 종결과 용언 명사형 종결을 기계가 본다 | **걸린 줄 없음** (`tests/check_style.py`), 역방향 14/14 (잡아야 할 6개 + 잡으면 안 되는 8개) |
-| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **49개 전부 일치** (`src/verify_gameflow.py`), 역방향 34/34 잡힘 |
+| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **69개 전부 일치** (`src/verify_gameflow.py`), 역방향 43/43 잡힘 |
 | 허가사항 인용의 정확성 | 저장한 인용문 30개가 원문 안에 글자 그대로 있는지 | **30/30 그대로** (미국 14 · 한국 16) + 증량 표 9줄 + 이상반응 등재 용어 6개 + 탈모 용량-반응 표, 미국 SPL 19판·개정 06/2026 (`src/verify_label.py`) |
 | STEP 1 표 밖의 수치 | BMI 구간 분포·목표 달성 비율·체성분 인용문을 PDF 로 재대조하고, 무작위배정 기준 비율을 다시 계산 | **전부 일치** (`src/verify_step1.py`, PDF 필요) |
-| 파생 사슬의 근거 | 사슬이 가리키는 인용문·문헌·계산 결과 이름이 실제로 있는지 | **6개 사슬 전부 연결됨** (`src/build_derived_source.py`) |
+| 파생 사슬의 근거 | 사슬이 가리키는 인용문·문헌·계산 결과 이름이 실제로 있는지, 기전마다 근거가 달려 있는지 | **6개 사슬 전부 연결됨**, 문헌 9편 (`src/verify_gameflow.py`) |
+| 찾지 못한 것의 기록 | '없다' 는 항목에 찾은 곳과 막힌 이유가 적혀 있는지 | **3건 전부 적혀 있다** (`data/sources/prescribing_reality.json`) |
 | 허가사항에 **없다**는 주장 | `caffeine`·`smoking`·`tobacco`·`nicotine`·`high-fat` 이 전문에 0회인지 | **6개 전부 0회**, `alcohol` 11회는 전부 MASH·NAFLD 의 `non-alcoholic` 과 주사 전 알코올 솜 (`src/verify_label.py`) |
 | 고친 게임이 의도한 곳만 달라졌는지 | 원본과 고친 실행 파일을 다시 읽어 대조 | **13개 전부 맞음**, 바뀐 항목 179개 중 2개, 역방향 4/4 잡힘 |
 
@@ -448,6 +449,20 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
     한국으로 정했으므로([D37](DECISIONS.md)) 판정은 한국 기재를 따르지만, 미국 쪽만 보고
     쓴 글과는 결론이 갈릴 수 있다.
 
+24. **허가 범위 밖 처방의 비율을 셀 수 없다.** BMI 27 미만인 사람에게 나간 처방이 전체의
+    몇 퍼센트인지는 공개 자료에 없다. 한국의 처방 통계(심평원 DUR)는 건수를 세고 **BMI 를
+    담지 않으며**, 미국의 대규모 전자의무기록 연구는 적격자를 BMI 27 이상으로 먼저 정의한
+    뒤 분석하므로 그 아래 구간은 분자도 분모도 되지 않는다. 그래서 이 수는 **자료가 없어서
+    모르는 것**이고, 작아서 보고되지 않는 것이 아니다. 발표 자료가 든 "비만 기준 미달 처방
+    68.9%" 도 같은 이유로 추적하지 못했고, 이 저장소는 그 수를 쓰지 않는다.
+25. **처방 실태 자료의 급이 낮다.** 한국 처방 건수·비대면 입력 문제는 의원실의 심평원 자료
+    분석을 보도한 기사에서 왔다. **2차 자료다** — 심평원·국회 원자료를 받아 대조하지 않았다.
+    항목마다 급(`primary`/`secondary`/`absent`)을 적어 두었다.
+26. **기전은 설명이고 측정이 아니다.** 파생 사슬마다 왜 그렇게 되는지를 적었지만, 그것으로
+    개별 환자의 위험을 예측할 수 없다. 담석의 콜레스테롤 과포화 경로와 모낭의 GLP-1 수용체
+    직접 작용은 **아직 확정되지 않아** 단정하지 않았다. 위 배출 지연 종설은 증상의 중증도가
+    측정한 지연 정도와 잘 맞지 않는다고 적는다.
+
 **하지 않은 것** — 인과 추론, 발생률 추정, 약물 간 안전성 순위, 임상 권고.
 차폐 보정, 적극 비교군(active comparator) 분석, 중복 군집 제거, 다중비교 보정도 하지 않았다.
 위 6\~9번이 그 결과다. 한국 허가사항의 **개정일**도 확인하지 못했다 — 조항 XML 에 날짜가
@@ -491,12 +506,13 @@ python -I tests/selftest_mutations.py          # 역방향 시험 24개 + 판정
 python src/validate_mh.py                      # 합산식 검산 M1~M5 (numpy·scipy 필요, -I 없이)
 python -I src/check_rerun.py                   # 같은 환경에서 재실행 바이트 일치
 python src/check_portable.py                   # 다른 환경에서 값 일치 (git 저장소 필요)
-python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 49개 (-I 없이)
-python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 34개 (-I 없이)
+python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 69개 (-I 없이)
+python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 43개 (-I 없이)
 python -I tests/check_style.py                 # 문서·주석 문체 검사
 python -I tests/check_style.py --selftest      # 그 검사의 역방향 시험 14개
 python -I src/verify_label.py <미국 SPL xml> <한국 조항 xml 폴더>   # 인용문 30개 재대조 (원문 필요)
-python -I src/build_derived_source.py          # 파생 사슬 출처 파일
+python -I src/build_derived_source.py          # 파생 사슬 + 기전 출처 파일
+python -I src/build_prescribing_source.py      # 허가 범위 밖 처방 (절반이 '없다' 는 기록)
 
 # 5) 게임 고치기 — 실행 파일과 파이썬 3.10 이 있을 때만 (저장소에 실행 파일은 없다)
 py -3.10 src/patch_game.py          <원본 exe> <결과 exe>
@@ -698,7 +714,7 @@ SPEC.md                         수집 전에 정한 목표·규칙·판정 기�
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
 SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 36건 (버린 대안 포함)
+DECISIONS.md                    판단 기록 40건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획·고친 기록
@@ -707,7 +723,7 @@ docs/
   데이터점검.md                  원자료 점검 (식별 필드, 결측, 신고 구성)
   출처대조.md                    STEP 1 표 3 을 논문과 대조한 기록
   퀴즈문항.md                    문항 6개·정답·근거 (생성물, 손으로 고치지 않음)
-  트러블슈팅.md                  막혔던 지점 30가지와 조치
+  트러블슈팅.md                  막혔던 지점 34가지와 조치
 src/
   config.py                     약물·이상반응군·임계값 정의 (유일한 출처)
   openfda_client.py             API 호출, 응답 캐시, 404=0건 처리
@@ -727,6 +743,7 @@ src/
   build_label_source.py         허가사항 PDF 에서 판정 근거 인용문을 뽑아 data/sources/ 작성
   build_avoidance_source.py     방해물 6종이 기대는 문헌·허가사항 조항과 그 방향을 작성
   build_derived_source.py       부작용에서 파생되는 위험 — 허가사항·문헌이 경로를 적은 것만
+  build_prescribing_source.py   허가 범위 밖 처방이 얼마나 되는지, 그리고 못 찾은 것
   verify_label.py               저장된 인용문을 같은 PDF 로 재대조
   patch_game.py                 2번 문항을 고친 실행 파일 생성 (원본은 읽기만 한다)
   verify_patched_game.py        원본과 대조 13개 + 역방향 4개 (--selftest)
@@ -752,7 +769,8 @@ data/
   sources/wegorush_flow.json    게임 상수·퀴즈 정답·상태 대입 (원본 줄 번호 + exe sha256)
   sources/wegovy_label.json     허가사항 인용문 미국 10개·한국 8개 (둘 다 원문 + sha256 + 앞 판 기록)
   sources/avoidance_refs.json   방해물 6종 ↔ 문헌 7편·허가사항 조항, 방향(받침/반대/한계)
-  sources/derived_harms.json    파생 사슬 6개 ↔ 허가사항 조항·문헌·내 계산 결과
+  sources/derived_harms.json    파생 사슬 6개 ↔ 허가사항 조항·문헌·내 계산 결과 + 기전
+  sources/prescribing_reality.json  허가 범위 밖 처방 7항목 (그중 3건은 '없다' 는 기록)
 results/                        counts / signals / summary / sensitivity / metadata /
                                 data_checks / quiz_items / strata_* /
                                 mh_validation / comparator_diagnosis
@@ -784,6 +802,13 @@ README 의 숫자를 고치면 테스트가 FAIL 한다. 문항 쪽은 `tests/te
 
 ## 참고문헌
 
+- He L, Wang J, Ping F, Yang N, Huang J, Li Y, Xu L, Li W, Zhang H. **Association of Glucagon-Like Peptide-1 Receptor Agonist Use With Risk of Gallbladder and Biliary Diseases: A Systematic Review and Meta-analysis of Randomized Clinical Trials.** JAMA Intern Med. 2022;182(5):513-519. [doi:10.1001/jamainternmed.2022.0338](https://doi.org/10.1001/jamainternmed.2022.0338) · PMID 35344001 — 무작위 시험 76건·103,371명. 담낭·담도 질환 RR 1.37, **체중 감량 목적 시험에서 2.29**. 담도 사건이 사전 정의된 안전성 결과가 아닌 시험이 많아 보고가 불완전할 수 있고, 감시 편향 가능성도 지적됐다.
+- **GLP-1 receptor agonists and gallbladder disease risk: insights into molecular mechanisms and clinical implications.** Ther Adv Endocrinol Metab. 2025;16:20420188251406456. [doi:10.1177/20420188251406456](https://doi.org/10.1177/20420188251406456) · PMID 41459016 — CCK 억제로 담낭 수축성이 떨어져 담즙이 정체된다. **콜레스테롤 과포화 경로는 논쟁 중**이라 이 저장소는 단정하지 않는다.
+- **Clinical Consequences of Delayed Gastric Emptying With GLP-1 Receptor Agonists and Tirzepatide.** [PMC11651700](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11651700/) — 말초(위·소장 통과 지연)와 중추(구역 중추·고립핵) 두 갈래. 증상 중증도가 측정한 위 배출 지연과 잘 맞지 않는다.
+- **Glucagon-like peptide-1 receptor agonists in the perioperative period: Implications for the anaesthesiologist.** [PMC10842663](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10842663/) — 금식을 지켜도 위 잔류물이 남아 마취 시 폐로 넘어갈 수 있다.
+- Alsuwailem OA, Alanazi R, Almutairi HM, et al. **Hair Loss Associated With Glucagon-Like Peptide-1 (GLP-1) Receptor Agonist Use: A Systematic Review.** Cureus. 2025. [doi:10.7759/cureus.92454](https://doi.org/10.7759/cureus.92454) · [PMC12530271](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12530271/) — 연구 5편·2,905명. **휴지기 탈모**가 유력한 설명이고, 체중 감량 폭이 가장 큰 터제파타이드에서 가장 자주 보고됐다. 대개 가역적. TriNetX 분석은 세마글루타이드에서 위험 증가를 보지 못해 엇갈린다.
+- **GLP-1 Receptor Agonists and Alopecia: A Systematic Review and Meta-analysis of Incidence, Risk, Subtypes, and Mechanisms.** Skin Appendage Disord. [doi:10.1159/000553070](https://doi.org/10.1159/000553070) — 메타분석이 있다는 것까지만 확인했다. **본문을 받지 못해 수치를 인용하지 않는다.**
+- **Semaglutide (Ozempic) Use in Denmark 2018 Through 2023 — User Trends and Off-Label Prescribing for Weight Loss.** Clin Epidemiol. 2024;16. [doi:10.2147/CLEP.S456170](https://doi.org/10.2147/CLEP.S456170) · PMID 38685990 — 2022년 신규 사용자의 **약 3분의 1에게 2형 당뇨병이 없었다**. 적응증 기준이고 BMI 기준이 아니다.
 - Wilding JPH, Batterham RL, Davies M, et al. **Weight regain and cardiometabolic effects after withdrawal of semaglutide: The STEP 1 trial extension.** Diabetes Obes Metab. 2022;24(8):1553-1564. [doi:10.1111/dom.14725](https://doi.org/10.1111/dom.14725) · PMC9542252 — 약을 끊고 1년 뒤 감량분의 약 3분의 2가 되돌아왔다. 연장 분석은 전부 탐색적이라고 저자들이 밝힌다.
 - **Trajectory of weight regain after cessation of GLP-1 receptor agonists: a systematic review and nonlinear meta-regression.** eClinicalMedicine. 2026. [PIIS2589-5370(26)00043-X](https://www.thelancet.com/journals/eclinm/article/PIIS2589-5370(26)00043-X/fulltext) — 되돌아옴이 한 시험만의 일이 아니라는 쪽. 이 저장소는 초록 수준까지만 확인했고 수치를 인용하지 않는다.
 - van Puijenbroek EP, et al. **A comparison of measures of disproportionality for signal detection in spontaneous reporting systems for adverse drug reactions.** Pharmacoepidemiol Drug Saf. 2002;11(1):3-10.
