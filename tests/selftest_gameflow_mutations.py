@@ -31,7 +31,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
-COPY = ["src", "data", "docs", "SPEC_게임.md"]
+COPY = ["src", "data", "docs", "results", "figures", "SPEC_게임.md"]
 RUNNER = "src/verify_gameflow.py"
 
 SRC = "data/sources/wegorush_flow.json"
@@ -354,6 +354,87 @@ def p_689_attributed_to_wegovy(tmp):
     q.write_text(t, encoding="utf-8", newline="\n")
 
 
+# --- 네 약물 비교 ------------------------------------------------------------
+COMPARISON = "data/sources/drug_comparison.json"
+SIGNALS = "results/signals.csv"
+
+
+def c_order_broken(tmp):
+    """계산 결과에서 탈모 순위를 뒤집은 꼴. 검증기가 출처 파일이 아니라
+    signals.csv 에서 다시 세므로, **계산 결과 쪽**을 고쳐야 걸린다."""
+    p = tmp / SIGNALS
+    out = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if ",alopecia," in line and line.startswith("primary,tirzepatide,"):
+            f = line.split(",")
+            f[14] = "0.40"          # ror 를 맨 아래로
+            line = ",".join(f)
+        out.append(line)
+    p.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+
+
+def c_reverse_test_broken(tmp):
+    """다른 결과에서도 터제파타이드가 더 높게 만든 꼴.
+    그러면 '신약 효과' 설명을 물리칠 수 없다."""
+    p = tmp / SIGNALS
+    out = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.startswith("primary,tirzepatide,") and ",nausea," in line:
+            f = line.split(",")
+            f[14] = "99.0"
+            line = ",".join(f)
+        out.append(line)
+    p.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+
+
+def c_overlap_hidden(tmp):
+    """겹치는 인접 쌍이 있는데 한계에서 그 말을 지운 꼴.
+    단조 순위가 '전부 구별됨' 으로 읽힌다."""
+    patch_json(tmp, COMPARISON,
+               lambda o: o.update({"limits": [L for L in o["limits"]
+                                              if "신뢰구간이 겹친다" not in L]}))
+
+
+def c_dual_agonist_erased(tmp):
+    """터제파타이드를 GLP-1 단독으로 적은 꼴. 약리 분류가 틀린다."""
+    patch_json(tmp, COMPARISON,
+               lambda o: next(d for d in o["drugs"] if d["key"] == "tirzepatide")
+               .update({"pharm_class": "GLP-1 수용체 작용제."}))
+
+
+def c_headtohead_limits_gone(tmp):
+    """머리맞댄 시험의 공개표지·제조사 후원을 지운 꼴."""
+    patch_json(tmp, COMPARISON,
+               lambda o: o["head_to_head"].update({"limits": "N=751, 72주."}))
+
+
+def c_citation_gone(tmp):
+    """감량 폭에서 서지를 뗀 꼴. 수치만 남고 어디서 왔는지가 사라진다."""
+    patch_json(tmp, COMPARISON,
+               lambda o: next(d for d in o["drugs"] if d["key"] == "liraglutide")
+               .update({"doi": "", "citation": ""}))
+
+
+def c_dula_indication_flipped(tmp):
+    """둘라글루타이드에 비만 적응증이 있는 것처럼 적은 꼴."""
+    patch_json(tmp, COMPARISON,
+               lambda o: next(d for d in o["drugs"] if d["key"] == "dulaglutide")
+               .update({"obesity_indication": True}))
+
+
+def c_ror_as_effect_size(tmp):
+    """ROR 이 약물 간 크기 비교용이 아니라는 한계를 지운 꼴.
+    그러면 1.84/1.13 = 1.63배 를 효과 크기의 비로 읽게 된다."""
+    patch_json(tmp, COMPARISON,
+               lambda o: o.update({"limits": [L for L in o["limits"]
+                                              if "크기 비교용 지표가 아니다" not in L]}))
+
+
+def c_figure_missing(tmp):
+    """그림을 지운 꼴. 문서가 가리키는 그림이 없어야 걸린다."""
+    (tmp / "figures" / "fig11_alopecia_by_drug.png").unlink()
+
+
 CASES = [
     ("출처의 낙하 속도 증가분 0.004 -> 0.4", s_const_value, "출처"),
     ("출처의 4번 정답 O -> X", s_quiz_answer, "출처"),
@@ -392,6 +473,15 @@ CASES = [
     ("2차 자료를 1차로 올림", p_secondary_as_primary, "처방 실태"),
     ("문서가 못 찾은 수를 댐", p_doc_claims_a_number, "처방 실태"),
     ("68.9% 를 위고비의 수로 적음", p_689_attributed_to_wegovy, "표 5-7"),
+    ("탈모 순위를 뒤집음", c_order_broken, "비교군"),
+    ("다른 결과도 터제파타이드를 높임", c_reverse_test_broken, "비교군"),
+    ("겹치는 쌍을 한계에서 지움", c_overlap_hidden, "비교군"),
+    ("터제파타이드를 GLP-1 단독으로 적음", c_dual_agonist_erased, "비교군"),
+    ("머리맞댄 시험의 한계를 지움", c_headtohead_limits_gone, "비교군"),
+    ("감량 폭에서 서지를 뗌", c_citation_gone, "비교군"),
+    ("둘라글루타이드에 비만 적응증을 붙임", c_dula_indication_flipped, "비교군"),
+    ("ROR 크기 비교 금지를 지움", c_ror_as_effect_size, "비교군"),
+    ("그림을 지움", c_figure_missing, "비교군"),
     ("처방 건수 내부 합을 깸", p_counts_dont_add_up, "처방 실태"),
     ("표 5-7 빈도 하나를 바꿈", p_table_freq_wrong, "표 5-7"),
     ("표 5-7 비율만 바꿈", p_table_pct_wrong, "표 5-7"),

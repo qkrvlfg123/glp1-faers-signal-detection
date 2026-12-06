@@ -20,6 +20,7 @@ site-packages 가 빠져 바로 그 일이 일어난다(docs/트러블슈팅.md 
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 import sys
@@ -336,6 +337,78 @@ def check_derived(text: str) -> None:
           ids <= bare, str(sorted(ids - bare)))
 
 
+def check_comparison(text: str) -> None:
+    """네 약물 비교. **출처 파일의 계산 결과를 믿지 않고 signals.csv 에서 다시 센다.**
+    출처 파일에 적힌 수를 그대로 읽어 대조하면 같은 수를 두 번 보는 것뿐이다."""
+    doc = json.loads((ROOT / "data" / "sources" / "drug_comparison.json")
+                     .read_text(encoding="utf-8"))
+    drugs = {d["key"]: d for d in doc["drugs"]}
+    expected = doc["prediction"]["expected_order"]
+
+    with (ROOT / "results" / "signals.csv").open(encoding="utf-8", newline="") as fh:
+        sig = list(csv.DictReader(fh))
+
+    # 1. 탈모 순위가 감량 폭 순서와 같은지 — 세 분석 모두에서
+    off = []
+    for an in ("primary", "recent", "nonglp1_background"):
+        per = {r["drug"]: float(r["ror"]) for r in sig
+               if r["analysis"] == an and r["outcome"] == "alopecia"}
+        if sorted(per, key=lambda k: -per[k]) != expected:
+            off.append(an)
+    print("\n## 네 약물 비교")
+    check("탈모 순위가 감량 폭 순서와 같다 (세 분석 모두)", not off, str(off))
+
+    # 2. 반대 방향 — 신약 효과라면 모든 결과에서 높아야 한다
+    ror = {}
+    for r in sig:
+        if r["analysis"] == "primary":
+            ror.setdefault(r["outcome"], {})[r["drug"]] = float(r["ror"])
+    higher = sorted(o for o, v in ror.items()
+                    if v.get("tirzepatide", 0) > v.get("semaglutide", 0))
+    check("터제파타이드가 더 높은 결과는 탈모 하나뿐이다", higher == ["alopecia"],
+          f"{len(higher)}개: {higher}")
+
+    # 3. 겹치는 인접 쌍을 숨기지 않는지. 단조 순위를 '전부 구별됨' 으로 읽히게 하면 안 된다
+    ci = {r["drug"]: (float(r["ror_lower"]), float(r["ror_upper"])) for r in sig
+          if r["analysis"] == "primary" and r["outcome"] == "alopecia"}
+    overlap = [f"{a}~{b}" for a, b in zip(expected, expected[1:])
+               if not (ci[a][0] > ci[b][1] or ci[b][0] > ci[a][1])]
+    check("겹치는 인접 쌍이 한계에 적혀 있다",
+          not overlap or any("신뢰구간이 겹친다" in L for L in doc["limits"]),
+          f"겹침 {overlap} 인데 한계에 없다")
+    check("문서가 인접 쌍 2/3 만 분리된다고 적는다",
+          "2/3" in text or "두 개만 분리" in text or "둘만 분리" in text, "그런 말이 없다")
+
+    # 4. 터제파타이드를 GLP-1 단독으로 적으면 틀린다
+    tz = drugs["tirzepatide"]
+    check("터제파타이드가 GIP/GLP-1 이중작용제로 적혀 있다",
+          "이중작용제" in tz["pharm_class"] and "GIP" in tz["pharm_class"], "분류가 다르다")
+    check("문서도 터제파타이드를 이중작용제로 적는다",
+          "이중작용제" in text, "문서에 그 말이 없다")
+
+    # 5. 수치마다 출처가 달려 있는지
+    thin = [k for k, d in drugs.items() if not (d.get("citation") and d.get("doi"))]
+    check("네 약물의 감량 폭에 서지와 DOI 가 있다", not thin, str(thin))
+    hh = doc["head_to_head"]
+    check("머리맞댄 시험에 서지·DOI·한계가 있다",
+          all(hh.get(k) for k in ("citation", "doi", "quote", "limits")), "빠진 항목이 있다")
+    check("머리맞댄 시험의 공개표지·후원 한계를 적는다",
+          "공개표지" in hh["limits"] and "후원" in hh["limits"], "그 말이 없다")
+
+    # 6. 비만 적응증이 없는 약을 있는 것처럼 두지 않는지
+    check("둘라글루타이드에 비만 적응증이 없다고 적혀 있다",
+          drugs["dulaglutide"]["obesity_indication"] is False
+          and "비만 적응증이 없다" in drugs["dulaglutide"]["limits"], "그 말이 없다")
+
+    # 7. ROR 을 약물 간 크기 비교로 쓰지 않는다고 적는지
+    check("ROR 이 약물 간 크기 비교용이 아니라고 적는다",
+          any("크기 비교용 지표가 아니다" in L for L in doc["limits"]), "그 말이 없다")
+
+    # 8. 그림이 있는지
+    for fig in ("fig11_alopecia_by_drug.png", "fig12_tirzepatide_vs_sema.png"):
+        check(f"그림 {fig} 가 있다", (ROOT / "figures" / fig).exists(), "없다")
+
+
 def check_prescribing(text: str) -> None:
     """허가 범위 밖 처방: '없다' 는 기록이 기록으로 남아 있는지."""
     src = json.loads((ROOT / "data" / "sources" / "prescribing_reality.json")
@@ -508,6 +581,7 @@ def main() -> int:
     check_avoidance(doc_text, LABEL_IDS, src)
     check_derived(doc_text)
     check_prescribing(doc_text)
+    check_comparison(doc_text)
 
     print(f"\n{'=' * 60}")
     if bad:

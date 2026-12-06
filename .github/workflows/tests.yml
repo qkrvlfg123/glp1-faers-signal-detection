@@ -71,6 +71,9 @@ jobs:
       - name: 허가 범위 밖 처방 출처 파일
         run: python src/build_prescribing_source.py
 
+      - name: 네 약물 비교 출처 파일 (기전의 예측을 시험한다)
+        run: python src/build_comparison_source.py
+
       - name: 문체 검사 (의문형·용언 명사형 종결)
         run: python tests/check_style.py
 
