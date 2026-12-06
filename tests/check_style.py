@@ -49,6 +49,28 @@ Q_END = re.compile(r"(는가|은가|인가|았나|었나|였나|왔나|웠나|�
                    r"일까|을까|느냐|거냐|나요|까요)"
                    r"\s*[.?!]?\s*$")
 
+# 위 목록은 낱말을 하나씩 적는 방식이라 **적지 않은 꼴을 놓친다.** 실제로 이 저장소에서
+# (어디까지 + 과거형 축약) 가 통과했다 — 았/었/였/왔/웠 는 적었는데 갔·봤·섰·났 은
+# 적지 않았기 때문이다.
+# 낱말을 늘리는 대신 **받침이 ㅆ 인 음절 + '나'** 를 통째로 본다. 과거형 축약은 모두
+# 종성 ㅆ 이라 이 한 줄이 그 꼴 전부를 덮는다.
+_SS_NA = re.compile(r"([가-힣])나\s*[.?!]?\s*$")
+
+
+def ends_question(text: str):
+    """의문형 어미를 돌려준다. 아니면 None 이다.
+
+    목록에 적은 꼴을 먼저 보고, 적지 않은 과거형 축약은 **받침으로** 잡는다.
+    """
+    m = Q_END.search(text)
+    if m:
+        return m.group(1)
+    m = _SS_NA.search(text)
+    if not m:
+        return None
+    c = ord(m.group(1)) - 0xAC00
+    return m.group(1) + "나" if 0 <= c < 11172 and (c % 28) == 20 else None
+
 # 용언의 명사형 종결. **문장 끝만** 본다.
 # 앞에 빈칸이나 줄 시작이 와야 해서 `게임.md` 의 '임' 이나 `결함.` 의 '함' 같은 순수 명사는
 # 걸리지 않고, 문장 끝이어야 해서 "(신호 없음)으로 나왔다" 처럼 **이름표로 쓰인 말**도
@@ -125,6 +147,11 @@ MUST_CATCH = [
     ("용언 명사형", "- **인과 추론 안 함.** 뒤에 설명이 붙는다."),
     ("용언 명사형 2", "세 지표를 함께 보았고 신호는 없음."),
     ("용언 명사형 3", "같은 환자의 후속 보고를 묶지 못함."),
+    # 목록에 적지 않은 과거형 축약. 받침 ㅆ 규칙이 없으면 전부 빠져나간다
+    ("의문형 축약 갔", "파이게임 과제에서 어디까지 갔나"),
+    ("의문형 축약 렸", "그 문항을 왜 O 로 돌렸나."),
+    ("의문형 축약 섰", "어느 약에서 신호가 섰나"),
+    ("의문형 축약 났", "그 차이가 어디서 났나."),
 ]
 
 MUST_PASS = [
@@ -145,7 +172,7 @@ def selftest() -> int:
         found = []
         for _i, t in lines_to_check(text, is_py=is_py):
             for s in sentences(t):
-                if Q_END.search(s):
+                if ends_question(s):
                     found.append(f"의문형 {s[:40]}")
                 if NOMINAL_END.search(s):
                     found.append(f"명사형 {s[:40]}")
@@ -186,9 +213,9 @@ def main() -> int:
         text = p.read_text(encoding="utf-8")
         for i, t in lines_to_check(text, is_py=p.suffix == ".py"):
             for s in sentences(t):
-                m = Q_END.search(s)
+                m = ends_question(s)
                 if m:
-                    bad.append(f"  FAIL: {rel}:{i} 의문형 '{m.group(1)}' — {s[:70]}")
+                    bad.append(f"  FAIL: {rel}:{i} 의문형 '{m}' — {s[:70]}")
                 m = NOMINAL_END.search(s)
                 if m:
                     bad.append(f"  FAIL: {rel}:{i} 용언 명사형 "

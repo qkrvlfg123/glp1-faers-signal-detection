@@ -3,7 +3,7 @@
     python src/make_figure_arc.py
 
 산출 (figures/)
-    fig13_project_arc.png      파이게임 과제에서 시작해 단계마다 무엇이 늘었고 무엇이 걸렸나
+    fig13_project_arc.png      파이게임 과제에서 시작해 단계마다 늘어난 것과 걸린 것
     fig14_reporting_shift.png  네 약물의 보고 수 — 전체와 2023년 이후
 
 **fig13 이 보여야 하는 것.** 시작은 파이게임으로 만든 팀 과제이고, 거기서 한 단계씩
