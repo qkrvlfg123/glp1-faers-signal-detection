@@ -621,6 +621,26 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
           "반대방향" in flat32 and "식욕을누르고" in flat32,
           "불리한 쪽을 적지 않았다")
 
+    # README 0절의 **결론**도 자료 대조 대상이다. 본문 깊은 곳을 고치고 앞면을
+    # 그대로 두면, 10분 읽는 사람은 뒤집기 전 결론을 읽고 간다. 실제로 그랬다
+    rm = (ROOT / "README.md").read_text(encoding="utf-8")
+    i = rm.find("**결론 다섯 가지**")
+    j = rm.find("**방법 쪽에서 확인한", i)
+    concl = rm[i:j] if i >= 0 < j else ""
+    flatc = "".join(concl.split())
+    check("README 0절에 결론 목록이 있다", bool(concl), "찾지 못했다")
+    fired = [r for r in al if r["status"] == "signal"]
+    check("결론이 '탈모는 신호가 서지 않는다' 로 끝내지 않는다",
+          not fired or "탈모는신호가서지않는다" not in flatc,
+          f"신호가 선 줄이 {len(fired)}개 있다")
+    missv = [f'{r["drug"]}/{r["analysis"]} {float(r["ror"]):.2f}'
+             for r in fired if f'{float(r["ror"]):.2f}' not in concl]
+    check("신호가 선 줄의 값이 README 결론에 적혀 있다", not missv, str(missv))
+    check("README 결론이 판정 기준인 허가사항을 함께 적는다",
+          "허가사항" in concl and "2.5%" in concl, "허가사항 기재가 빠졌다")
+    check("README 결론이 뒤집은 사실을 숨기지 않는다",
+          "D38" in concl, "번복 기록으로 이어 주지 않는다")
+
     tbl_verdict = obs.get("obst_gray_fin", {}).get("verdict", "")
     flat = "".join(body.split())
     denies = "탈모를구토와같은크기의장애물로둔것은현재공개자료로는받치지못한다" in flat

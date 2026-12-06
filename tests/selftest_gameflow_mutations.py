@@ -31,7 +31,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
-COPY = ["src", "data", "docs", "results", "figures", "SPEC_게임.md"]
+COPY = ["src", "data", "docs", "results", "figures", "SPEC_게임.md", "README.md"]
 RUNNER = "src/verify_gameflow.py"
 
 SRC = "data/sources/wegorush_flow.json"
@@ -524,7 +524,31 @@ def a_smoking_weight_hidden(tmp):
                "담배는 건강에 해롭다. 흡연자의")
 
 
+def a_readme_concl_stale(tmp):
+    """README 결론만 뒤집기 전 문장으로 되돌린 꼴. 실제로 이렇게 남아 있었다."""
+    patch_text(tmp, "README.md",
+               "3. **기획서가 든 탈모는 자발신고로는 갈리고, 허가사항으로는 받쳐진다.**",
+               "3. **기획서가 든 탈모는 신호가 서지 않는다(0/4).**")
+
+
+def a_readme_concl_label_dropped(tmp):
+    """결론에서 허가사항 수치를 지운 꼴."""
+    patch_text(tmp, "README.md",
+               "모발 손실을 성인 2.5% 대 위약 1.0% 로 적고 있다.**",
+               "모발 손실을 적고 있다.**")
+
+
+def a_readme_concl_signal_hidden(tmp):
+    """결론에서 신호가 선 값을 지운 꼴."""
+    patch_text(tmp, "README.md",
+               "터제파타이드는 ROR 2.53 으로 세 지표를 모두 채운다**",
+               "터제파타이드도 크게 다르지 않다**")
+
+
 CASES = [
+    ("README 결론만 뒤집기 전으로 되돌림", a_readme_concl_stale, "숨김"),
+    ("README 결론에서 허가사항 수치를 지움", a_readme_concl_label_dropped, "숨김"),
+    ("README 결론에서 신호가 선 값을 지움", a_readme_concl_signal_hidden, "숨김"),
     ("무엇을 판정한 것인지를 지움", a_premise_scope_erased, "숨김"),
     ("'해롭지 않다는 뜻이 아니다' 를 지움", a_harmless_reading_allowed, "숨김"),
     ("담배가 체중에서 반대 방향인 것을 지움", a_smoking_weight_hidden, "숨김"),
