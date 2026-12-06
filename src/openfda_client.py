@@ -6,6 +6,12 @@
 openFDA 는 결과가 0건이면 HTTP 404 를 준다. 이것은 오류가 아니라 "0건"이므로 0 으로 바꿔 돌려준다.
 오류와 0건을 구분하기 위해 캐시 파일에 `http_status` 를 같이 남긴다.
 
+날짜 집계
+--------
+`count=<날짜필드>` 는 값 집계와 다르게 움직인다. `limit` 를 같이 보내면 403 이고, 결과의
+키가 `term` 이 아니라 `time` 이다. `date_counts()` 가 그 둘을 처리한다. `terms()` 는
+그대로 둔다 - 캐시 키를 바꾸면 받아 둔 질의가 전부 무효가 되기 때문이다.
+
 캐시
 ----
 질의 문자열의 sha256 앞 16자를 파일명으로 `data/cache/<hash>.json` 에 저장한다.
@@ -93,6 +99,67 @@ class OpenFDAClient:
         if rec.get("api_last_updated"):
             self.last_updated = rec["api_last_updated"]
         return rec["terms"]
+
+    def date_counts(self, search: str, field: str = "receivedate") -> list[dict]:
+        """`search` 안에서 날짜 필드별 신고 건수. [{"date":"20260423","count":N}, ...]
+
+        날짜 집계는 값 집계와 두 군데가 다르다. 직접 던져 보고 알았다 (SPEC_변화 4절).
+
+        * **`limit` 를 같이 보내면 HTTP 403 이다.** 빼야 한다. 빼도 전 기간을 다 준다.
+        * 결과의 키가 `term` 이 아니라 **`time`** 이다.
+
+        그래서 `terms()` 를 고치지 않고 따로 둔다. `terms()` 의 캐시 키를 바꾸면 이미
+        받아 둔 질의가 전부 무효가 된다.
+        """
+        key = f"{search} ||date_count={field}"
+        rec = self._load(key)
+        if rec is None:
+            if self.offline:
+                raise OpenFDAError(f"캐시에 없는 날짜 집계인데 offline 모드다: {key}")
+            rec = self._fetch_date_counts(search, field, key)
+            self._save(key, rec)
+            self.n_http += 1
+        else:
+            self.n_cached += 1
+        if rec.get("api_last_updated"):
+            self.last_updated = rec["api_last_updated"]
+        return rec["dates"]
+
+    def _fetch_date_counts(self, search: str, field: str, key: str) -> dict:
+        params = {"count": field}
+        if search:
+            params["search"] = search
+        url = BASE_URL + "?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        delay = 2.0
+        for attempt in range(1, MAX_RETRY + 1):
+            self._throttle()
+            try:
+                with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                return {
+                    "search": key,
+                    "query": search,
+                    "count_field": field,
+                    "dates": [{"date": str(r["time"]), "count": int(r["count"])}
+                              for r in body.get("results", [])],
+                    "http_status": 200,
+                    "api_last_updated": body.get("meta", {}).get("last_updated"),
+                    "fetched_at": _now(),
+                }
+            except urllib.error.HTTPError as e:
+                if e.code == 404:                      # 0건
+                    return {"search": key, "query": search, "count_field": field,
+                            "dates": [], "http_status": 404,
+                            "api_last_updated": None, "fetched_at": _now()}
+                if e.code in (429, 500, 502, 503, 504) and attempt < MAX_RETRY:
+                    time.sleep(delay); delay *= 2; continue
+                raise OpenFDAError(f"HTTP {e.code} / {key}") from e
+            except (urllib.error.URLError, TimeoutError):
+                if attempt < MAX_RETRY:
+                    time.sleep(delay); delay *= 2; continue
+                raise OpenFDAError(f"네트워크 실패 / {key}")
+        raise OpenFDAError(f"재시도 소진 / {key}")
 
     # ------------------------------------------------------------------ 내부
 

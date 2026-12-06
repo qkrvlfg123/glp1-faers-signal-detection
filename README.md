@@ -494,6 +494,15 @@ API 에서 받는 건수는 네 가지뿐이다 — `N`(전체), `n(D)`, `n(E)`,
     가장 많다는 것은 **그 약을 가장 많이 쓴다** 도 **그 약이 가장 위험하다** 도 뜻하지
     않는다. 자발신고에는 분모가 없다.
 
+32. **최근 구간의 신고 수는 아직 차오르는 중이다.** openFDA 의 `meta.last_updated`
+    는 **추출일**이고 자료가 덮는 끝이 아니다. 2026-10-28 추출본에서 신고가 실제로 있는
+    마지막 달은 **2026년 9월**이다. 그리고 최근 달일수록 최종 수신일 기준 건수가 최초
+    수신일 기준보다 크다 — 후속 보고가 들어오는 중이다. 끝부분의 기울기는 읽지 않는다.
+33. **월별 신고에는 대량 제출이 섞여 있다.** 한 달 신고의 절반 이상이 사흘에 들어온 달이
+    세 번 있다 (세마글루타이드 2025-07·2026-04, 리라글루타이드 2026-02). 2026년 4월은
+    그 달 신고의 84.4%가 미국 소비자 신고다. **원인은 확정하지 않았다.** 이 덩어리를
+    뺀 민감도 분석은 아직 하지 않았으므로, 기존 ROR 값에 이 구간이 들어 있다.
+
 **하지 않은 것** — 인과 추론, 발생률 추정, 약물 간 안전성 순위, 임상 권고.
 차폐 보정, 적극 비교군(active comparator) 분석, 중복 군집 제거, 다중비교 보정도 하지 않았다.
 위 6\~9번이 그 결과다. 한국 허가사항의 **개정일**도 확인하지 못했다 — 조항 XML 에 날짜가
@@ -531,6 +540,7 @@ python src/make_figures.py            # fig1~fig7
 python src/make_figures_strata.py     # fig8~fig9
 python src/make_figures_comparison.py # fig11~fig12
 python src/make_figure_arc.py         # fig13~fig14
+python src/make_figure_timeline.py    # fig15
 python src/make_figure_gameflow.py    # fig10 게임 순서도
 
 # 4) 검증
@@ -748,7 +758,7 @@ SPEC.md                         수집 전에 정한 목표·규칙·판정 기�
 SPEC_문항.md                     문항 판정 규칙·임계값·금지 표현 (2단계)
 SPEC_민감도.md                   시기 층 경계·성공 기준·검산 기준 (3단계)
 SPEC_게임.md                     실행 파일 복원·대조·수정 규칙 (4단계, 뒤늦게 쓴 기록 포함)
-DECISIONS.md                    판단 기록 43건 (버린 대안 포함)
+DECISIONS.md                    판단 기록 44건 (버린 대안 포함)
 docs/
   WeGoRush_기획요약.md           이 분석의 출발점이 된 게임 기획서 (docx 요약)
   게임내용.md                    실행 파일에서 읽은 알고리즘·내용 분석·개선 기획·고친 기록
@@ -792,6 +802,9 @@ src/
   make_figures_strata.py        그림 8~9
   make_figures_comparison.py    그림 11~12 (네 약물 비교)
   make_figure_arc.py            그림 13~14 (전개도, 네 약물의 보고 수)
+  fetch_timeline.py             월별 추이 수집 + 절벽·대량 제출 걸러내기
+  verify_timeline.py            7단계 점검 21개
+  make_figure_timeline.py       그림 15 (월별 추이)
 tests/
   test_disproportionality.py    계산·결과·README 회귀 테스트 27개
   selftest_mutations.py         위 테스트의 역방향 시험 24개 + 판정 불변 2개

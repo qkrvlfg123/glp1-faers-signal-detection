@@ -74,6 +74,15 @@ jobs:
       - name: 네 약물 비교 출처 파일 (기전의 예측을 시험한다)
         run: python src/build_comparison_source.py
 
+      - name: 월별 추이 (캐시만 쓴다)
+        run: python -I src/fetch_timeline.py --offline
+
+      - name: 7단계 점검 — 절벽·대량 제출·수신일
+        run: python src/verify_timeline.py
+
+      - name: 7단계 점검의 역방향 시험 15개
+        run: python tests/selftest_timeline_mutations.py
+
       - name: 문체 검사 (의문형·용언 명사형 종결)
         run: python tests/check_style.py
 
