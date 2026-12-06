@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -23,13 +24,17 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
-COPY = ["src", "results", "docs", "figures", "SPEC_대조.md", "README.md"]
+COPY = ["src", "results", "docs", "figures", "SPEC_대조.md", "README.md",
+        "data/sources",  # 캐시는 안 쓴다. 출처 파일만 필요하다
+        "tests"]         # 역방향 시험 수를 점검이 구문으로 세기 때문이다
 RUNNER = "src/verify_controls.py"
 NC = "results/negative_controls.json"
 DOC = "docs/대조.md"
 SPEC = "SPEC_대조.md"
 RM = "README.md"
 REB = "docs/반론.md"
+FP = "data/sources/field_probe.json"
+DZ = "docs/설계.md"
 GAME = "docs/게임내용.md"
 
 FAILURE_MARKERS = ("FAIL:", "[불일치]", "[미달]")
@@ -328,7 +333,97 @@ def r_rebuttal_drops_residual(tmp):
                "**정리.** 바탕 보정으로 해결된다.")
 
 
+def patch_json_at(tmp: Path, rel: str, fn) -> None:
+    """경로를 받아 그 JSON 을 고친다. patch_json 은 대조 결과 파일에 묶여 있다."""
+    q = tmp / rel
+    obj = json.loads(q.read_text(encoding="utf-8"))
+    fn(obj)
+    q.write_text(json.dumps(obj, ensure_ascii=False, indent=1,
+                            sort_keys=True) + chr(10),
+                 encoding="utf-8", newline=chr(10))
+
+
+def r_design_missing(tmp):
+    """설계 문서를 지운 꼴."""
+    (tmp / DZ).unlink()
+
+
+def r_design_baseline_stale(tmp):
+    """설계 5 의 바탕 범위를 자료와 다르게 적은 꼴."""
+    patch_text(tmp, DZ, "0.28~3.14", "0.90~1.10")
+
+
+def r_design_mutcount_stale(tmp):
+    """역방향 시험을 늘리고 문서 숫자는 안 고친 꼴.
+
+    숫자를 적어 두면 시험을 늘릴 때마다 이 변이가 깨진다. 문서에서 읽어 바꾼다.
+    """
+    q = tmp / DZ
+    t = q.read_text(encoding="utf-8")
+    m = re.search(r"지금 (\d+)가지다", t)
+    assert m, "설계 문서에 역방향 시험 수가 없다"
+    q.write_text(t.replace(m.group(0), "지금 171가지다"),
+                 encoding="utf-8", newline=chr(10))
+
+
+def r_design_limits_erased(tmp):
+    """'하지 못하는 것' 을 지워 자랑글로 만든 꼴."""
+    q = tmp / DZ
+    t = q.read_text(encoding="utf-8")
+    i = t.index("## 이 설계가 하지 못하는 것")
+    q.write_text(t[:i], encoding="utf-8", newline=chr(10))
+
+
+def r_design_claims_perfect(tmp):
+    """'빈틈이 없다' 고 적은 꼴."""
+    patch_text(tmp, DZ, "틀린 결론이 조용히 살아남지 못하게 하는 구조가 어렵다.",
+               "이 구조는 빈틈이 없다.")
+
+
+def r_probe_source_missing(tmp):
+    """한 번만 읽은 수의 출처 파일을 지운 꼴."""
+    (tmp / FP).unlink()
+
+
+def r_probe_count_changed(tmp):
+    """출처 파일의 수만 고친 꼴. 문서와 갈린다."""
+    patch_json_at(tmp, FP, lambda o: o["items"][0].update({"count": 80000}))
+
+
+def r_probe_claims_reproducible(tmp):
+    """되풀이할 수 있다고 적은 꼴. 캐시에 없으므로 거짓이다."""
+    patch_json_at(tmp, FP, lambda o: o.update({"reproducible_offline": True}))
+
+
+def r_probe_query_dropped(tmp):
+    """질의 글자를 지운 꼴. 그러면 읽는 사람이 되짚을 길이 없다."""
+    patch_json_at(tmp, FP, lambda o: o["items"][0].update({"query": ""}))
+
+
+def r_doc_retraction_erased(tmp):
+    """앞서 틀리게 적었다는 기록만 지운 꼴."""
+    patch_text(tmp, "docs/데이터점검.md",
+               '**앞서 이 자리에 "수치는 전부 data_checks.json 에 있다" 고 적어 두었다. 틀렸다.**',
+               "")
+
+
+def r_probe_pointer_erased(tmp):
+    """문서에서 출처 파일을 가리키는 줄을 지운 꼴."""
+    patch_text(tmp, "docs/데이터점검.md", "한 번만 읽은 수다", "같이 계산된 수다")
+
+
 CASES = [
+    ("설계 문서를 지움", r_design_missing, "설계"),
+    ("설계의 바탕 범위를 자료와 다르게 적음", r_design_baseline_stale, "설계"),
+    ("역방향 시험 수를 낡은 값으로 둠", r_design_mutcount_stale, "설계"),
+    ("'하지 못하는 것' 을 지워 자랑글로 만듦", r_design_limits_erased, "설계"),
+    ("빈틈이 없다고 적음", r_design_claims_perfect, "설계"),
+    ("한 번만 읽은 수의 출처 파일을 지움", r_probe_source_missing, "출처"),
+    ("출처 파일의 수만 고침", r_probe_count_changed, "출처"),
+    ("되풀이할 수 있다고 적음", r_probe_claims_reproducible, "출처"),
+    ("질의 글자를 지움", r_probe_query_dropped, "출처"),
+    ("틀리게 적었다는 기록을 지움", r_doc_retraction_erased, "출처"),
+    ("출처 파일을 가리키는 줄을 지움", r_probe_pointer_erased, "출처"),
     ("반론 문서를 지움", r_rebuttal_missing, "숨김"),
     ("반론의 바탕 범위를 자료와 다르게 적음", r_rebuttal_baseline_stale, "숨김"),
     ("반론을 받아들이지 않고 받아침", r_rebuttal_turns_defensive, "숨김"),

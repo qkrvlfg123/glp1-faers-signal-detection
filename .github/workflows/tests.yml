@@ -113,6 +113,12 @@ jobs:
       - name: 결과 14개 대 바탕 그림
         run: python -I src/make_figure_outcomes.py
 
+      - name: 표 전수 검사 (뼈대)
+        run: python -I tests/check_tables.py
+
+      - name: 표 검사의 역방향 시험
+        run: python -I tests/selftest_tables_mutations.py
+
       - name: 문체 검사 (의문형·용언 명사형 종결)
         run: python tests/check_style.py
 

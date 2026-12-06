@@ -283,6 +283,85 @@ def main() -> int:
         check(f"반론 문서가 '{bad}' 로 받아치지 않는다", bad not in reb, bad)
 
     print()
+    print("## 설계 문서가 자료와 어긋나지 않는지")
+    dz_p = ROOT / "docs" / "설계.md"
+    check("docs/설계.md 가 있다", dz_p.exists(), "없다")
+    dz = dz_p.read_text(encoding="utf-8") if dz_p.exists() else ""
+    bs = s["baseline"]["semaglutide"]
+    check("설계 5 가 바탕 범위를 자료대로 적는다",
+          f"{bs['min']:.2f}~{bs['max']:.2f}" in dz, f"{bs['min']:.2f}~{bs['max']:.2f}")
+    check("설계 5 가 바탕 너비를 자료대로 적는다",
+          f"{bs['max'] / bs['min']:.1f}배" in dz, f"{bs['max'] / bs['min']:.1f}배")
+    ins = sum(1 for g in s.get("outcomes", {})
+              if s["outcomes"][g].get("semaglutide", {}).get("verdict") == "범위 안")
+    check("설계 5 가 띠 안에 든 결과 수를 자료대로 적는다",
+          f"14개 중 {ins}개" in dz, f"14개 중 {ins}개")
+    tz = s["baseline"]["tirzepatide"]
+    check("설계 5 가 터제파타이드 바탕 중앙값을 자료대로 적는다",
+          f"{tz['median']:.2f}" in dz, f"{tz['median']:.2f}")
+    # 역방향 시험 수를 세어 문서와 맞춘다 — 적어 두고 늘리지 않으면 낡는다.
+    # 줄 모양으로 세면 들여쓰기가 다른 파일에서 빗나간다. 구문으로 센다
+    import ast as _ast
+    n_mut = 0
+    for mf in sorted((ROOT / "tests").glob("selftest_*mutations.py")):
+        tree = _ast.parse(mf.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if (isinstance(node, _ast.Assign)
+                    and any(getattr(t, "id", "") == "CASES" for t in node.targets)
+                    and isinstance(node.value, (_ast.List, _ast.Tuple))):
+                n_mut += len(node.value.elts)
+    check("설계 3 이 역방향 시험 수를 실제 개수대로 적는다",
+          f"{n_mut}가지" in dz, f"실제 {n_mut}가지")
+    check("설계 문서가 하지 못하는 것을 적는다",
+          "이 설계가 하지 못하는 것" in dz and "틀린 결론은 가능하다" in dz,
+          "한계 절이 없다")
+    for bad in ("완벽", "빈틈이 없다", "모두 막는다"):
+        check(f"설계 문서가 '{bad}' 로 적지 않는다", bad not in dz, bad)
+
+    print()
+    print("## 한 번만 읽은 수 — 출처 파일과 문서가 맞는지")
+    fp_p = ROOT / "data" / "sources" / "field_probe.json"
+    check("field_probe.json 이 있다", fp_p.exists(), "없다")
+    fp = json.loads(fp_p.read_text(encoding="utf-8")) if fp_p.exists() else {}
+    dcheck_p = ROOT / "docs" / "데이터점검.md"
+    dcheck = dcheck_p.read_text(encoding="utf-8") if dcheck_p.exists() else ""
+    # 수가 문서 **어딘가에** 있는지만 보면 뚫린다. 그 줄에 낱말과 수가 함께 있는지 본다
+    docs_txt = {"데이터점검 2": dcheck, "데이터점검 2.1": dcheck, "대조 3.1": doc}
+    gone = []
+    for it in fp.get("items", []):
+        t = docs_txt.get(it["doc"], "")
+        want = f"{it['count']:,}" if it["count"] >= 1000 else str(it["count"])
+        lines = [" ".join(l.split()) for l in t.splitlines() if l.strip().startswith("|")]
+        # 표 꼴이 둘이다 — 약이 줄인 표(2.1·3.1)와 field 가 줄인 표(2절)다.
+        # 어느 쪽이든 **줄 이름과 수가 한 줄에** 있어야 한다
+        tail = it["field"].split("patient.drug.")[-1]
+        if not any(want in l and (it["term"] in l or tail in l) for l in lines):
+            gone.append(f"{it['doc']}/{it['term']} {want}")
+    check("한 번만 읽은 수가 모두 그 문서의 같은 줄에 적혀 있다", not gone, str(gone[:4]))
+    check("출처 파일이 되풀이할 수 없다고 적는다",
+          fp.get("reproducible_offline") is False, str(fp.get("reproducible_offline")))
+    for k in ("why_not", "read_on", "how_to_recheck"):
+        check(f"출처 파일에 {k} 가 있다", bool(fp.get(k)), "없다")
+    check("항목마다 질의 글자가 있다",
+          all(it.get("query", "").startswith("https://api.fda.gov/")
+              for it in fp.get("items", [])), "빠진 항목이 있다")
+    # 과장된 재현 주장을 되돌리면 잡는다
+    flat_dc = "".join(dcheck.split())
+    check("데이터점검이 '수치는 전부 data_checks.json 에 있다' 고 적지 않는다",
+          "수치는전부[`results/data_checks.json`]" not in flat_dc,
+          "되풀이할 수 없는 수까지 그 파일에 있다고 적혀 있다")
+    # 한 번 나오는지만 보면, 두 자리 중 하나를 지워도 통과한다. 실제로 놓쳤다.
+    # 되풀이할 수 없는 수가 든 표가 둘이므로 **두 자리 다** 요구한다
+    check("데이터점검이 한 번만 읽은 수라고 두 자리에서 밝힌다",
+          flat_dc.count("한번만읽은수") >= 2 and dcheck.count("field_probe.json") >= 3,
+          f"'한 번만 읽은 수' {flat_dc.count('한번만읽은수')}곳, "
+          f"출처 파일 가리킴 {dcheck.count('field_probe.json')}곳")
+    check("데이터점검이 앞서 틀리게 적었다는 것을 남긴다",
+          "틀렸다" in dcheck, "되돌린 기록이 없다")
+    check("대조 3.1 이 다시 던지면 다른 수가 나온다고 적는다",
+          "다시던지면다른" in "".join(doc.split()), "적지 않았다")
+
+    print()
     print("## 상품명 짝 — 가설대로인지, 어긋나는 것이 있는지")
     pairs = s["indication_pairs"]
     check("짝지을 수 없는 성분에 이유가 적혀 있다",
