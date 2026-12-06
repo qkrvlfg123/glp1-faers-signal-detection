@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from docsec import sec                                   # noqa: E402
+import config as C                                      # noqa: E402
 sys.path.insert(0, str(ROOT / "src"))
 
 SRC = ROOT / "data" / "sources" / "wegorush_flow.json"
@@ -640,6 +641,41 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
           "허가사항" in concl and "2.5%" in concl, "허가사항 기재가 빠졌다")
     check("README 결론이 뒤집은 사실을 숨기지 않는다",
           "D38" in concl, "번복 기록으로 이어 주지 않는다")
+
+    # 앞면의 **다른 자리**들도 같은 눈으로 본다. 결론만 고치고 4.2 표를 두면
+    # "기획서 검증" 표가 혼자 뒤집기 전 틀을 들고 있게 된다. 실제로 그랬다
+    def item_of(text, head, nxt):
+        i = text.find(head)
+        j = text.find(nxt, i + len(head)) if i >= 0 else -1
+        return text[i:j] if i >= 0 else ""
+
+    s42 = item_of(rm, "### 4.2 기획서가 든 부작용 다섯 개", "### 4.3")
+    flat42 = "".join(s42.split())
+    check("README 4.2 절이 있다", bool(s42), "찾지 못했다")
+    check("4.2 가 탈모를 신부전과 묶어 '그렇지 않다' 로 끝내지 않는다",
+          "탈모와신부전은그렇지않다" not in flat42,
+          "뒤집기 전 틀이 남아 있다")
+    check("4.2 가 탈모에서 허가사항 기재를 함께 적는다",
+          "허가사항" in s42 and "2.5%" in s42, "허가사항 기재가 빠졌다")
+    check("4.2 가 번복 기록으로 이어 준다", "D38" in s42, "D38 연결이 없다")
+
+    s33 = item_of(rm, "### 3.3 대조와 민감도", "## 4. 결과")
+    check("3.3 의 옛 음성 대조 둘에 9단계 단서가 붙어 있다",
+          "기준 미달로 판정했다" in s33 and "대조.md" in s33,
+          "옛 음성 대조가 단서 없이 남아 있다")
+
+    # 4.1 과 4.5 가 '조합' 이라는 말을 다른 뜻으로 쓰던 자리
+    s45 = item_of(rm, "### 4.5 민감도", "### 4.6")
+    n_study = len(C.DRUGS) * len(C.OUTCOMES)
+    check("4.5 가 대조를 포함한 수라는 것을 밝힌다",
+          f"{n_study}개" in s45 and "대조를 포함한 수" in s45,
+          "4.1 의 '조합' 과 센 범위가 다른데 밝히지 않았다")
+
+    # 문항표도 같은 함정에 걸릴 자리다
+    i8 = rm.find("| 탈모는 STEP 1 이상반응 표에 오른 항목이다")
+    row8 = rm[i8:rm.find('\n', i8)] if i8 >= 0 else ""
+    check("8절 문항표가 '표에 없음' 을 '기재 없음' 으로 읽지 못하게 적는다",
+          "기재가 없는 것은 다르다" in row8, "단서가 없다")
 
     tbl_verdict = obs.get("obst_gray_fin", {}).get("verdict", "")
     flat = "".join(body.split())

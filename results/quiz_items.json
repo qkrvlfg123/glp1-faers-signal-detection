@@ -99,7 +99,7 @@
    "row": "alopecia",
    "rule": "in_table",
    "source": "data/sources/step1_table3.json#rows.alopecia + results/signals.csv",
-   "teaches": "표 3 에 없고, 자발신고에서도 신호가 서지 않는다.",
+   "teaches": "표 3 에 없고 자발신고에서도 신호가 서지 않지만, 한국 허가사항에는 모발 손실이 기재되어 있다. 표에 없는 것과 기재가 없는 것은 다른 말이다.",
    "why": "탈모는 STEP 1 표 3 에 없다. 10% 이상 보고 항목도, 안전중점 항목도 아니다. 자발신고 쪽도 함께 보면, 자발신고에서 신호가 선 약은 4종 중 0종이다."
   },
   {

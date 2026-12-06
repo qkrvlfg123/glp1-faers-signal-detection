@@ -545,7 +545,47 @@ def a_readme_concl_signal_hidden(tmp):
                "터제파타이드도 크게 다르지 않다**")
 
 
+def a_front42_stale(tmp):
+    """4.2 표의 문단만 뒤집기 전 틀로 되돌린 꼴. 실제로 이렇게 남아 있었다."""
+    patch_text(tmp, "README.md",
+               "위장관·췌장 쪽은 일관된 신호가 있고, 신부전은 그렇지 않다",
+               "위장관·췌장 쪽은 일관된 신호가 있고, 탈모와 신부전은 그렇지 않다")
+
+
+def a_front42_label_dropped(tmp):
+    """4.2 탈모 행에서 허가사항 수치를 지운 꼴."""
+    patch_text(tmp, "README.md",
+               "**그러나 판정 기준인 한국 허가사항은 모발 손실을 성인 2.5% 대 위약 1.0% 로 적는다.**",
+               "")
+
+
+def a_front33_note_dropped(tmp):
+    """3.3 의 옛 음성 대조에서 9단계 단서를 지운 꼴."""
+    patch_text(tmp, "README.md",
+               "> **이 두 음성 대조는 9단계에서 기준 미달로 판정했다.** 고른 근거가 약했고, 기준을 세워",
+               "> 음성 대조 둘을 썼다. 고른 근거가 약했고, 기준을 세워")
+
+
+def a_front45_scope_hidden(tmp):
+    """4.5 에서 '대조를 포함한 수' 라는 단서를 지운 꼴."""
+    patch_text(tmp, "README.md",
+               '**4.1 의 "조합" 은 56개를 세지만 여기 18개는 대조를 포함한 수다.**',
+               "")
+
+
+def a_quiz_row_caveat_dropped(tmp):
+    """8절 문항표에서 '기재가 없는 것은 다르다' 를 지운 꼴."""
+    patch_text(tmp, "README.md",
+               "**표에 없는 것과 기재가 없는 것은 다르다 — 한국 허가사항에는 모발 손실이 있다**",
+               "표 3 기준이다")
+
+
 CASES = [
+    ("4.2 문단만 뒤집기 전으로 되돌림", a_front42_stale, "숨김"),
+    ("4.2 에서 허가사항 수치를 지움", a_front42_label_dropped, "숨김"),
+    ("3.3 에서 9단계 단서를 지움", a_front33_note_dropped, "숨김"),
+    ("4.5 에서 센 범위 단서를 지움", a_front45_scope_hidden, "숨김"),
+    ("8절 문항표에서 단서를 지움", a_quiz_row_caveat_dropped, "숨김"),
     ("README 결론만 뒤집기 전으로 되돌림", a_readme_concl_stale, "숨김"),
     ("README 결론에서 허가사항 수치를 지움", a_readme_concl_label_dropped, "숨김"),
     ("README 결론에서 신호가 선 값을 지움", a_readme_concl_signal_hidden, "숨김"),
