@@ -167,7 +167,13 @@ def s_figure_missing(tmp):
     (tmp / "figures" / "fig16_sensitivity.png").unlink()
 
 
+def s_worst_break_hidden(tmp):
+    """가장 높이 깨진 리라글루타이드 1.24 만 한계에서 지운 꼴."""
+    patch_text(tmp, RM, "리라글루타이드로 1.22 에서 1.24 가", "리라글루타이드로도 값이")
+
+
 CASES = [
+    ("가장 높이 깨진 값만 한계에서 지움", s_worst_break_hidden, "숨김"),
     ("계산 뒤에 기준을 바꿈", s_rule_changed_after, "규칙"),
     ("SPEC 에서 기준을 지움", s_rule_not_in_spec, "규칙"),
     ("한 약에만 적용했다고 적음", s_applied_to_one_drug, "규칙"),

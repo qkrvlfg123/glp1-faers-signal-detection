@@ -149,10 +149,23 @@ def main() -> int:
         # 낱말이 아니라 **깨진 값**이 한계에 적혀 있는지 본다. "음성 대조" 는
         # README 의 다른 자리에도 나오므로 그것만 보면 그냥 통과한다
         rm = (ROOT / "README.md").read_text(encoding="utf-8")
-        worst = max(negs, key=lambda r: r["ror"])
-        check("깨진 음성 대조의 값이 README 한계에 적혀 있다",
-              f"{worst['ror']:.2f}" in rm and "음성에서" in rm,
-              f"{worst['ror']:.2f} 가 README 한계에 없다")
+        broke_rows = [r for r in negs if r["status"] != "no_signal"]
+        # 값이 README **어딘가에** 있는지만 보면 뚫린다 — 0절 요약에 같은 값을
+        # 쓰자 이 검사가 저절로 헐거워졌다. **그 한계 항목 안에서** 본다
+        br = chr(10) * 2
+        i = rm.find("대량 제출을 빼면 음성 대조가 깨진다")
+        if i < 0:
+            item = ""
+        else:
+            j, k = rm.rfind(br, 0, i), rm.find(br, i)
+            item = rm[(j if j >= 0 else 0):(k if k >= 0 else len(rm))]
+        # 가장 높은 것 하나만 보면, 그 값이 다른 한계에 있을 때 그냥 통과한다.
+        # **깨진 칸 전부**의 값을 그 항목 안에서 요구한다
+        gone = [f"{r['drug']}/{r['outcome']} {r['ror']:.2f}" for r in broke_rows
+                if f"{r['ror']:.2f}" not in item]
+        check("깨진 음성 대조의 값이 하나도 빠짐없이 README 한계 항목 안에 있다",
+              bool(item) and not gone and "음성에서" in item,
+              str(gone) if item else "한계 항목을 찾지 못했다")
     else:
         check("음성 대조가 모두 음성으로 남았다", True)
 
