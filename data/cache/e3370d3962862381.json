@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-06T09:37:53Z",
+  "http_status": 200,
+  "search": "patient.drug.medicinalproduct.exact:\"WEGOVY\"",
+  "total": 25968
+}

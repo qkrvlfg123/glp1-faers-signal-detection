@@ -101,6 +101,15 @@ jobs:
       - name: 한국 출처 점검의 역방향 시험
         run: python tests/selftest_reimbursement_mutations.py
 
+      - name: 음성 대조를 고친다 (캐시만 쓴다)
+        run: python -I src/build_controls.py --offline
+
+      - name: 음성 대조 점검
+        run: python src/verify_controls.py
+
+      - name: 음성 대조 점검의 역방향 시험
+        run: python tests/selftest_controls_mutations.py
+
       - name: 문체 검사 (의문형·용언 명사형 종결)
         run: python tests/check_style.py
 

@@ -1,0 +1,1045 @@
+{
+ "baseline": {
+  "dulaglutide": {
+   "max": 1.1470252927288855,
+   "median": 0.47518084859911924,
+   "min": 0.12624293302235484,
+   "n": 10,
+   "values": [
+    0.12624293302235484,
+    0.15703419598008264,
+    0.3857811068677861,
+    0.3862949991762541,
+    0.4388576957426246,
+    0.5115040014556138,
+    0.5489163833414843,
+    0.6955305833153924,
+    0.7147484762019873,
+    1.1470252927288855
+   ]
+  },
+  "liraglutide": {
+   "max": 1.1740347578075025,
+   "median": 0.8594119729368292,
+   "min": 0.28590768425044755,
+   "n": 10,
+   "values": [
+    0.28590768425044755,
+    0.3835405386114134,
+    0.6180733286231459,
+    0.6887247823234811,
+    0.8310472387846184,
+    0.8877767070890401,
+    0.9694405331347498,
+    1.0231824077343201,
+    1.1203970492095792,
+    1.1740347578075025
+   ]
+  },
+  "semaglutide": {
+   "max": 3.1372046826470785,
+   "median": 1.0390696013624812,
+   "min": 0.28302799075031804,
+   "n": 10,
+   "values": [
+    0.28302799075031804,
+    0.3996148724836641,
+    0.7688837817725059,
+    0.9541276679639654,
+    0.9571111884222497,
+    1.1210280143027125,
+    1.302178276237336,
+    1.305463300858644,
+    1.829643632454168,
+    3.1372046826470785
+   ]
+  },
+  "tirzepatide": {
+   "max": 0.9021892500045955,
+   "median": 0.4360848713627945,
+   "min": 0.11518658337911651,
+   "n": 10,
+   "values": [
+    0.11518658337911651,
+    0.3255943653634243,
+    0.33256858708140413,
+    0.34220502502167993,
+    0.3618575008120742,
+    0.5103122419135149,
+    0.5514949196625873,
+    0.6468415026105887,
+    0.7462001654919843,
+    0.9021892500045955
+   ]
+  }
+ },
+ "brands": [
+  {
+   "events": {
+    "HYPOGLYCAEMIA": {
+     "a": 388,
+     "lower": 2.1694062099749396,
+     "ror": 2.3979866485202654,
+     "upper": 2.650651565410556
+    },
+    "ROAD TRAFFIC ACCIDENT": {
+     "a": 155,
+     "lower": 0.9415253186515231,
+     "ror": 1.102565007921567,
+     "upper": 1.2911491306831449
+    },
+    "TOOTH FRACTURE": {
+     "a": 37,
+     "lower": 0.7227819590771204,
+     "ror": 0.9981960595178309,
+     "upper": 1.3785559541485597
+    }
+   },
+   "indication": "당뇨",
+   "ko": "오젬픽",
+   "n_reports": 70721,
+   "product": "OZEMPIC",
+   "substance": "SEMAGLUTIDE"
+  },
+  {
+   "events": {
+    "HYPOGLYCAEMIA": {
+     "a": 59,
+     "lower": 2.5765358303824657,
+     "ror": 3.3292442887512714,
+     "upper": 4.301848786064678
+    },
+    "ROAD TRAFFIC ACCIDENT": {
+     "a": 20,
+     "lower": 0.8389702683207172,
+     "ror": 1.3012871281163478,
+     "upper": 2.018364957307364
+    },
+    "TOOTH FRACTURE": {
+     "a": 2,
+     "lower": 0.12331858398953331,
+     "ror": 0.4932321015340873,
+     "upper": 1.9727594829047055
+    }
+   },
+   "indication": "당뇨",
+   "ko": "리벨서스",
+   "n_reports": 7733,
+   "product": "RYBELSUS",
+   "substance": "SEMAGLUTIDE"
+  },
+  {
+   "events": {
+    "HYPOGLYCAEMIA": {
+     "a": 111,
+     "lower": 1.5427366206920128,
+     "ror": 1.859302377889407,
+     "upper": 2.2408266492530156
+    },
+    "ROAD TRAFFIC ACCIDENT": {
+     "a": 39,
+     "lower": 0.5510592618335381,
+     "ror": 0.7545112158806534,
+     "upper": 1.0330779542576132
+    },
+    "TOOTH FRACTURE": {
+     "a": 11,
+     "lower": 0.44724326545755866,
+     "ror": 0.8079289283722723,
+     "upper": 1.4594946502614496
+    }
+   },
+   "indication": "비만",
+   "ko": "위고비",
+   "n_reports": 25968,
+   "product": "WEGOVY",
+   "substance": "SEMAGLUTIDE"
+  },
+  {
+   "events": {
+    "HYPOGLYCAEMIA": {
+     "a": 659,
+     "lower": 2.7569921587278476,
+     "ror": 2.9780613254617547,
+     "upper": 3.216856903322988
+    },
+    "ROAD TRAFFIC ACCIDENT": {
+     "a": 102,
+     "lower": 0.43272133358949494,
+     "ror": 0.5255778201759354,
+     "upper": 0.6383601260642673
+    },
+    "TOOTH FRACTURE": {
+     "a": 18,
+     "lower": 0.22161133845746417,
+     "ror": 0.3518880941854517,
+     "upper": 0.5587495283019384
+    }
+   },
+   "indication": "당뇨",
+   "ko": "마운자로",
+   "n_reports": 97271,
+   "product": "MOUNJARO",
+   "substance": "TIRZEPATIDE"
+  },
+  {
+   "events": {
+    "HYPOGLYCAEMIA": {
+     "a": 105,
+     "lower": 0.5092600490298904,
+     "ror": 0.6168190258591016,
+     "upper": 0.74709514596037
+    },
+    "ROAD TRAFFIC ACCIDENT": {
+     "a": 44,
+     "lower": 0.22259716771556806,
+     "ror": 0.2991913446137645,
+     "upper": 0.4021410587136229
+    },
+    "TOOTH FRACTURE": {
+     "a": 10,
+     "lower": 0.1389120758595483,
+     "ror": 0.25825809315855464,
+     "upper": 0.4801399897682703
+    }
+   },
+   "indication": "비만",
+   "ko": "젭바운드",
+   "n_reports": 73657,
+   "product": "ZEPBOUND",
+   "substance": "TIRZEPATIDE"
+  },
+  {
+   "events": {
+    "HYPOGLYCAEMIA": {
+     "a": 500,
+     "lower": 2.3012085412870897,
+     "ror": 2.5137960667910053,
+     "upper": 2.746022601619387
+    },
+    "ROAD TRAFFIC ACCIDENT": {
+     "a": 159,
+     "lower": 0.785014136695647,
+     "ror": 0.9174291119960427,
+     "upper": 1.0721796413510558
+    },
+    "TOOTH FRACTURE": {
+     "a": 28,
+     "lower": 0.42253012769243997,
+     "ror": 0.6122799867756538,
+     "upper": 0.887242725751559
+    }
+   },
+   "indication": "당뇨",
+   "ko": "트루리시티",
+   "n_reports": 87094,
+   "product": "TRULICITY",
+   "substance": "DULAGLUTIDE"
+  },
+  {
+   "events": {
+    "HYPOGLYCAEMIA": {
+     "a": 369,
+     "lower": 3.706519842670288,
+     "ror": 4.1082394038114325,
+     "upper": 4.553498083223469
+    },
+    "ROAD TRAFFIC ACCIDENT": {
+     "a": 65,
+     "lower": 0.6488701633159939,
+     "ror": 0.8277621615306712,
+     "upper": 1.0559742685043874
+    },
+    "TOOTH FRACTURE": {
+     "a": 12,
+     "lower": 0.3290902788445961,
+     "ror": 0.5797048218312449,
+     "upper": 1.0211717028964247
+    }
+   },
+   "indication": "당뇨",
+   "ko": "빅토자",
+   "n_reports": 39455,
+   "product": "VICTOZA",
+   "substance": "LIRAGLUTIDE"
+  },
+  {
+   "events": {
+    "HYPOGLYCAEMIA": {
+     "a": 38,
+     "lower": 1.65585765919548,
+     "ror": 2.2778390196213842,
+     "upper": 3.133452063645757
+    },
+    "ROAD TRAFFIC ACCIDENT": {
+     "a": 19,
+     "lower": 0.839462819414621,
+     "ror": 1.3169852411636,
+     "upper": 2.066142877718185
+    },
+    "TOOTH FRACTURE": {
+     "a": 2,
+     "lower": 0.13137471337226547,
+     "ror": 0.5254600111624739,
+     "upper": 2.1016846868276886
+    }
+   },
+   "indication": "비만",
+   "ko": "삭센다",
+   "n_reports": 7259,
+   "product": "SAXENDA",
+   "substance": "LIRAGLUTIDE"
+  }
+ ],
+ "controls": [
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "부비동염",
+   "n_event": 102586,
+   "pt": "SINUSITIS",
+   "rows": {
+    "dulaglutide": {
+     "a": 224,
+     "lower": 0.4485821579109741,
+     "ror": 0.5115040014556138,
+     "status": "no_signal",
+     "upper": 0.5832517831817757
+    },
+    "liraglutide": {
+     "a": 159,
+     "lower": 0.7596262602995734,
+     "ror": 0.8877767070890401,
+     "status": "no_signal",
+     "upper": 1.0375463867442367
+    },
+    "semaglutide": {
+     "a": 518,
+     "lower": 0.8777688591190332,
+     "ror": 0.9571111884222497,
+     "status": "no_signal",
+     "upper": 1.0436253433762168
+    },
+    "tirzepatide": {
+     "a": 322,
+     "lower": 0.32432827567405953,
+     "ror": 0.3618575008120742,
+     "status": "no_signal",
+     "upper": 0.40372937148887994
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "비인두염",
+   "n_event": 184525,
+   "pt": "NASOPHARYNGITIS",
+   "rows": {
+    "dulaglutide": {
+     "a": 433,
+     "lower": 0.49940436316643394,
+     "ror": 0.5489163833414843,
+     "status": "no_signal",
+     "upper": 0.6033371314384763
+    },
+    "liraglutide": {
+     "a": 268,
+     "lower": 0.7368881457679746,
+     "ror": 0.8310472387846184,
+     "status": "no_signal",
+     "upper": 0.9372379201076219
+    },
+    "semaglutide": {
+     "a": 1089,
+     "lower": 1.0558890683692188,
+     "ror": 1.1210280143027125,
+     "status": "discordant",
+     "upper": 1.190185452712769
+    },
+    "tirzepatide": {
+     "a": 882,
+     "lower": 0.5161082696907604,
+     "ror": 0.5514949196625873,
+     "status": "no_signal",
+     "upper": 0.589307833792086
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "인플루엔자",
+   "n_event": 111627,
+   "pt": "INFLUENZA",
+   "rows": {
+    "dulaglutide": {
+     "a": 340,
+     "lower": 0.6424386946549326,
+     "ror": 0.7147484762019873,
+     "status": "no_signal",
+     "upper": 0.7951970958216635
+    },
+    "liraglutide": {
+     "a": 218,
+     "lower": 0.9806024079755344,
+     "ror": 1.1203970492095792,
+     "status": "no_signal",
+     "upper": 1.280120809073978
+    },
+    "semaglutide": {
+     "a": 766,
+     "lower": 1.2156165229412017,
+     "ror": 1.305463300858644,
+     "status": "discordant",
+     "upper": 1.401950695574067
+    },
+    "tirzepatide": {
+     "a": 624,
+     "lower": 0.5978162091619723,
+     "ror": 0.6468415026105887,
+     "status": "no_signal",
+     "upper": 0.6998872280262342
+    }
+   }
+  },
+  {
+   "fails_size": [
+    "리라글루타이드 a=1 < 3"
+   ],
+   "in_baseline": false,
+   "ko": "중이염",
+   "n_event": 3306,
+   "pt": "OTITIS MEDIA",
+   "rows": {
+    "dulaglutide": {
+     "a": 4,
+     "lower": 0.10644928992798121,
+     "ror": 0.28379895648876013,
+     "status": "no_signal",
+     "upper": 0.7566217469238182
+    },
+    "liraglutide": {
+     "a": 1,
+     "lower": 0.024377479970154967,
+     "ror": 0.17311341452579715,
+     "status": "insufficient",
+     "upper": 1.2293417664775117
+    },
+    "semaglutide": {
+     "a": 10,
+     "lower": 0.30761168609529194,
+     "ror": 0.572264210213235,
+     "status": "no_signal",
+     "upper": 1.0646095096319879
+    },
+    "tirzepatide": {
+     "a": 4,
+     "lower": 0.05237511737550153,
+     "ror": 0.13963305040873072,
+     "status": "no_signal",
+     "upper": 0.3722643450450202
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "여드름",
+   "n_event": 75895,
+   "pt": "ACNE",
+   "rows": {
+    "dulaglutide": {
+     "a": 41,
+     "lower": 0.09294054563816542,
+     "ror": 0.12624293302235484,
+     "status": "no_signal",
+     "upper": 0.17147820715550252
+    },
+    "liraglutide": {
+     "a": 38,
+     "lower": 0.2079871628815196,
+     "ror": 0.28590768425044755,
+     "status": "no_signal",
+     "upper": 0.3930204286695272
+    },
+    "semaglutide": {
+     "a": 114,
+     "lower": 0.23550816610915598,
+     "ror": 0.28302799075031804,
+     "status": "no_signal",
+     "upper": 0.3401361611853162
+    },
+    "tirzepatide": {
+     "a": 76,
+     "lower": 0.09197987025130853,
+     "ror": 0.11518658337911651,
+     "status": "no_signal",
+     "upper": 0.1442483986366073
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "귀 통증",
+   "n_event": 19456,
+   "pt": "EAR PAIN",
+   "rows": {
+    "dulaglutide": {
+     "a": 32,
+     "lower": 0.27272029327990804,
+     "ror": 0.3857811068677861,
+     "status": "no_signal",
+     "upper": 0.545713194373052
+    },
+    "liraglutide": {
+     "a": 21,
+     "lower": 0.4028460284880906,
+     "ror": 0.6180733286231459,
+     "status": "no_signal",
+     "upper": 0.9482894519005761
+    },
+    "semaglutide": {
+     "a": 79,
+     "lower": 0.6164016894497927,
+     "ror": 0.7688837817725059,
+     "status": "no_signal",
+     "upper": 0.9590860635059043
+    },
+    "tirzepatide": {
+     "a": 56,
+     "lower": 0.25583081888851505,
+     "ror": 0.33256858708140413,
+     "status": "no_signal",
+     "upper": 0.4323242430049803
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "재채기",
+   "n_event": 22452,
+   "pt": "SNEEZING",
+   "rows": {
+    "dulaglutide": {
+     "a": 42,
+     "lower": 0.32421007577028893,
+     "ror": 0.4388576957426246,
+     "status": "no_signal",
+     "upper": 0.5940471672724487
+    },
+    "liraglutide": {
+     "a": 27,
+     "lower": 0.47214239448280027,
+     "ror": 0.6887247823234811,
+     "status": "no_signal",
+     "upper": 1.0046584067209967
+    },
+    "semaglutide": {
+     "a": 113,
+     "lower": 0.7930289146698214,
+     "ror": 0.9541276679639654,
+     "status": "no_signal",
+     "upper": 1.1479526029052602
+    },
+    "tirzepatide": {
+     "a": 99,
+     "lower": 0.4188651497707945,
+     "ror": 0.5103122419135149,
+     "status": "no_signal",
+     "upper": 0.6217241620347272
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "코막힘",
+   "n_event": 58830,
+   "pt": "NASAL CONGESTION",
+   "rows": {
+    "dulaglutide": {
+     "a": 97,
+     "lower": 0.31650041117451444,
+     "ror": 0.3862949991762541,
+     "status": "no_signal",
+     "upper": 0.4714806714936681
+    },
+    "liraglutide": {
+     "a": 105,
+     "lower": 0.8446776024312608,
+     "ror": 1.0231824077343201,
+     "status": "no_signal",
+     "upper": 1.2394104407216084
+    },
+    "semaglutide": {
+     "a": 403,
+     "lower": 1.1804450912601425,
+     "ror": 1.302178276237336,
+     "status": "discordant",
+     "upper": 1.4364651737373815
+    },
+    "tirzepatide": {
+     "a": 166,
+     "lower": 0.2795676364774023,
+     "ror": 0.3255943653634243,
+     "status": "no_signal",
+     "upper": 0.37919872304310903
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "내성 발톱",
+   "n_event": 2365,
+   "pt": "INGROWING NAIL",
+   "rows": {
+    "dulaglutide": {
+     "a": 7,
+     "lower": 0.33120927068227024,
+     "ror": 0.6955305833153924,
+     "status": "no_signal",
+     "upper": 1.460595566454191
+    },
+    "liraglutide": {
+     "a": 4,
+     "lower": 0.3635271333638055,
+     "ror": 0.9694405331347498,
+     "status": "no_signal",
+     "upper": 2.585267676138092
+    },
+    "semaglutide": {
+     "a": 5,
+     "lower": 0.16617324264638167,
+     "ror": 0.3996148724836641,
+     "status": "no_signal",
+     "upper": 0.9609973529249917
+    },
+    "tirzepatide": {
+     "a": 7,
+     "lower": 0.16295924057573527,
+     "ror": 0.34220502502167993,
+     "status": "no_signal",
+     "upper": 0.7186108546920014
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "일광화상",
+   "n_event": 7463,
+   "pt": "SUNBURN",
+   "rows": {
+    "dulaglutide": {
+     "a": 5,
+     "lower": 0.06534119480667859,
+     "ror": 0.15703419598008264,
+     "status": "no_signal",
+     "upper": 0.37739956822140186
+    },
+    "liraglutide": {
+     "a": 5,
+     "lower": 0.15958381355319562,
+     "ror": 0.3835405386114134,
+     "status": "no_signal",
+     "upper": 0.9217936423689844
+    },
+    "semaglutide": {
+     "a": 122,
+     "lower": 2.623002545402323,
+     "ror": 3.1372046826470785,
+     "status": "signal",
+     "upper": 3.75220879525039
+    },
+    "tirzepatide": {
+     "a": 48,
+     "lower": 0.5617998066606356,
+     "ror": 0.7462001654919843,
+     "status": "no_signal",
+     "upper": 0.9911265194091066
+    }
+   }
+  },
+  {
+   "fails_size": [],
+   "in_baseline": true,
+   "ko": "계절성 알레르기",
+   "n_event": 14165,
+   "pt": "SEASONAL ALLERGY",
+   "rows": {
+    "dulaglutide": {
+     "a": 69,
+     "lower": 0.9053369986761892,
+     "ror": 1.1470252927288855,
+     "status": "no_signal",
+     "upper": 1.4532345679935683
+    },
+    "liraglutide": {
+     "a": 29,
+     "lower": 0.8154404737244556,
+     "ror": 1.1740347578075025,
+     "status": "no_signal",
+     "upper": 1.690322784990778
+    },
+    "semaglutide": {
+     "a": 136,
+     "lower": 1.545179282490163,
+     "ror": 1.829643632454168,
+     "status": "discordant",
+     "upper": 2.1664772882439904
+    },
+    "tirzepatide": {
+     "a": 110,
+     "lower": 0.747819889331136,
+     "ror": 0.9021892500045955,
+     "status": "no_signal",
+     "upper": 1.088424438071395
+    }
+   }
+  },
+  {
+   "fails_size": [
+    "리라글루타이드 a=2 < 3"
+   ],
+   "in_baseline": false,
+   "ko": "손발톱 진균증",
+   "n_event": 4392,
+   "pt": "ONYCHOMYCOSIS",
+   "rows": {
+    "dulaglutide": {
+     "a": 7,
+     "lower": 0.17817844958662574,
+     "ror": 0.373980051536229,
+     "status": "no_signal",
+     "upper": 0.7849494665124677
+    },
+    "liraglutide": {
+     "a": 2,
+     "lower": 0.06516481657419707,
+     "ror": 0.2606495996673694,
+     "status": "insufficient",
+     "upper": 1.0425597335857615
+    },
+    "semaglutide": {
+     "a": 7,
+     "lower": 0.14344555267675696,
+     "ror": 0.3010772279106952,
+     "status": "no_signal",
+     "upper": 0.6319296449061448
+    },
+    "tirzepatide": {
+     "a": 4,
+     "lower": 0.03941636986285149,
+     "ror": 0.10506935730919474,
+     "status": "no_signal",
+     "upper": 0.2800757625265646
+    }
+   }
+  },
+  {
+   "excluded_by": "저혈당·의식 저하",
+   "fails_size": [],
+   "in_baseline": false,
+   "ko": "교통사고",
+   "n_event": 41875,
+   "note": "1~6단계의 음성 대조. 외상이므로 저혈당 경로에 걸린다",
+   "pt": "ROAD TRAFFIC ACCIDENT",
+   "rows": {
+    "dulaglutide": {
+     "a": 159,
+     "lower": 0.7639858728500891,
+     "ror": 0.8928504565415748,
+     "status": "no_signal",
+     "upper": 1.0434511501797405
+    },
+    "liraglutide": {
+     "a": 89,
+     "lower": 0.9900892937375064,
+     "ror": 1.2192904484847882,
+     "status": "no_signal",
+     "upper": 1.5015506249483628
+    },
+    "semaglutide": {
+     "a": 229,
+     "lower": 0.9108476988229022,
+     "ror": 1.0373072899895817,
+     "status": "no_signal",
+     "upper": 1.18132418323729
+    },
+    "tirzepatide": {
+     "a": 151,
+     "lower": 0.35516048714298504,
+     "ror": 0.4167242508969284,
+     "status": "no_signal",
+     "upper": 0.4889595199132956
+    }
+   }
+  },
+  {
+   "excluded_by": "구토·역류",
+   "fails_size": [],
+   "in_baseline": false,
+   "ko": "치아 파절",
+   "n_event": 11035,
+   "note": "1~6단계의 음성 대조. 구토가 치아를 침식시키는 경로에 걸린다",
+   "pt": "TOOTH FRACTURE",
+   "rows": {
+    "dulaglutide": {
+     "a": 30,
+     "lower": 0.4462522628354915,
+     "ror": 0.6385952350249702,
+     "status": "no_signal",
+     "upper": 0.9138415827976016
+    },
+    "liraglutide": {
+     "a": 13,
+     "lower": 0.39165680742546544,
+     "ror": 0.6747882813035782,
+     "status": "no_signal",
+     "upper": 1.1625974985033054
+    },
+    "semaglutide": {
+     "a": 51,
+     "lower": 0.6651176420532244,
+     "ror": 0.8757787061929652,
+     "status": "no_signal",
+     "upper": 1.1531619276453469
+    },
+    "tirzepatide": {
+     "a": 28,
+     "lower": 0.20230778510909075,
+     "ror": 0.2931511294101617,
+     "status": "no_signal",
+     "upper": 0.4247863453604274
+    }
+   }
+  },
+  {
+   "excluded_by": "저혈당·의식 저하",
+   "fails_size": [],
+   "in_baseline": false,
+   "ko": "낙상",
+   "n_event": 333163,
+   "note": "외상 경로가 실제로 있는지 보려고 넣었다",
+   "pt": "FALL",
+   "rows": {
+    "dulaglutide": {
+     "a": 930,
+     "lower": 0.6113915820960468,
+     "ror": 0.6522545379025357,
+     "status": "no_signal",
+     "upper": 0.6958486094229808
+    },
+    "liraglutide": {
+     "a": 580,
+     "lower": 0.9192089764563941,
+     "ror": 0.9978653384453051,
+     "status": "no_signal",
+     "upper": 1.0832522953694192
+    },
+    "semaglutide": {
+     "a": 1700,
+     "lower": 0.9215984230291119,
+     "ror": 0.9669401489756223,
+     "status": "no_signal",
+     "upper": 1.0145126427494595
+    },
+    "tirzepatide": {
+     "a": 768,
+     "lower": 0.24520493429679907,
+     "ror": 0.2632361955670905,
+     "status": "no_signal",
+     "upper": 0.28259339419639107
+    }
+   }
+  },
+  {
+   "excluded_by": "저혈당·의식 저하",
+   "fails_size": [],
+   "in_baseline": false,
+   "ko": "손목 골절",
+   "n_event": 11999,
+   "note": "외상 경로가 실제로 있는지 보려고 넣었다",
+   "pt": "WRIST FRACTURE",
+   "rows": {
+    "dulaglutide": {
+     "a": 20,
+     "lower": 0.2521857451828128,
+     "ror": 0.39105258225354433,
+     "status": "no_signal",
+     "upper": 0.606386859718458
+    },
+    "liraglutide": {
+     "a": 16,
+     "lower": 0.46780601972010943,
+     "ror": 0.7639318672890133,
+     "status": "no_signal",
+     "upper": 1.2475083116904833
+    },
+    "semaglutide": {
+     "a": 57,
+     "lower": 0.693975182404835,
+     "ror": 0.9002976629087992,
+     "status": "no_signal",
+     "upper": 1.167960904639691
+    },
+    "tirzepatide": {
+     "a": 26,
+     "lower": 0.17030224549576067,
+     "ror": 0.2502349484575617,
+     "status": "no_signal",
+     "upper": 0.3676846963894983
+    }
+   }
+  }
+ ],
+ "focus": {
+  "n_event": 196584,
+  "outcome": "alopecia",
+  "pt": "ALOPECIA",
+  "rows": {
+   "dulaglutide": {
+    "a": 434,
+    "lower": 0.4695734196109117,
+    "ratio_to_median": 1.0860467107906715,
+    "ror": 0.5160685976517935,
+    "status": "no_signal",
+    "upper": 0.5671675319760793,
+    "verdict": "범위 안"
+   },
+   "liraglutide": {
+    "a": 336,
+    "lower": 0.8796683414488328,
+    "ratio_to_median": 1.1397463417656477,
+    "ror": 0.9795116522243489,
+    "status": "no_signal",
+    "upper": 1.0906872870553126,
+    "verdict": "범위 안"
+   },
+   "semaglutide": {
+    "a": 1169,
+    "lower": 1.0663327056515917,
+    "ratio_to_median": 1.0873030393046066,
+    "ror": 1.1297835356104518,
+    "status": "discordant",
+    "upper": 1.1970099299884938,
+    "verdict": "범위 안"
+   },
+   "tirzepatide": {
+    "a": 3066,
+    "lower": 1.775666335842922,
+    "ratio_to_median": 4.221007611205191,
+    "ror": 1.840717561153792,
+    "status": "discordant",
+    "upper": 1.9081519267140583,
+    "verdict": "범위 밖 (위)"
+   }
+  }
+ },
+ "indication_pairs": [
+  {
+   "HYPOGLYCAEMIA": {
+    "as_predicted": true,
+    "diabetes": 2.3979866485202654,
+    "obesity": 1.859302377889407
+   },
+   "ROAD TRAFFIC ACCIDENT": {
+    "as_predicted": true,
+    "diabetes": 1.102565007921567,
+    "obesity": 0.7545112158806534
+   },
+   "TOOTH FRACTURE": {
+    "as_predicted": true,
+    "diabetes": 0.9981960595178309,
+    "obesity": 0.8079289283722723
+   },
+   "comparable": true,
+   "diabetes": "오젬픽",
+   "label_ko": "세마글루타이드",
+   "obesity": "위고비",
+   "substance": "SEMAGLUTIDE"
+  },
+  {
+   "HYPOGLYCAEMIA": {
+    "as_predicted": true,
+    "diabetes": 2.9780613254617547,
+    "obesity": 0.6168190258591016
+   },
+   "ROAD TRAFFIC ACCIDENT": {
+    "as_predicted": true,
+    "diabetes": 0.5255778201759354,
+    "obesity": 0.2991913446137645
+   },
+   "TOOTH FRACTURE": {
+    "as_predicted": true,
+    "diabetes": 0.3518880941854517,
+    "obesity": 0.25825809315855464
+   },
+   "comparable": true,
+   "diabetes": "마운자로",
+   "label_ko": "터제파타이드",
+   "obesity": "젭바운드",
+   "substance": "TIRZEPATIDE"
+  },
+  {
+   "comparable": false,
+   "label_ko": "둘라글루타이드",
+   "substance": "DULAGLUTIDE",
+   "why": "비만 적응증 상품명이 없다"
+  },
+  {
+   "HYPOGLYCAEMIA": {
+    "as_predicted": true,
+    "diabetes": 4.1082394038114325,
+    "obesity": 2.2778390196213842
+   },
+   "ROAD TRAFFIC ACCIDENT": {
+    "as_predicted": false,
+    "diabetes": 0.8277621615306712,
+    "obesity": 1.3169852411636
+   },
+   "TOOTH FRACTURE": {
+    "as_predicted": true,
+    "diabetes": 0.5797048218312449,
+    "obesity": 0.5254600111624739
+   },
+   "comparable": true,
+   "diabetes": "빅토자",
+   "label_ko": "리라글루타이드",
+   "obesity": "삭센다",
+   "substance": "LIRAGLUTIDE"
+  }
+ ],
+ "n_drug": {
+  "dulaglutide": 89477,
+  "liraglutide": 36730,
+  "semaglutide": 111027,
+  "tirzepatide": 181060
+ },
+ "n_total": 21054159,
+ "robustness": {
+  "dulaglutide": [],
+  "liraglutide": [],
+  "semaglutide": [],
+  "tirzepatide": []
+ },
+ "rule": {
+  "min_cell_a": 3,
+  "min_event_total": 2000,
+  "pathways_excluded": {
+   "구토·역류": "GLP-1 의 구토가 치아를 침식시킬 수 있다",
+   "안과": "이 계열에 시신경 쪽 신호가 따로 있다",
+   "위장관·대사·췌담도·갑상선·신장": "이 계열의 알려진 경로다",
+   "저혈당·의식 저하": "당뇨 적응증에서 저혈당이 판단·운전을 해칠 수 있다",
+   "정신과": "자살 생각 논란이 따로 있다",
+   "체중 변화": "체중이 줄거나 늘면 같이 움직인다"
+  },
+  "product_field": "patient.drug.medicinalproduct.exact",
+  "verdict_by": "범위 (중앙값 하나로 나누면 이상치에 흔들린다)",
+  "why_not_brand_name": "patient.drug.openfda.brand_name.exact 는 신고에 적힌 병용약까지 센다. 세마글루타이드 신고를 그 field 로 세면 메트포르민과 아스피린이 상위에 올라온다. 지표 약을 가리는 데 쓸 수 없다."
+ }
+}

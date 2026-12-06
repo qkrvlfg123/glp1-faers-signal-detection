@@ -1,0 +1,7 @@
+{
+  "api_last_updated": "2026-10-28",
+  "fetched_at": "2026-12-06T09:37:15Z",
+  "http_status": 200,
+  "search": "patient.reaction.reactionmeddrapt.exact:\"ONYCHOMYCOSIS\"",
+  "total": 4392
+}

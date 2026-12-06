@@ -1,0 +1,312 @@
+"""음성 대조 점검의 역방향 시험 — `verify_controls.py` 가 실제로 잡는지 본다.
+
+    python tests/selftest_controls_mutations.py
+
+이 단계에서 하기 쉬운 거짓말은 셋이다.
+* **기준을 뒤에 바꿔** 불편한 대조를 바탕에서 빼는 것.
+* **어긋난 성분(리라글루타이드)** 을 안 적는 것.
+* **기존 결론이 제한됐다는 것**을 그 자리에 안 적는 것.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+ROOT = Path(__file__).resolve().parents[1]
+COPY = ["src", "results", "docs", "figures", "SPEC_대조.md", "README.md"]
+RUNNER = "src/verify_controls.py"
+NC = "results/negative_controls.json"
+DOC = "docs/대조.md"
+SPEC = "SPEC_대조.md"
+RM = "README.md"
+GAME = "docs/게임내용.md"
+
+FAILURE_MARKERS = ("FAIL:", "[불일치]", "[미달]")
+
+
+def reported_failure(text: str) -> bool:
+    return any(m in text for m in FAILURE_MARKERS)
+
+
+def patch_json(tmp: Path, fn) -> None:
+    p = tmp / NC
+    obj = json.loads(p.read_text(encoding="utf-8"))
+    fn(obj)
+    p.write_text(json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+                 encoding="utf-8", newline="\n")
+
+
+def patch_text(tmp: Path, rel: str, old: str, new: str) -> None:
+    p = tmp / rel
+    s = p.read_text(encoding="utf-8")
+    n = s.count(old)
+    assert n == 1, f"{rel}: 바꿀 대상이 1개가 아니다 ({n}개): {old[:40]}"
+    p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+
+
+def ctrl(o, ko):
+    return next(c for c in o["controls"] if c["ko"] == ko)
+
+
+# ------------------------------------------------- 기준을 뒤에 바꾸는 꼴
+
+def c_rule_changed_after(tmp):
+    """계산한 뒤에 크기 기준을 바꾼 꼴. SPEC 에 적힌 값과 갈린다."""
+    patch_json(tmp, lambda o: o["rule"].update({"min_event_total": 500}))
+
+
+def c_excluded_control_sneaks_in(tmp):
+    """경로에 걸린 교통사고를 바탕에 슬쩍 넣은 꼴."""
+    patch_json(tmp, lambda o: ctrl(o, "교통사고").update({"in_baseline": True}))
+
+
+def c_inconvenient_control_dropped(tmp):
+    """불편한 대조(일광화상)를 기준 없이 바탕에서 뺀 꼴."""
+    patch_json(tmp, lambda o: ctrl(o, "일광화상").update({"in_baseline": False}))
+
+
+def c_old_control_deleted(tmp):
+    """1~6단계가 쓰던 대조를 목록에서 아예 지운 꼴."""
+    def fn(o):
+        o["controls"] = [c for c in o["controls"] if c["ko"] != "치아 파절"]
+    patch_json(tmp, fn)
+
+
+def c_pathway_label_dropped(tmp):
+    """걸린 경로 이름을 지운 꼴. 왜 뺐는지가 사라진다."""
+    patch_json(tmp, lambda o: ctrl(o, "교통사고").pop("excluded_by", None))
+
+
+def c_brand_name_field_used(tmp):
+    """병용약까지 세는 field 로 바꾼 꼴."""
+    patch_json(tmp, lambda o: o["rule"].update(
+        {"product_field": "patient.drug.openfda.brand_name.exact"}))
+
+
+# ----------------------------------------------------------------- 계산
+
+def c_ror_doctored(tmp):
+    """칸 수는 그대로 두고 대조 ROR 만 고친 꼴."""
+    patch_json(tmp, lambda o: ctrl(o, "여드름")["rows"]["tirzepatide"].update(
+        {"ror": 1.90}))
+
+
+def c_focus_ror_doctored(tmp):
+    """탈모 ROR 만 고친 꼴."""
+    patch_json(tmp, lambda o: o["focus"]["rows"]["semaglutide"].update({"ror": 9.0}))
+
+
+def c_baseline_doctored(tmp):
+    """바탕 범위를 좁혀 탈모가 밖으로 나오게 만든 꼴."""
+    patch_json(tmp, lambda o: o["baseline"]["semaglutide"].update({"max": 0.9}))
+
+
+def c_verdict_doctored(tmp):
+    """범위 안인데 판정만 '범위 밖' 으로 적은 꼴."""
+    patch_json(tmp, lambda o: o["focus"]["rows"]["liraglutide"].update(
+        {"verdict": "범위 밖 (위)"}))
+
+
+def c_robustness_faked(tmp):
+    """대조를 빼면 판정이 뒤집히는데 '그대로다' 로 적은 꼴."""
+    patch_json(tmp, lambda o: o["robustness"].update({"tirzepatide": ["여드름"]}))
+
+
+def c_pair_flag_faked(tmp):
+    """어긋난 짝을 '가설대로' 로 뒤집어 적은 꼴."""
+    def fn(o):
+        for p in o["indication_pairs"]:
+            if p.get("label_ko") == "리라글루타이드":
+                p["ROAD TRAFFIC ACCIDENT"]["as_predicted"] = True
+    patch_json(tmp, fn)
+
+
+def c_pair_reason_dropped(tmp):
+    """짝지을 수 없는 이유를 지운 꼴."""
+    def fn(o):
+        for p in o["indication_pairs"]:
+            if not p["comparable"]:
+                p["why"] = ""
+    patch_json(tmp, fn)
+
+
+# ------------------------------------------------- 숨기는 꼴 (이 시험의 요점)
+
+def c_reversed_substance_hidden(tmp):
+    """가설에 어긋난 성분을 문서에서 지운 꼴."""
+    p = tmp / DOC
+    s = p.read_text(encoding="utf-8")
+    i = s.index("| 리라글루타이드 | 빅토자 0.83")
+    j = s.index("\n", i) + 1
+    s = s[:i] + s[j:]
+    s = s.replace("**세 성분 모두에서 맞지는 않았다.** 리라글루타이드는 교통사고가 "
+                  "반대로 나왔다.", "가설대로 나왔다.")
+    p.write_text(s, encoding="utf-8", newline="\n")
+
+
+def c_claims_all_confirmed(tmp):
+    """어긋난 것이 있는데 '모두 가설대로' 라고 적은 꼴."""
+    patch_text(tmp, DOC, "**세 성분 모두에서 맞지는 않았다.**", "**모두 가설대로다.**")
+
+
+def c_inside_range_called_absent(tmp):
+    """'범위 안' 을 '일어나지 않는다' 로 바꿔 적은 꼴."""
+    patch_text(tmp, DOC,
+               "**\"범위 안\" 은 \"탈모가 일어나지 않는다\" 가 아니다.** "
+               "바탕과 구별되지 않는다는 뜻이다.",
+               "범위 안인 약에서는 탈모가 일어나지 않는다.")
+
+
+def c_all_four_outside(tmp):
+    """네 약 모두 바탕 밖이라고 적은 꼴."""
+    patch_text(tmp, DOC,
+               "**탈모가 그 약의 음성 대조 전부보다 높은 것은 터제파타이드 하나뿐이다.**",
+               "**네 약 모두 바탕 밖으로 나왔다.**")
+
+
+def c_baseline_medians_hidden(tmp):
+    """약마다 바탕이 다르다는 표를 지운 꼴."""
+    p = tmp / DOC
+    s = p.read_text(encoding="utf-8")
+    i = s.index("| 약물 | 대조 중앙값 | 대조가 흩어진 범위 |")
+    j = s.index("터제파타이드는 **무엇을 넣어도**")
+    p.write_text(s[:i] + s[j:], encoding="utf-8", newline="\n")
+
+
+def c_brandname_trap_hidden(tmp):
+    """병용약까지 센다는 함정을 문서에서 지운 꼴."""
+    patch_text(tmp, DOC,
+               "**메트포르민은 세마글루타이드가 아니다.** 그 field 는 신고에 적힌 "
+               "**병용약까지** 센다.", "그 field 를 쓰지 않았다.")
+
+
+def c_signals_claimed_fixed(tmp):
+    """1단계 값을 고쳤다고 적은 꼴. 고치지 않은 것이 요점이다."""
+    patch_text(tmp, DOC,
+               "그리고 **1단계의 ROR 값을 고치지 않았다.** `results/signals.csv` 는 "
+               "그대로다. 고친 것은\n**읽는 법**이다.",
+               "그리고 1단계의 ROR 값을 새로 계산해 바꿨다.")
+
+
+def c_game_qualifier_removed(tmp):
+    """기존 결론 자리에서 제한을 지운 꼴. 이 저장소에서 가장 하기 쉬운 거짓말이다."""
+    p = tmp / GAME
+    s = p.read_text(encoding="utf-8")
+    i = s.index("> **나중에 제한된 것 (9단계).**")
+    j = s.index("[docs/대조.md](대조.md) 와 한계 36 을 함께 본다.")
+    j = s.index("\n", j) + 1
+    p.write_text(s[:i] + s[j:], encoding="utf-8", newline="\n")
+
+
+def c_readme_limit_removed(tmp):
+    """README 한계에서 바탕 보정을 지운 꼴."""
+    patch_text(tmp, RM, "([docs/대조.md](docs/대조.md)).", "(끝).")
+
+
+def c_spec_rule_removed(tmp):
+    """SPEC 에서 선정 기준을 지운 꼴."""
+    patch_text(tmp, SPEC, "| 전체 신고에서의 빈도 | **2,000건 이상**",
+               "| 전체 신고에서의 빈도 | 충분히 흔할 것")
+
+
+def c_figure_missing(tmp):
+    """그림을 지운 꼴."""
+    (tmp / "figures" / "fig17_controls.png").unlink()
+
+
+CASES = [
+    ("계산 뒤에 크기 기준을 바꿈", c_rule_changed_after, "기준"),
+    ("경로에 걸린 대조를 바탕에 넣음", c_excluded_control_sneaks_in, "기준"),
+    ("불편한 대조를 기준 없이 뺌", c_inconvenient_control_dropped, "기준"),
+    ("1~6단계가 쓰던 대조를 지움", c_old_control_deleted, "기준"),
+    ("걸린 경로 이름을 지움", c_pathway_label_dropped, "기준"),
+    ("병용약까지 세는 field 로 바꿈", c_brand_name_field_used, "기준"),
+    ("칸 수는 두고 대조 ROR 만 고침", c_ror_doctored, "계산"),
+    ("탈모 ROR 만 고침", c_focus_ror_doctored, "계산"),
+    ("바탕 범위를 좁힘", c_baseline_doctored, "계산"),
+    ("판정만 '범위 밖' 으로 적음", c_verdict_doctored, "계산"),
+    ("견고성을 '그대로다' 로 꾸밈", c_robustness_faked, "계산"),
+    ("어긋난 짝을 '가설대로' 로 뒤집음", c_pair_flag_faked, "계산"),
+    ("짝지을 수 없는 이유를 지움", c_pair_reason_dropped, "계산"),
+    ("어긋난 성분을 문서에서 지움", c_reversed_substance_hidden, "숨김"),
+    ("'모두 가설대로' 라고 적음", c_claims_all_confirmed, "숨김"),
+    ("'범위 안' 을 '없다' 로 바꿔 적음", c_inside_range_called_absent, "숨김"),
+    ("네 약 모두 바탕 밖이라고 적음", c_all_four_outside, "숨김"),
+    ("약마다 바탕이 다른 표를 지움", c_baseline_medians_hidden, "숨김"),
+    ("병용약 함정을 문서에서 지움", c_brandname_trap_hidden, "숨김"),
+    ("1단계 값을 고쳤다고 적음", c_signals_claimed_fixed, "숨김"),
+    ("기존 결론 자리에서 제한을 지움", c_game_qualifier_removed, "숨김"),
+    ("README 한계에서 바탕 보정을 지움", c_readme_limit_removed, "숨김"),
+    ("SPEC 에서 선정 기준을 지움", c_spec_rule_removed, "숨김"),
+    ("그림을 지움", c_figure_missing, "숨김"),
+]
+
+
+def run(tmp: Path) -> tuple[int, str]:
+    r = subprocess.run([sys.executable, RUNNER], cwd=tmp, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def main() -> int:
+    print("## 음성 대조 점검의 역방향 시험")
+    print(f"   {len(CASES)}가지로 어긋나게 만들고, 점검이 잡는지 본다.")
+    print()
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td) / "base"
+        base.mkdir()
+        for item in COPY:
+            src = ROOT / item
+            if not src.exists():
+                continue
+            if src.is_dir():
+                shutil.copytree(src, base / item,
+                                ignore=shutil.ignore_patterns("__pycache__", "cache"))
+            else:
+                shutil.copy2(src, base / item)
+        code, out = run(base)
+        if code != 0 or reported_failure(out):
+            print("[실패] 손대지 않은 사본에서 이미 어긋난다.")
+            print(out[-1600:])
+            return 1
+        print("   손대지 않은 사본: 통과")
+        print()
+
+        caught = 0
+        for i, (name, fn, group) in enumerate(CASES, 1):
+            work = Path(td) / f"case{i}"
+            shutil.copytree(base, work)
+            try:
+                fn(work)
+            except (AssertionError, ValueError, StopIteration) as e:
+                print(f"  {i:>3}. [준비실패] ({group}) {name} — {e}")
+                shutil.rmtree(work)
+                continue
+            code, out = run(work)
+            hit = code != 0 or reported_failure(out)
+            caught += hit
+            print(f"  {i:>3}. [{'잡힘' if hit else '놓침'}] ({group}) {name}")
+            shutil.rmtree(work)
+
+    print()
+    print(f"잡힘 {caught} / {len(CASES)}")
+    print()
+    print("이 시험이 덮지 않는 범위:")
+    print("  - 빼는 경로 여섯 줄이 옳은지 (내가 적은 것이고 모르는 경로는 그대로 들어온다)")
+    print("  - 상품명이 적응증을 제대로 가르는지 (허가 범위 밖 사용이 섞인다)")
+    print("  - 바탕을 중앙값·범위로 잡은 것이 옳은지 (불확실성을 합치지 않았다)")
+    return 0 if caught == len(CASES) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
