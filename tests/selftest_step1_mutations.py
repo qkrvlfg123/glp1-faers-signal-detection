@@ -280,8 +280,11 @@ def main() -> int:
         code, out = run(work0, pdf0)
         if code != 0:
             print("[실패] 합성 논문만으로 통과하지 못한다. 합성이 모자라다.")
-            print("\n".join(l for l in out.splitlines()
-                            if "불일치" in l or "없다" in l)[:1500])
+            # 걸러서 비면 아무것도 말하지 않는다. CI 에서 pypdf 가 없어 터졌을 때
+            # 바로 그렇게 됐다. 걸러진 줄이 없으면 출력을 통째로 보여 준다
+            picked = [l for l in out.splitlines()
+                      if "불일치" in l or "없다" in l or "Error" in l]
+            print((chr(10).join(picked) if picked else out)[-2000:])
             return 1
         print(f"   합성 논문: 통과 (표 {len(ROWS)}행 · 인용문 · BMI · 목표 달성)")
         print()

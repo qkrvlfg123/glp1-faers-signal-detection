@@ -92,6 +92,27 @@ def c_blind_spot_note_erased(tmp):
                "**참고.** 자기 자신도 목록에 세므로")
 
 
+def c_name_only_in_comment(tmp):
+    """CI 에서 검사를 지우고 **그 이름을 주석에만** 남긴 꼴.
+
+    낱말이 있는지로 세면 통과한다. 실제로 그렇게 뚫렸다 - pypdf 설치 단계에
+    이유를 적으면서 verify_step1.py 를 주석에 쓰자 CI 안에 있는 것으로 읽혔다.
+    주석은 돌지 않는다.
+    """
+    patch_text(tmp, CI, "python -I tests/check_tables.py",
+               "true  # python -I tests/check_tables.py 를 돌릴 자리다")
+
+
+def c_name_only_in_step_name(tmp):
+    """CI 에서 검사를 지우고 그 이름을 `name:` 에만 남긴 꼴.
+
+    `name:` 은 사람이 읽는 이름이라 돌지 않는다.
+    """
+    patch_text(tmp, CI, "run: python -I tests/check_tables.py",
+               "run: true" + chr(10) + 
+               "      - name: python -I tests/check_tables.py")
+
+
 def c_untouched(tmp):
     """손대지 않는다. 검사가 가만히 있어야 한다."""
     return
@@ -101,6 +122,8 @@ CASES = [
     ("손대지 않음 (잡으면 안 된다)", c_untouched, False),
     ("검사를 새로 만들고 CI 에 안 걸음", c_new_checker_not_in_ci, True),
     ("CI 에서 검사 한 줄을 지움", c_checker_dropped_from_ci, True),
+    ("CI 에서 지우고 이름을 주석에만 남김", c_name_only_in_comment, True),
+    ("CI 에서 지우고 이름을 name: 에만 남김", c_name_only_in_step_name, True),
     ("원본 없이 0 을 돌려주게 만듦", c_false_pass_on_missing_source, True),
     ("원본 없음을 1 로 끝내 구별 불가", c_wrong_exit_code, True),
     ("README 에서 'CI 밖' 표시를 지움", c_readme_hides_outside_ci, True),

@@ -273,7 +273,10 @@ def main() -> int:
         code, out = run(work0, us0, kr0)
         if code != 0:
             print("[실패] 합성 원문만으로 통과하지 못한다. 합성이 모자라다.")
-            print("\n".join(l for l in out.splitlines() if "FAIL" in l)[:1500])
+            # 걸러서 비면 아무것도 말하지 않는다. 걸러진 줄이 없으면 통째로 보여 준다
+            picked = [l for l in out.splitlines()
+                      if "FAIL" in l or "Error" in l]
+            print((chr(10).join(picked) if picked else out)[-2000:])
             return 1
         print("   합성 원문: 통과 (인용문 30개 · 표 · 낱말 횟수 · 개정일)")
         print()

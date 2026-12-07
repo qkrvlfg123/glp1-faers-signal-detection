@@ -2,6 +2,8 @@
 # 아래는 표 정리·그림·검산·출처 대조에만 필요하다.
 # numpy·scipy: src/validate_mh.py 의 몬테카를로 검산과 카이제곱 p 대조
 # pypdf: src/build_step1_source.py · src/verify_step1.py (논문 PDF 를 가진 경우만)
+#        tests/selftest_step1_mutations.py 는 합성 논문을 읽으므로 **항상** 필요하다.
+#        판을 고정한다 - 합성이 줄 단위 추출에 기댄다
 pandas==3.0.3
 numpy==2.5.0
 scipy==1.18.0

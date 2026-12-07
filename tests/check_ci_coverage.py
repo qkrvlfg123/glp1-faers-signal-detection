@@ -64,8 +64,42 @@ def check(name: str, cond: bool, detail: str = "") -> None:
             print(f"           {detail}")
 
 
+def ci_commands(text: str) -> str:
+    """CI 가 **실제로 돌리는 글만** 남긴다.
+
+    이름이 파일 어딘가에 있는지로 세면 **주석에 적힌 이름도 센다**. 주석은 돌지
+    않는다. 그렇게 한 번 뚫렸다 - `pypdf` 를 설치하는 단계에 이유를 적으면서
+    "verify_step1.py 가 import 에서 터진다" 고 썼더니, 그 검사가 CI 안에 있는
+    것으로 읽혔다. 낱말이 있는지로 보면 늘 이렇게 된다 (14번째다).
+
+    그래서 주석(`#` 뒤)을 지우고, `run:` 과 그 아래 이어지는 줄만 남긴다.
+    `name:` 줄은 사람이 읽는 이름이라 돌지 않으므로 함께 버린다.
+    """
+    out, in_run, run_indent = [], False, 0
+    for raw in text.splitlines():
+        # 줄 앞 주석만 지우면 **꼬리 주석이 남는다**. 처음에 그렇게 뚫렸다.
+        # YAML 평문에서도 셸에서도 " #" 뒤는 돌지 않으므로 함께 지운다
+        line = raw.split("#", 1)[0] if raw.lstrip().startswith("#") else raw
+        line = line.split(" #", 1)[0]
+        stripped = line.strip()
+        indent = len(line) - len(line.lstrip())
+        if in_run and stripped and indent <= run_indent:
+            in_run = False
+        if stripped.startswith("run:"):
+            out.append(stripped[4:])
+            in_run, run_indent = True, indent
+            continue
+        if in_run:
+            out.append(stripped)
+    return NL_JOIN.join(out)
+
+
+NL_JOIN = chr(10)
+
+
 def main() -> int:
-    ci = CI.read_text(encoding="utf-8")
+    # 이름이 파일에 있는지로 세면 주석까지 센다. 돌아가는 글만 본다
+    ci = ci_commands(CI.read_text(encoding="utf-8"))
     rm = (ROOT / "README.md").read_text(encoding="utf-8")
     # 자기 자신도 센다. 뺐더니 **자기가 CI 에서 빠지는 것을 못 잡는** 검사가 됐다
     scripts = sorted({p.name for pat in ("src/verify_*.py", "src/check_*.py",
