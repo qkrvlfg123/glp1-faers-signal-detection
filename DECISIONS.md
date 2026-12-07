@@ -1378,7 +1378,7 @@ field 비교 건수와 `docs/대조.md` 3.1절의 brand_name 상위 건수가 **
 **남은 공백 하나.** `verify_patched_game.py` 는 139MB 실행 파일 두 개를 받는다. 자체
 `--selftest` 가 있어 비교 논리를 스스로 시험하므로 따로 만들지 않았다.
 
-**CI 에서 한 번 깨졌다.** 2e2ccce 를 올리자 합성 논문 쪽이 터졌다. CI 는
+**CI 에서 한 번 깨졌다.** 8f36793 를 올리자 합성 논문 쪽이 터졌다. CI 는
 numpy·scipy·matplotlib 만 설치하고 **pypdf 가 없어서** `verify_step1.py` 가 import
 에서 멈췄다. 조용히 건너뛰게 만들지 않고 `pypdf==7.1.0` 을 CI 에 넣었다 — 건너뛴
 대조는 없는 것과 같다. 판을 고정한 이유는 합성 논문이 **줄 단위 추출**에 기대기
