@@ -113,6 +113,12 @@ jobs:
       - name: 결과 14개 대 바탕 그림
         run: python -I src/make_figure_outcomes.py
 
+      - name: 허가사항 대조의 역방향 시험 (합성 원문)
+        run: python -I tests/selftest_label_mutations.py
+
+      - name: STEP 1 표 대조의 역방향 시험 (합성 논문)
+        run: python -I tests/selftest_step1_mutations.py
+
       - name: 환경 간 대조의 역방향 시험 (허용 오차가 새지 않는지)
         run: python -I tests/selftest_portable_mutations.py
 
