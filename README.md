@@ -679,6 +679,9 @@ python -I src/build_prescribing_source.py      # 허가 범위 밖 처방 (절�
 python -I src/build_comparison_source.py       # 네 약물 비교 — 기전의 예측을 시험한다
 
 # 5) 게임 고치기 — 실행 파일과 파이썬 3.10 이 있을 때만 (저장소에 실행 파일은 없다)
+#    3.10 이 uv 설치본이면 py -3.10 이 듣지 않는다. 전체 태그로 부른다
+#    (py -V:Astral/CPython3.10.20). 그림 대조에 numpy·Pillow 가 필요하고,
+#    없으면 건너뛰지 않고 미달로 센다 (docs/게임내용.md 4.2절)
 py -3.10 src/patch_game.py          <원본 exe> <결과 exe>
 py -3.10 src/verify_patched_game.py <원본 exe> <결과 exe> --selftest
 ```

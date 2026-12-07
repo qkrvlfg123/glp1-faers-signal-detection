@@ -4,6 +4,10 @@
 # pypdf: src/build_step1_source.py · src/verify_step1.py (논문 PDF 를 가진 경우만)
 #        tests/selftest_step1_mutations.py 는 합성 논문을 읽으므로 **항상** 필요하다.
 #        판을 고정한다 - 합성이 줄 단위 추출에 기댄다
+# numpy·Pillow: src/verify_patched_game.py 의 그림 대조. 그 스크립트는 파이썬 3.10
+#               에서만 돌고, 아래 numpy 판은 3.10 에 들어가지 않는다. 그 환경은
+#               따로 만든다 (docs/게임내용.md 4.2절). 없으면 그 검사는 건너뛰지
+#               않고 미달로 세고 1 을 돌려준다
 pandas==3.0.3
 numpy==2.5.0
 scipy==1.18.0
