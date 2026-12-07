@@ -168,15 +168,15 @@ def c_claims_all_confirmed(tmp):
 def c_inside_range_called_absent(tmp):
     """'범위 안' 을 '일어나지 않는다' 로 바꿔 적은 꼴."""
     patch_text(tmp, DOC,
-               "**\"범위 안\" 은 \"탈모가 일어나지 않는다\" 가 아니다.** "
-               "바탕과 구별되지 않는다는 뜻이다.",
+               "**\"범위 안\" 은 \"탈모가 일어나지 않는다\" 가 아님.** "
+               "바탕과 구별되지 않는다는 뜻.",
                "범위 안인 약에서는 탈모가 일어나지 않는다.")
 
 
 def c_all_four_outside(tmp):
     """네 약 모두 바탕 밖이라고 적은 꼴."""
     patch_text(tmp, DOC,
-               "**탈모가 그 약의 음성 대조 전부보다 높은 것은 터제파타이드 하나뿐이다.**",
+               "**탈모가 그 약의 음성 대조 전부보다 높은 것은 터제파타이드 하나뿐.**",
                "**네 약 모두 바탕 밖으로 나왔다.**")
 
 
@@ -192,15 +192,15 @@ def c_baseline_medians_hidden(tmp):
 def c_brandname_trap_hidden(tmp):
     """병용약까지 센다는 함정을 문서에서 지운 꼴."""
     patch_text(tmp, DOC,
-               "**메트포르민은 세마글루타이드가 아니다.** 그 field 는 신고에 적힌 "
+               "**메트포르민은 세마글루타이드가 아님.** 그 field 는 신고에 적힌 "
                "**병용약까지** 센다.", "그 field 를 쓰지 않았다.")
 
 
 def c_signals_claimed_fixed(tmp):
     """1단계 값을 고쳤다고 적은 꼴. 고치지 않은 것이 요점이다."""
     patch_text(tmp, DOC,
-               "그리고 **1단계의 ROR 값을 고치지 않았다.** `results/signals.csv` 는 "
-               "그대로다. 고친 것은\n**읽는 법**이다.",
+               "그리고 **1단계의 ROR 값을 고치지 않음.** `results/signals.csv` 는 "
+               "그대로다. 고친 것은\n**읽는 법**.",
                "그리고 1단계의 ROR 값을 새로 계산해 바꿨다.")
 
 
@@ -274,7 +274,7 @@ def o_concentration_hidden(tmp):
 def o_blunt_tool_hidden(tmp):
     """자가 무뎌서 그렇다는 설명을 지우고 결과인 척한 꼴."""
     patch_text(tmp, DOC,
-               "그 약의 자가 가장 무디기 때문이다.**",
+               "그 약의 자가 가장 무디기 때문.**",
                "그 약에서 신호가 실제로 없기 때문이다.**")
 
 
@@ -329,7 +329,7 @@ def r_rebuttal_turns_defensive(tmp):
 
 def r_rebuttal_drops_residual(tmp):
     """'그래도 남는 것' 을 하나 지워 변호문으로 만든 꼴."""
-    patch_text(tmp, REB, "**그래도 남는 것.** 바탕 보정은 만능이 아니다.",
+    patch_text(tmp, REB, "**그래도 남는 것.** 바탕 보정은 만능이 아님.",
                "**정리.** 바탕 보정으로 해결된다.")
 
 
