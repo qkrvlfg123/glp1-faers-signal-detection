@@ -34,6 +34,9 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[1]
 COPY = ["src", "tests", "results", "data", "README.md",
         "SPEC.md", "SPEC_문항.md", "SPEC_민감도.md"]
+# 시각화 보고서 대조는 docs/*.md 와 figures/*.png 를 읽는다. 이것이 복사되지 않으면
+# 그 대조가 "파일 없음"으로 조용히 건너뛰어, 어긋나게 바꿔도 통과한 것처럼 보인다.
+COPY_GLOB = [("docs", "*.md"), ("figures", "*.png")]
 
 TEST_RUNNER = ("tests", "tests/test_disproportionality.py")
 RERUN_RUNNER = ("재실행", "src/check_rerun.py")
@@ -240,6 +243,22 @@ def m_portable_count(tmp):
     m_cache_total(tmp)
 
 
+def m_vizdoc_count(tmp):
+    """시각화 보고서의 이상반응군 수를 14 -> 15 로 바꾼다."""
+    patch_text(tmp, "docs/시각화보고서.md", "이상반응군 14개", "이상반응군 15개", all_=True)
+
+
+def m_vizdoc_controls(tmp):
+    """시각화 보고서의 음성 대조 수를 10 -> 12 로 바꾼다."""
+    patch_text(tmp, "docs/시각화보고서.md", "대조 10개", "대조 12개", all_=True)
+
+
+def m_vizdoc_figure_dropped(tmp):
+    """그림 한 장을 보고서에서 뺀다. 장수 대조가 잡아야 한다."""
+    patch_text(tmp, "docs/시각화보고서.md",
+               "![fig17](../figures/fig17_controls.png)", "", all_=True)
+
+
 CASES = [
     ("ROR 식에 1.01 배", m_ror_formula, TEST_RUNNER),
     ("PRR 식에 0.05 더함", m_prr_formula, TEST_RUNNER),
@@ -260,6 +279,9 @@ CASES = [
     ("캐시 파일 1개 삭제", m_cache_missing, TEST_RUNNER),
     ("README 의 ROR 값 변경", m_readme_ror, TEST_RUNNER),
     ("README 의 FAERS 갱신일 변경", m_readme_date, TEST_RUNNER),
+    ("시각화 보고서의 이상반응군 수 변경", m_vizdoc_count, TEST_RUNNER),
+    ("시각화 보고서의 음성 대조 수 변경", m_vizdoc_controls, TEST_RUNNER),
+    ("시각화 보고서에서 그림 한 장 삭제", m_vizdoc_figure_dropped, TEST_RUNNER),
     ("analyze.py 가 실행 시각을 결과에 넣음", m_rerun_nondeterministic, RERUN_RUNNER),
     ("캐시 응답 변경 (재실행 비교)", m_rerun_cache_change, RERUN_RUNNER),
     ("ROR 식 변경 (환경 간 대조)", m_portable_metric, PORTABLE_RUNNER),
@@ -298,6 +320,12 @@ def prepare(tmp: Path) -> None:
             shutil.copytree(src, tmp / name)
         elif src.exists():
             shutil.copy2(src, tmp / name)
+    for sub, pat in COPY_GLOB:
+        if not (ROOT / sub).is_dir():
+            continue
+        (tmp / sub).mkdir(exist_ok=True)
+        for f in sorted((ROOT / sub).glob(pat)):
+            shutil.copy2(f, tmp / sub / f.name)
     for junk in (tmp / "tests" / "__pycache__", tmp / "src" / "__pycache__"):
         shutil.rmtree(junk, ignore_errors=True)
 

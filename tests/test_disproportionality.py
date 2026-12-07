@@ -23,6 +23,7 @@ from __future__ import annotations
 import csv
 import functools
 import json
+import re
 import math
 import sys
 import traceback
@@ -356,6 +357,59 @@ def test_readme_quoted_rors():
                           ("liraglutide", "pancreatitis")]:
         shown = f"{float(cell(drug, outcome)['ror']):.2f}"
         assert shown in text, f"{drug}/{outcome} ROR {shown} 가 README 에 없다"
+
+
+# --------------------------------------------------------------------------- 9. 시각화 보고서 대조
+#
+# docs/시각화보고서.md 는 그림 18장의 설계 이유를 적은 문서다. 그림 설명은 수치를 사람이
+# 옮겨 적는 자리라 가장 쉽게 어긋난다. 여기서 결과 파일과 맞춘다.
+
+
+def vizdoc():
+    path = ROOT / "docs" / "시각화보고서.md"
+    return path.read_text(encoding="utf-8") if path.exists() else None
+
+
+def test_vizdoc_all_figures():
+    """그림 18장이 모두 이 문서에 들어 있는지. 빠뜨리면 설명 없는 그림이 생긴다."""
+    text = vizdoc()
+    if text is None:
+        return
+    pngs = sorted(p.name for p in (ROOT / "figures").glob("*.png"))
+    assert pngs, "figures/ 에 PNG 가 없다"
+    for name in pngs:
+        assert name in text, f"{name} 이 시각화보고서에 없다"
+    assert text.count("![") == len(pngs), (
+        f"보고서가 넣은 그림 {text.count(chr(33) + chr(91))}장이 figures/ 의 {len(pngs)}장과 다르다")
+
+
+def test_vizdoc_counts():
+    """보고서가 적은 개수(이상반응군·음성 대조·칸 수)가 결과 파일과 같은지."""
+    text = vizdoc()
+    if text is None:
+        return
+    sm = summary()
+    n_out = len(sm["by_outcome"])
+    n_drug = len(sm["by_drug"])
+    assert f"약물 {n_drug}종 × 이상반응군 {n_out}개" in text, "약물·이상반응군 수가 결과와 다르다"
+    assert f"{n_drug * n_out}칸" in text, "격자 칸 수가 약물 × 이상반응군과 다르다"
+    ctrl = json.loads((ROOT / "results" / "negative_controls.json").read_text(encoding="utf-8"))
+    n_base = {d: b["n"] for d, b in ctrl["baseline"].items()}
+    assert len(set(n_base.values())) == 1, f"약마다 바탕에 쓴 대조 수가 다르다: {n_base}"
+    assert f"대조 {list(n_base.values())[0]}개" in text, "바탕에 쓴 음성 대조 수가 결과와 다르다"
+
+
+def test_vizdoc_scripts_exist():
+    """다시 만드는 방법에 적은 스크립트가 실제로 있는지."""
+    text = vizdoc()
+    if text is None:
+        return
+    named = sorted(set(re.findall(r"src/(make_figure[\w]*\.py)", text)))
+    assert named, "보고서가 그림 스크립트를 하나도 적지 않았다"
+    for name in named:
+        assert (ROOT / "src" / name).exists(), f"보고서가 적은 {name} 가 없다"
+    on_disk = sorted(p.name for p in (ROOT / "src").glob("make_figure*.py"))
+    assert named == on_disk, f"보고서가 적은 스크립트 {named} 가 저장소의 {on_disk} 와 다르다"
 
 
 # --------------------------------------------------------------------------- 실행
