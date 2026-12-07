@@ -113,6 +113,12 @@ jobs:
       - name: 결과 14개 대 바탕 그림
         run: python -I src/make_figure_outcomes.py
 
+      - name: CI 적용 검사 (CI 밖인 검사가 거짓 통과하지 않는지)
+        run: python -I tests/check_ci_coverage.py
+
+      - name: CI 적용 검사의 역방향 시험
+        run: python tests/selftest_ci_coverage_mutations.py
+
       - name: 표 전수 검사 (뼈대)
         run: python -I tests/check_tables.py
 
