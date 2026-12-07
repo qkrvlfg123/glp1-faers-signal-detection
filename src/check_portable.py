@@ -148,6 +148,16 @@ def compare(base, new, path: str, key: str, rep: Report) -> None:
         return
 
     if isinstance(base, (int, float)) and isinstance(new, (int, float)):
+        # **판정은 형에 상관없이 그대로 같아야 한다.** 머리글이 "반드시 같아야 한다" 고
+        # 적었는데, 숫자일 때는 허용 오차를 받고 있었다. 지금 판정 키는 전부 bool·str
+        # 이라 새는 자리가 없지만, 나중에 숫자 판정이 생기면 조용히 새기 시작한다.
+        # 역방향 시험을 쓰다가 찾았다 (D57)
+        if key in VERDICT_KEYS:
+            if float(base) != float(new):
+                rep.bad_verdict.append(f"{path}: {base!r} -> {new!r}  (판정은 허용 오차가 없다)")
+            else:
+                rep.n_exact += 1
+            return
         if isinstance(base, int) and isinstance(new, int):
             if base != new:
                 rep.bad.append(f"{path}: {base} -> {new}")
