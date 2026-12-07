@@ -10,3 +10,6 @@ venv/
 # 임시 산출물
 *.tmp
 results/_scratch/
+
+# 보고서 PDF 의 중간 산출물
+docs/보고서.html
