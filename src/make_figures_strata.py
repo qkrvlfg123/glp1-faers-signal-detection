@@ -74,7 +74,7 @@ def fig8() -> None:
     ax.set_xscale("log")
     ax.set_xlabel("보고 비율의 비 (로그 축). 1 은 다른 약 신고와 같은 수준")
     ax.set_title("세마글루타이드 — 기간을 자를 때와 층으로 나눌 때\n"
-                 "음성 대조(교통사고·치아 파절)도 함께 움직이면 그 이동은 자료 구성 탓이다")
+                 "음성 대조(교통사고·치아 파절)도 함께 움직이면 그 이동은 자료 구성 탓")
     ax.grid(axis="x", alpha=0.5)
     ax.invert_yaxis()
     ax.legend(loc="lower right")
@@ -118,9 +118,9 @@ def fig9() -> None:
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
                bbox_to_anchor=(0.5, -0.02))
     fig.suptitle(
-        "음성 대조의 층별 교차비 — 층 합산값(파선)이 층 나누기 전 값(점선)과 어긋난다\n"
+        "음성 대조의 층별 교차비 — 층 합산값(파선)이 층 나누기 전 값(점선)과 어긋남\n"
         "세마글루타이드는 층마다 1 위인데 합산 전만 1 근처다(상쇄). "
-        "터제파타이드는 2016년 이전 신고 7건이 한 층을 들어올린다",
+        "터제파타이드는 2016년 이전 신고 7건이 한 층을 들어올림",
         fontsize=10)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(FIGS / "fig9_strata_or.png", bbox_inches="tight")

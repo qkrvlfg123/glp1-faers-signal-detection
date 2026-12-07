@@ -117,7 +117,7 @@ def main() -> int:
     # 대량 제출 표가 제목에 닿지 않도록 위를 비워 둔다
     peak = max(max(v for v in drugs[k]["received_by_month"].values()) for k in drugs)
     ax.set_ylim(0, peak * 1.26)
-    ax.set_title("게임을 만든 뒤 6개월, 자발신고는 어떻게 움직였나",
+    ax.set_title("게임을 만든 뒤 6개월 동안의 자발신고 추이",
                  fontsize=12.6, pad=16)
     ax.legend(frameon=False, fontsize=9, loc="upper left")
     ax.spines[["top", "right"]].set_visible(False)
@@ -125,8 +125,8 @@ def main() -> int:
 
     fig.text(0.012, -0.02,
              f"openFDA 추출일 {cov['api_last_updated']}. 그런데 신고가 실제로 있는 "
-             f"마지막 달은 {last[:4]}년 {int(last[4:])}월이다 — 오른쪽 회색 구간은 "
-             "신고가 없었던 것이 아니라 아직 들어오지 않은 것이다.",
+             f"마지막 달은 {last[:4]}년 {int(last[4:])}월 — 오른쪽 회색 구간은 "
+             "신고가 없었던 것이 아니라 아직 들어오지 않은 것.",
              fontsize=8.6, color="#b4361a", ha="left")
 
     fig.tight_layout()

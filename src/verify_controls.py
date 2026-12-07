@@ -251,7 +251,8 @@ def main() -> int:
           "구별하지 못한다" in s45 and "일어나지 않는다" in s45,
           "둔한 자와 없는 신호를 가르지 않았다")
     check("4.5 절이 자가 무뎌지는 쪽을 숨기지 않는다",
-          "무디기 때문이다" in s45, "방법의 한계가 없다")
+          # 종결이 "때문이다" 에서 "때문" 으로 바뀌어도 같은 말이므로 어미는 빼고 본다
+          "무디기 때문" in s45, "방법의 한계가 없다")
     check("그림 fig18 이 있다",
           (ROOT / "figures" / "fig18_outcomes_vs_baseline.png").exists(), "없다")
 
@@ -465,7 +466,8 @@ def main() -> int:
           all(v in it38 for v in need),
           str([v for v in need if v not in it38]))
     check("그 한계가 '범위 안' 을 신호 없음으로 읽지 말라고 적는다",
-          "구별하지 못한다는 뜻이다" in it38, "둔한 자와 없는 신호를 섞었다")
+          # 종결이 "뜻이다" 에서 "뜻" 으로 바뀌어도 같은 말이므로 어미는 빼고 본다
+          "구별하지 못한다는 뜻" in it38, "둔한 자와 없는 신호를 섞었다")
     check("README 가 새 스크립트를 적는다",
           "build_controls.py" in rm and "verify_controls.py" in rm)
     check("그림 fig17_controls.png 가 있다",

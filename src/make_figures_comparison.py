@@ -4,7 +4,7 @@
 
 산출 (figures/)
     fig11_alopecia_by_drug.png     네 약물의 탈모 ROR 과 감량 폭 — 기전의 예측과 맞는지
-    fig12_tirzepatide_vs_sema.png  17개 결과 전부에서 두 약을 견준다 (반대 방향 시험)
+    fig12_tirzepatide_vs_sema.png  17개 결과 전부에서 두 약을 비교 (반대 방향 시험)
 
 **fig11 이 보여야 하는 것.** 감량 폭이 큰 쪽부터 왼쪽에 놓고, 탈모 ROR 이 같은 방향으로
 내려가는지. 신뢰구간을 그려서 **어느 인접 쌍이 겹치는지**가 눈에 보이게 한다 — 순위가
@@ -94,7 +94,7 @@ def fig11(doc: dict) -> None:
         # 띠를 양 끝에서 들여 그린다. 점 바로 옆까지 칠하면 값·건수 글자가 묻힌다
         ax.fill_between([a + 0.22, b - 0.22], lo, hi, color=ORANGE, alpha=0.16, zorder=0)
         # ROR=1 점선 위에 걸리므로 흰 바탕을 깔아 읽히게 한다
-        ax.annotate("두 구간이 겹친다", ((a + b) / 2, (lo + hi) / 2),
+        ax.annotate("두 구간이 겹침", ((a + b) / 2, (lo + hi) / 2),
                     ha="center", va="center", fontsize=8.5, color=ORANGE, zorder=5,
                     bbox=dict(boxstyle="round,pad=0.25", facecolor="white",
                               edgecolor="none"))
@@ -102,7 +102,7 @@ def fig11(doc: dict) -> None:
     ax.set_xticks(list(range(len(order))))
     ax.set_xticklabels([ko[k] + NEWLINE + loss[k] for k in order], fontsize=9)
     ax.set_ylabel("탈모 보고 비교비 (ROR, 95% CI)")
-    ax.set_title("감량 폭이 큰 약에서 탈모가 더 자주 보고된다 — 기전이 예측한 순서",
+    ax.set_title("감량 폭이 큰 약에서 탈모 보고가 더 잦음 — 기전이 예측한 순서",
                  fontsize=11.5)
     ax.set_ylim(0.35, 2.15)
     ax.margins(x=0.20)
@@ -112,7 +112,7 @@ def fig11(doc: dict) -> None:
 
 
 def fig12(doc: dict, data: list[dict]) -> None:
-    """17개 결과 전부에서 두 약을 견준다. 신약 효과라면 전부 대각선 위에 있어야 한다."""
+    """17개 결과 전부에서 두 약을 비교. 신약 효과라면 전부 대각선 위에 있어야 한다."""
     ko = {o["group"]: o.get("label_ko", o["group"]) for o in C.ALL_OUTCOMES}
     pri: dict = {}
     for r in data:
@@ -142,7 +142,7 @@ def fig12(doc: dict, data: list[dict]) -> None:
                         xytext=(12, 4), fontsize=12, color=BLUE, weight="bold")
 
     n_above = sum(1 for _, s_, t_ in pts if t_ > s_)
-    ax.annotate("위쪽 = 터제파타이드가 더 높다", (lim[0] * 1.25, top * 2.0),
+    ax.annotate("위쪽 = 터제파타이드가 더 높음", (lim[0] * 1.25, top * 2.0),
                 fontsize=9.5, color=BLUE)
     ax.annotate(f"아래쪽 = 세마글루타이드가 더 높다 ({len(pts) - n_above}개)",
                 (lim[0] * 2.4, lim[0] * 1.15), fontsize=9.5, color=ORANGE)
@@ -153,7 +153,7 @@ def fig12(doc: dict, data: list[dict]) -> None:
     ax.set_ylim(lim)
     ax.set_xlabel("세마글루타이드 ROR")
     ax.set_ylabel("터제파타이드 ROR")
-    ax.set_title("'신약이라 보고가 몰렸다' 로는 설명되지 않는다" + NEWLINE
+    ax.set_title("'신약이라 보고가 몰렸다' 로는 설명되지 않음" + NEWLINE
                  + f"{len(pts)}개 결과 중 터제파타이드가 더 높은 것은 {n_above}개",
                  fontsize=11.5)
     fig.tight_layout()
@@ -174,7 +174,7 @@ def main() -> int:
     fig12(doc, data)
     print("## figures/")
     print("  fig11_alopecia_by_drug.png     네 약물의 탈모 ROR 과 감량 폭")
-    print("  fig12_tirzepatide_vs_sema.png  17개 결과 전부에서 두 약을 견준다")
+    print("  fig12_tirzepatide_vs_sema.png  17개 결과 전부에서 두 약을 비교")
     return 0
 
 

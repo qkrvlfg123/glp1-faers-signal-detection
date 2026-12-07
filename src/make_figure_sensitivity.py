@@ -6,7 +6,7 @@
 
 **이 그림이 보여야 하는 것.** "결론이 버텼다" 가 아니라 **무엇이 얼마나 움직였는지**다.
 그래서 안 움직인 것과 움직인 것을 한 축에 같이 놓고, **음성 대조가 선을 넘은 것**을
-눈에 띄게 둔다. 음성 대조가 넘었다는 것은 이 보정 자체의 한계다.
+눈에 띄게 둔다. 음성 대조가 넘었다는 것은 이 보정 자체의 한계.
 
 수치는 results/sensitivity_bulk.json 에서 읽는다. 손으로 옮기지 않는다.
 """
@@ -106,7 +106,7 @@ def main() -> int:
     axR.set_xlabel("탈모 ROR")
     axR.set_xlim(0.3, 2.3)
     axR.set_ylim(-0.6, len(keys) - 0.3)
-    axR.set_title("탈모 — 순위가 그대로다", fontsize=11)
+    axR.set_title("탈모 — 순위 그대로", fontsize=11)
     axR.legend(frameon=False, fontsize=9, loc="lower right")
     axR.spines[["top", "right", "left"]].set_visible(False)
     axR.tick_params(axis="y", length=0)
@@ -116,8 +116,8 @@ def main() -> int:
     fig.suptitle("사흘에 몰려 들어온 신고를 빼고 다시 계산했을 때", fontsize=13, y=1.02)
     fig.text(0.012, -0.045,
              f"7일을 모든 질의에서 똑같이 뺐다 (총 {rm:,}건). 그런데 세마글루타이드만 "
-             f"{(sema[1] - sema[2]) / sema[1] * 100:.1f}% 줄었다 — 덩어리가 그 약에 있었다는 뜻이다. "
-             "붉은 점은 음성 대조가 음성에서 벗어난 것으로, 이 보정 자체의 한계다.",
+             f"{(sema[1] - sema[2]) / sema[1] * 100:.1f}% 감소 — 덩어리가 그 약에 있었다는 뜻. "
+             "붉은 점은 음성 대조가 음성에서 벗어난 것으로, 이 보정 자체의 한계.",
              fontsize=8.7, color=RED, ha="left")
 
     fig.tight_layout()

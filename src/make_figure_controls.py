@@ -161,11 +161,11 @@ def main() -> int:
                    markersize=9, label="비만 적응증"),
     ], loc="upper right", fontsize=9.2, frameon=False)
 
-    cap = ("왼쪽 — 음성 대조는 1.0 에 모이지 않는다. 약마다 흩어진 높이가 다르므로, "
-           "대조 하나가 1.0 에서 떨어진 거리는 그 약의 신고 구성을 말한다. "
+    cap = ("왼쪽 — 음성 대조는 1.0 에 모이지 않음. 약마다 흩어진 높이가 다르므로, "
+           "대조 하나가 1.0 에서 떨어진 거리는 그 약의 신고 구성. "
            f"탈모는 {', '.join(ko[k] for k in keys if focus['rows'][k]['verdict'].startswith('범위 밖'))}"
-           " 에서만 그 범위를 벗어난다.    오른쪽 — 성분이 같아도 적응증이 다르면 "
-           "교통사고 ROR 이 갈린다. 성분으로만 세면 두 집단이 한 덩어리가 된다.")
+           " 에서만 그 범위를 벗어남.    오른쪽 — 성분이 같아도 적응증이 다르면 "
+           "교통사고 ROR 이 갈림. 성분으로만 세면 두 집단이 한 덩어리.")
     fig.text(0.012, -0.145, cap, fontsize=9.1, color=INK2, ha="left", va="top",
              wrap=True)
     fig.tight_layout()

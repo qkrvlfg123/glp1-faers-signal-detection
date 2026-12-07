@@ -111,22 +111,22 @@ def main() -> int:
                    linestyle="none", markersize=8,
                    label="벗어나지만 경계에서 20% 안쪽"),
         plt.Line2D([], [], marker="o", color=BLUE, markerfacecolor="white",
-                   linestyle="none", markersize=8, label="바탕 안 (가리지 못한다)"),
+                   linestyle="none", markersize=8, label="바탕 안 (가리지 못함)"),
         plt.Line2D([], [], marker="o", color=ORANGE, markerfacecolor="none",
                    linestyle="none", markersize=12,
-                   label="대조 하나를 빼면 판정이 뒤집힌다"),
+                   label="대조 하나를 빼면 판정이 뒤집힘"),
     ]
     fig.legend(handles=hd, loc="lower center", ncol=3, fontsize=9.4,
                frameon=False, bbox_to_anchor=(0.5, -0.085))
 
     moved = d.get("moved", [])
-    cap = ("띠는 약마다 높이도 너비도 다르다. 위장관 증상 넷은 네 약 모두에서 띠를 "
-           "벗어나므로 이 방법이 신호를 잡기는 한다. "
+    cap = ("띠는 약마다 높이도 너비도 다름. 위장관 증상 넷은 네 약 모두에서 띠를 "
+           "벗어나므로 이 방법이 신호를 잡는 것은 확인. "
            f"1단계 판정과 갈리는 칸은 {len(moved)}개이고 "
            f"**{'· '.join(sorted({m['drug_ko'] for m in moved}))}에 몰려 있다** — "
-           "그 약의 띠가 가장 넓기 때문이다. "
+           "그 약의 띠가 가장 넓기 때문. "
            "**띠 안에 들어온 것은 '일어나지 않는다' 가 아니라 '이 방법으로는 바탕과 "
-           "가리지 못한다' 는 뜻이다.**")
+           "가리지 못한다' 는 뜻.**")
     # wrap=True 는 그림 너비를 넘겨 잘린다. 직접 접는다
     fig.text(0.012, -0.115, textwrap.fill(cap, 118), fontsize=9.2, color=INK2,
              ha="left", va="top")

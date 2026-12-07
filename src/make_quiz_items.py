@@ -113,7 +113,7 @@ def rule_in_table(row: dict) -> tuple[bool, str, dict]:
     ev = {"in_table": row["in_table"]}
     why = (f"{row['label_ko']}{topic(row['label_ko'])} STEP 1 표 3 에 "
            + ("있다" if row["in_table"] else
-              "없다. 10% 이상 보고 항목도, 안전중점 항목도 아니다") + ".")
+              "없음. 10% 이상 보고 항목도, 안전중점 항목도 아님") + ".")
     return bool(row["in_table"]), why, ev
 
 
@@ -130,7 +130,7 @@ def rule_faers_signal_all(outcome: str, faers: dict) -> tuple[bool, str, dict]:
     ev = {"n_drugs": len(C.DRUGS), "n_signal": n_sig, "per_drug": per}
     names = [d["label_ko"] for d in C.DRUGS if per[d["key"]]["status"] == "signal"]
     why = (f"자발신고에서 신호가 선 약은 {len(C.DRUGS)}종 중 {n_sig}종"
-           + (f"({', '.join(names)})" if names else "") + "이다.")
+           + (f"({', '.join(names)})" if names else "") + ".")
     return n_sig == len(C.DRUGS), why, ev
 
 
@@ -210,8 +210,8 @@ def build() -> dict:
 
 def write_md(data: dict) -> None:
     L = ["# 퀴즈 문항표", "",
-         "`src/make_quiz_items.py` 가 만든 파일. 손으로 고치지 않는다.",
-         "정답은 `SPEC_문항.md` 4절의 판정 규칙을 데이터에 적용해 얻은 값이다.", "",
+         "`src/make_quiz_items.py` 가 만든 파일. 손으로 고치지 않음.",
+         "정답은 `SPEC_문항.md` 4절의 판정 규칙을 데이터에 적용해 얻은 값.", "",
          f"문항 {data['n_items']}개 — 정답 O {data['n_answer_o']}개, X {data['n_answer_x']}개.", ""]
     cite = data["generated_from"]["step1"]
     L += ["근거 두 가지.", "",
@@ -229,9 +229,9 @@ def write_md(data: dict) -> None:
               f"- 기획서 대응: {it['plan_ref']}",
               f"- 출처: `{it['source']}`", ""]
     L += ["## 읽을 때 주의", "",
-          "- 임상시험 수치는 참여자 기준 비율이다. 실사용·장기 복용에 그대로 옮길 수 없다.",
-          "- 자발신고 신호는 \"다른 약 신고보다 자주 올라온다\"까지다. 발생률도 인과도 아니다.",
-          "- 두 근거는 모집단이 달라 숫자를 섞어 쓰지 않는다.", ""]
+          "- 임상시험 수치는 참여자 기준 비율. 실사용·장기 복용에 그대로 옮길 수 없음.",
+          "- 자발신고 신호는 \"다른 약 신고보다 자주 올라온다\"까지. 발생률도 인과도 아님.",
+          "- 두 근거는 모집단이 달라 숫자를 섞어 쓰지 않음.", ""]
     OUT_MD.write_text("\n".join(L), encoding="utf-8", newline="\n")
 
 
