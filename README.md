@@ -1190,7 +1190,10 @@ STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행�
   - **Efficacy and Safety of Dulaglutide 3.0 mg and 4.5 mg Versus Dulaglutide 1.5 mg (AWARD-11).** Diabetes Care. 2021;44(3):765-773.
   - [doi:10.2337/dc20-1473](https://doi.org/10.2337/dc20-1473) · PMID 33397768 — 36주 −4.6 kg 대 −3.0 kg.
   - **비만 적응증이 없는 약**이고 체중은 당뇨 시험의 2차 결과다.
-- 박은자, 배정은, 전진아, 박실비아. **의약품 남용에 대한 국민의 인식과 정책과제: 다이어트약을 중심으로.** 한국보건사회연구원 연구보고서 2025-51. 2025년 12월. ISBN 979-11-7252-126-4. [doi:10.23060/kihasa.a.2025.51](https://doi.org/10.23060/kihasa.a.2025.51) — **표 5-7**이 발표 자료의 68.9% 의 출처다(경구용 식욕억제제 첫 복용 시 BMI, n=257). 27 미만 세 구간 합 (80+59+38)/257 = 68.9%, 최대 구간은 **23 미만 31.1%**. **위고비가 아니라 경구용 식욕억제제의 수**이고, 처방 기록이 아니라 자기기입 설문이다.
+- 박은자, 배정은, 전진아, 박실비아. **의약품 남용에 대한 국민의 인식과 정책과제: 다이어트약을 중심으로.** 한국보건사회연구원 연구보고서 2025-51. 2025년 12월. ISBN 979-11-7252-126-4.
+  - [doi:10.23060/kihasa.a.2025.51](https://doi.org/10.23060/kihasa.a.2025.51) — **표 5-7**이 발표 자료의 68.9% 의 출처다(경구용 식욕억제제 첫 복용 시 BMI, n=257).
+  - 27 미만 세 구간 합 (80+59+38)/257 = 68.9%, 최대 구간은 **23 미만 31.1%**.
+  - **위고비가 아니라 경구용 식욕억제제의 수**이고, 처방 기록이 아니라 자기기입 설문.
 - He L, Wang J, Ping F, Yang N, Huang J, Li Y, Xu L, Li W, Zhang H.
   - **Association of Glucagon-Like Peptide-1 Receptor Agonist Use With Risk of Gallbladder and Biliary Diseases: A Systematic Review and Meta-analysis of Randomized Clinical Trials.** JAMA Intern Med. 2022;182(5):513-519.
   - [doi:10.1001/jamainternmed.2022.0338](https://doi.org/10.1001/jamainternmed.2022.0338) · PMID 35344001 — 무작위 시험 76건·103,371명.
