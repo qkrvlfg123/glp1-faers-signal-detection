@@ -1174,21 +1174,54 @@ STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행�
 
 ## 참고문헌
 
-- Aronne LJ, Horn DB, le Roux CW, et al.; SURMOUNT-5 Trial Investigators. **Tirzepatide as Compared with Semaglutide for the Treatment of Obesity.** N Engl J Med. 2025;393(1):26-36. [doi:10.1056/NEJMoa2416394](https://doi.org/10.1056/NEJMoa2416394) · PMID 40353578 — 두 약의 **머리맞댄** 무작위 시험. 72주 체중 변화 −20.2% 대 −13.7%, 차이 −6.5%p. **공개표지**이고 **이긴 약의 제조사가 후원**했으며 고정 용량이 아니라 최대 내성 용량끼리의 비교다. N=751.
-- Jastreboff AM, Aronne LJ, Ahmad NN, et al.; SURMOUNT-1 Investigators. **Tirzepatide Once Weekly for the Treatment of Obesity.** N Engl J Med. 2022;387(3):205-216. [doi:10.1056/NEJMoa2206038](https://doi.org/10.1056/NEJMoa2206038) · PMID 35658024 — 15 mg 에서 72주 −20.9%. N=2539, 이중맹검.
-- Pi-Sunyer X, Astrup A, Fujioka K, et al. **A Randomized, Controlled Trial of 3.0 mg of Liraglutide in Weight Management (SCALE Obesity and Prediabetes).** N Engl J Med. 2015;373(1):11-22. [doi:10.1056/NEJMoa1411892](https://doi.org/10.1056/NEJMoa1411892) · PMID 26132939 — 56주 −8.4 kg 대 위약 −2.8 kg. **퍼센트는 인용하지 않는다** — 논문 쪽 −8.0%(LOCF)와 FDA 삭센다 허가사항 −7.4%(다중대입)가 다르고, 본문을 직접 확인하지 못했다.
-- Frias JP, Bonora E, Nevarez Ruiz L, et al. **Efficacy and Safety of Dulaglutide 3.0 mg and 4.5 mg Versus Dulaglutide 1.5 mg (AWARD-11).** Diabetes Care. 2021;44(3):765-773. [doi:10.2337/dc20-1473](https://doi.org/10.2337/dc20-1473) · PMID 33397768 — 36주 −4.6 kg 대 −3.0 kg. **비만 적응증이 없는 약**이고 체중은 당뇨 시험의 2차 결과다.
+- Aronne LJ, Horn DB, le Roux CW, et al.; SURMOUNT-5 Trial Investigators.
+  - **Tirzepatide as Compared with Semaglutide for the Treatment of Obesity.** N Engl J Med. 2025;393(1):26-36.
+  - [doi:10.1056/NEJMoa2416394](https://doi.org/10.1056/NEJMoa2416394) · PMID 40353578 — 두 약의 **머리맞댄** 무작위 시험.
+  - 72주 체중 변화 −20.2% 대 −13.7%, 차이 −6.5%p.
+  - **공개표지**이고 **이긴 약의 제조사가 후원**했으며 고정 용량이 아니라 최대 내성 용량끼리의 비교다. N=751.
+- Jastreboff AM, Aronne LJ, Ahmad NN, et al.; SURMOUNT-1 Investigators.
+  - **Tirzepatide Once Weekly for the Treatment of Obesity.** N Engl J Med. 2022;387(3):205-216.
+  - [doi:10.1056/NEJMoa2206038](https://doi.org/10.1056/NEJMoa2206038) · PMID 35658024 — 15 mg 에서 72주 −20.9%. N=2539, 이중맹검.
+- Pi-Sunyer X, Astrup A, Fujioka K, et al.
+  - **A Randomized, Controlled Trial of 3.0 mg of Liraglutide in Weight Management (SCALE Obesity and Prediabetes).** N Engl J Med. 2015;373(1):11-22.
+  - [doi:10.1056/NEJMoa1411892](https://doi.org/10.1056/NEJMoa1411892) · PMID 26132939 — 56주 −8.4 kg 대 위약 −2.8 kg.
+  - **퍼센트는 인용하지 않는다** — 논문 쪽 −8.0%(LOCF)와 FDA 삭센다 허가사항 −7.4%(다중대입)가 다르고, 본문을 직접 확인하지 못했다.
+- Frias JP, Bonora E, Nevarez Ruiz L, et al.
+  - **Efficacy and Safety of Dulaglutide 3.0 mg and 4.5 mg Versus Dulaglutide 1.5 mg (AWARD-11).** Diabetes Care. 2021;44(3):765-773.
+  - [doi:10.2337/dc20-1473](https://doi.org/10.2337/dc20-1473) · PMID 33397768 — 36주 −4.6 kg 대 −3.0 kg.
+  - **비만 적응증이 없는 약**이고 체중은 당뇨 시험의 2차 결과다.
 - 박은자, 배정은, 전진아, 박실비아. **의약품 남용에 대한 국민의 인식과 정책과제: 다이어트약을 중심으로.** 한국보건사회연구원 연구보고서 2025-51. 2025년 12월. ISBN 979-11-7252-126-4. [doi:10.23060/kihasa.a.2025.51](https://doi.org/10.23060/kihasa.a.2025.51) — **표 5-7**이 발표 자료의 68.9% 의 출처다(경구용 식욕억제제 첫 복용 시 BMI, n=257). 27 미만 세 구간 합 (80+59+38)/257 = 68.9%, 최대 구간은 **23 미만 31.1%**. **위고비가 아니라 경구용 식욕억제제의 수**이고, 처방 기록이 아니라 자기기입 설문이다.
-- He L, Wang J, Ping F, Yang N, Huang J, Li Y, Xu L, Li W, Zhang H. **Association of Glucagon-Like Peptide-1 Receptor Agonist Use With Risk of Gallbladder and Biliary Diseases: A Systematic Review and Meta-analysis of Randomized Clinical Trials.** JAMA Intern Med. 2022;182(5):513-519. [doi:10.1001/jamainternmed.2022.0338](https://doi.org/10.1001/jamainternmed.2022.0338) · PMID 35344001 — 무작위 시험 76건·103,371명. 담낭·담도 질환 RR 1.37, **체중 감량 목적 시험에서 2.29**. 담도 사건이 사전 정의된 안전성 결과가 아닌 시험이 많아 보고가 불완전할 수 있고, 감시 편향 가능성도 지적됐다.
-- **GLP-1 receptor agonists and gallbladder disease risk: insights into molecular mechanisms and clinical implications.** Ther Adv Endocrinol Metab. 2025;16:20420188251406456. [doi:10.1177/20420188251406456](https://doi.org/10.1177/20420188251406456) · PMID 41459016 — CCK 억제로 담낭 수축성이 떨어져 담즙이 정체된다. **콜레스테롤 과포화 경로는 논쟁 중**이라 이 저장소는 단정하지 않음.
-- **Clinical Consequences of Delayed Gastric Emptying With GLP-1 Receptor Agonists and Tirzepatide.** [PMC11651700](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11651700/) — 말초(위·소장 통과 지연)와 중추(구역 중추·고립핵) 두 갈래. 증상 중증도가 측정한 위 배출 지연과 잘 맞지 않음.
+- He L, Wang J, Ping F, Yang N, Huang J, Li Y, Xu L, Li W, Zhang H.
+  - **Association of Glucagon-Like Peptide-1 Receptor Agonist Use With Risk of Gallbladder and Biliary Diseases: A Systematic Review and Meta-analysis of Randomized Clinical Trials.** JAMA Intern Med. 2022;182(5):513-519.
+  - [doi:10.1001/jamainternmed.2022.0338](https://doi.org/10.1001/jamainternmed.2022.0338) · PMID 35344001 — 무작위 시험 76건·103,371명.
+  - 담낭·담도 질환 RR 1.37, **체중 감량 목적 시험에서 2.29**.
+  - 담도 사건이 사전 정의된 안전성 결과가 아닌 시험이 많아 보고가 불완전할 수 있고, 감시 편향 가능성도 지적됐다.
+- **GLP-1 receptor agonists and gallbladder disease risk: insights into molecular mechanisms and clinical implications.** Ther Adv Endocrinol Metab.
+  - 2025;16:20420188251406456.
+  - [doi:10.1177/20420188251406456](https://doi.org/10.1177/20420188251406456) · PMID 41459016 — CCK 억제로 담낭 수축성이 떨어져 담즙이 정체된다.
+  - **콜레스테롤 과포화 경로는 논쟁 중**이라 이 저장소는 단정하지 않음.
+- **Clinical Consequences of Delayed Gastric Emptying With GLP-1 Receptor Agonists and Tirzepatide.** [PMC11651700](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11651700/) — 말초(위·소장 통과 지연)와 중추(구역 중추·고립핵) 두 갈래.
+  - 증상 중증도가 측정한 위 배출 지연과 잘 맞지 않음.
 - **Glucagon-like peptide-1 receptor agonists in the perioperative period: Implications for the anaesthesiologist.** [PMC10842663](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10842663/) — 금식을 지켜도 위 잔류물이 남아 마취 시 폐로 넘어갈 수 있다.
-- Alsuwailem OA, Alanazi R, Almutairi HM, et al. **Hair Loss Associated With Glucagon-Like Peptide-1 (GLP-1) Receptor Agonist Use: A Systematic Review.** Cureus. 2025. [doi:10.7759/cureus.92454](https://doi.org/10.7759/cureus.92454) · [PMC12530271](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12530271/) — 연구 5편·2,905명. **휴지기 탈모**가 유력한 설명이고, 체중 감량 폭이 가장 큰 터제파타이드에서 가장 자주 보고됐다. 대개 가역적. TriNetX 분석은 세마글루타이드에서 위험 증가를 보지 못해 엇갈린다.
-- **GLP-1 Receptor Agonists and Alopecia: A Systematic Review and Meta-analysis of Incidence, Risk, Subtypes, and Mechanisms.** Skin Appendage Disord. [doi:10.1159/000553070](https://doi.org/10.1159/000553070) — 메타분석이 있다는 것까지만 확인했다. **본문을 받지 못해 수치를 인용하지 않음.**
-- **Semaglutide (Ozempic) Use in Denmark 2018 Through 2023 — User Trends and Off-Label Prescribing for Weight Loss.** Clin Epidemiol. 2024;16. [doi:10.2147/CLEP.S456170](https://doi.org/10.2147/CLEP.S456170) · PMID 38685990 — 2022년 신규 사용자의 **약 3분의 1에게 2형 당뇨병이 없었다**. 적응증 기준이고 BMI 기준이 아님.
-- Wilding JPH, Batterham RL, Davies M, et al. **Weight regain and cardiometabolic effects after withdrawal of semaglutide: The STEP 1 trial extension.** Diabetes Obes Metab. 2022;24(8):1553-1564. [doi:10.1111/dom.14725](https://doi.org/10.1111/dom.14725) · PMC9542252 — 약을 끊고 1년 뒤 감량분의 약 3분의 2가 되돌아왔다. 연장 분석은 전부 탐색적이라고 저자들이 밝힌다.
-- **Trajectory of weight regain after cessation of GLP-1 receptor agonists: a systematic review and nonlinear meta-regression.** eClinicalMedicine. 2026. [PIIS2589-5370(26)00043-X](https://www.thelancet.com/journals/eclinm/article/PIIS2589-5370(26)00043-X/fulltext) — 되돌아옴이 한 시험만의 일이 아니라는 쪽. 이 저장소는 초록 수준까지만 확인했고 수치를 인용하지 않음.
-- van Puijenbroek EP, et al. **A comparison of measures of disproportionality for signal detection in spontaneous reporting systems for adverse drug reactions.** Pharmacoepidemiol Drug Saf. 2002;11(1):3-10.
+- Alsuwailem OA, Alanazi R, Almutairi HM, et al.
+  - **Hair Loss Associated With Glucagon-Like Peptide-1 (GLP-1) Receptor Agonist Use: A Systematic Review.** Cureus. 2025.
+  - [doi:10.7759/cureus.92454](https://doi.org/10.7759/cureus.92454) · [PMC12530271](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12530271/) — 연구 5편·2,905명.
+  - **휴지기 탈모**가 유력한 설명이고, 체중 감량 폭이 가장 큰 터제파타이드에서 가장 자주 보고됐다. 대개 가역적.
+  - TriNetX 분석은 세마글루타이드에서 위험 증가를 보지 못해 엇갈린다.
+- **GLP-1 Receptor Agonists and Alopecia: A Systematic Review and Meta-analysis of Incidence, Risk, Subtypes, and Mechanisms.** Skin Appendage Disord.
+  - [doi:10.1159/000553070](https://doi.org/10.1159/000553070) — 메타분석이 있다는 것까지만 확인했다.
+  - **본문을 받지 못해 수치를 인용하지 않음.**
+- **Semaglutide (Ozempic) Use in Denmark 2018 Through 2023 — User Trends and Off-Label Prescribing for Weight Loss.** Clin Epidemiol. 2024;16.
+  - [doi:10.2147/CLEP.S456170](https://doi.org/10.2147/CLEP.S456170) · PMID 38685990 — 2022년 신규 사용자의 **약 3분의 1에게 2형 당뇨병이 없었다**. 적응증 기준이고 BMI 기준이 아님.
+- Wilding JPH, Batterham RL, Davies M, et al.
+  - **Weight regain and cardiometabolic effects after withdrawal of semaglutide: The STEP 1 trial extension.** Diabetes Obes Metab. 2022;24(8):1553-1564.
+  - [doi:10.1111/dom.14725](https://doi.org/10.1111/dom.14725) · PMC9542252 — 약을 끊고 1년 뒤 감량분의 약 3분의 2가 되돌아왔다.
+  - 연장 분석은 전부 탐색적이라고 저자들이 밝힌다.
+- **Trajectory of weight regain after cessation of GLP-1 receptor agonists: a systematic review and nonlinear meta-regression.** eClinicalMedicine. 2026.
+  - [PIIS2589-5370(26)00043-X](https://www.thelancet.com/journals/eclinm/article/PIIS2589-5370(26)00043-X/fulltext) — 되돌아옴이 한 시험만의 일이 아니라는 쪽.
+  - 이 저장소는 초록 수준까지만 확인했고 수치를 인용하지 않음.
+- van Puijenbroek EP, et al.
+  - **A comparison of measures of disproportionality for signal detection in spontaneous reporting systems for adverse drug reactions.** Pharmacoepidemiol Drug Saf. 2002;11(1):3-10.
 - Evans SJ, Waller PC, Davis S. **Use of proportional reporting ratios (PRRs) for signal generation from spontaneous adverse drug reaction reports.** Pharmacoepidemiol Drug Saf. 2001;10(6):483-6.
 - Bate A, et al. **A Bayesian neural network method for adverse drug reaction signal generation.** Eur J Clin Pharmacol. 1998;54(4):315-21.
 - Mantel N, Haenszel W. **Statistical aspects of the analysis of data from retrospective studies of disease.** J Natl Cancer Inst. 1959;22(4):719-48.
@@ -1199,7 +1232,8 @@ STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행�
 - openFDA. **Drug Adverse Event API reference.** https://open.fda.gov/apis/drug/event/
 불균형분석 자체의 편향. 6절 한계의 근거다.
 
-- Melamed OC, et al. **Semaglutide and Panic Attacks: Active-Comparator Disproportionality Analysis, Temporal Assessment of Notoriety Bias and Evidence Triangulation in Post-Marketing Pharmacovigilance.** Pharmacoepidemiol Drug Saf. 2026. doi:10.1002/pds.70517 (PMID 42946127) — 명성 편향의 시기 평가, 적응증 보정 전후 비교
+- Melamed OC, et al. **Semaglutide and Panic Attacks: Active-Comparator Disproportionality Analysis, Temporal Assessment of Notoriety Bias and Evidence Triangulation in Post-Marketing Pharmacovigilance.** Pharmacoepidemiol Drug Saf. 2026.
+  - doi:10.1002/pds.70517 (PMID 42946127) — 명성 편향의 시기 평가, 적응증 보정 전후 비교
 - **Duplicate-Report Clustering and Within-Class Safety Signals for GLP-1 Receptor Agonists: A FAERS Disproportionality Analysis, 2021-2024.** 2025. (PMID 43138018) — 중복 군집 처리가 신호의 신뢰도를 바꾼다
 - Comin C, et al. **A Method for the Minimization of Competition Bias in Signal Detection from Spontaneous Reporting Databases.** Drug Saf. 2016. (PMID 26715499) — 차폐 보정 방법
 - **Disproportionality analysis 의 편향 종설** (차폐·혼란변수·명성 편향·충돌 편향). Drug Saf. 2025. doi:10.1007/s40264-025-01644-4 — 불균형분석은 신호 탐지에서 보조적 역할
@@ -1207,19 +1241,28 @@ STEP 1 임상시험(68주, 무작위배정) 표 3 의 "전체 이상반응" 행�
 - **Semaglutide and Nonarteritic Anterior Ischemic Optic Neuropathy: Notoriety Bias or True Ocular Toxicity?** medRxiv 2026 (사전공개본) — 계열 수준 명성 파급
 
 - FDA. **Questions and Answers on FDA's Adverse Event Reporting System (FAERS).** https://www.fda.gov/drugs/surveillance/questions-and-answers-fdas-adverse-event-reporting-system-faers
-- FDA / DailyMed. **WEGOVY (semaglutide) injection and tablets — Structured Product Labeling.** 19판, 개정 06/2026 (발효 2026-06-18), setid `ee06186f-2aa3-4990-a760-757579d8f77b`. https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ee06186f-2aa3-4990-a760-757579d8f77b.xml — 게임 문항 판정의 미국 허가사항 출처 (2026년 12월 현재판)
+- FDA / DailyMed. **WEGOVY (semaglutide) injection and tablets — Structured Product Labeling.** 19판, 개정 06/2026 (발효 2026-06-18), setid `ee06186f-2aa3-4990-a760-757579d8f77b`.
+  - https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ee06186f-2aa3-4990-a760-757579d8f77b.xml — 게임 문항 판정의 미국 허가사항 출처 (2026년 12월 현재판)
 - FDA. **WEGOVY (semaglutide) injection and tablets, US Prescribing Information.** Revised 1/2026. Reference ID 5736871 — 2026-12-05 까지 쓴 판 (기록용, `prior_version`)
-- 식품의약품안전처 의약품안전나라. **위고비프리필드펜2.4(세마글루티드) 허가사항 — 효능효과·용법용량.** 노보노디스크제약(주), 품목기준코드 202301384, 허가일 2023-04-27. https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202301384 — 한국 허가사항 1차 출처 (조항 XML, sha256 기록)
+- 식품의약품안전처 의약품안전나라. **위고비프리필드펜2.4(세마글루티드) 허가사항 — 효능효과·용법용량.** 노보노디스크제약(주), 품목기준코드 202301384, 허가일 2023-04-27.
+  - https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202301384 — 한국 허가사항 1차 출처 (조항 XML, sha256 기록)
 
 게임이 "피해야 할 것" 으로 둔 네 가지(기름진 음식·술·담배·카페인)의 근거다. 발표 자료가 든
 블로그 글을 아래 자료로 바꿔 달았다. 방향이 게임의 전제와 맞지 않는 것도 그대로 둔다
 (`data/sources/avoidance_refs.json`, [D34](DECISIONS.md)).
 
-- Gorgojo-Martínez JJ, Mezquita-Raya P, Carretero-Gómez J, et al. **Clinical Recommendations to Manage Gastrointestinal Adverse Events in Patients Treated with GLP-1 Receptor Agonists: A Multidisciplinary Expert Consensus.** J Clin Med. 2023;12(1):145. doi:10.3390/jcm12010145 — 기름진 음식: **받친다** (전문가 합의)
-- **Nutritional priorities to support GLP-1 therapy for obesity: a joint Advisory from the American College of Lifestyle Medicine, the American Society for Nutrition, the Obesity Medicine Association, and The Obesity Society.** Am J Clin Nutr. 2025. PII S0002-9165(25)00240-0 — 기름진 음식: **받친다** (4개 학회 권고)
-- Paulo R, et al. **Dietary Strategies and Nutritional Management in Patients Receiving GLP-1 and Dual GIP/GLP-1 Receptor Agonists as Adjuncts to Lifestyle Interventions: A Systematic Review of Randomised Clinical Trials.** Diabetes Obes Metab. 2026. doi:10.1111/dom.70779 — 위 권고의 **한계**: 식사 조절 무작위 시험은 없다
-- Hendershot CS, Bremmer MP, Paladino MB, et al. **Once-Weekly Semaglutide in Adults With Alcohol Use Disorder: A Randomized Clinical Trial.** JAMA Psychiatry. 2025. doi:10.1001/jamapsychiatry.2024.4789 (PMID 39937469) — 술: **방향이 반대**
-- **Once-weekly semaglutide versus placebo in patients with alcohol use disorder and comorbid obesity (SEMALCO): a randomised, double-blind, placebo-controlled trial.** Lancet. 2026. PII S0140-6736(26)00305-3 — 술: **방향이 반대**
+- Gorgojo-Martínez JJ, Mezquita-Raya P, Carretero-Gómez J, et al.
+  - **Clinical Recommendations to Manage Gastrointestinal Adverse Events in Patients Treated with GLP-1 Receptor Agonists: A Multidisciplinary Expert Consensus.** J Clin Med. 2023;12(1):145.
+  - doi:10.3390/jcm12010145 — 기름진 음식: **받친다** (전문가 합의)
+- **Nutritional priorities to support GLP-1 therapy for obesity: a joint Advisory from the American College of Lifestyle Medicine, the American Society for Nutrition, the Obesity Medicine Association, and The Obesity Society.** Am J Clin Nutr. 2025.
+  - PII S0002-9165(25)00240-0 — 기름진 음식: **받친다** (4개 학회 권고)
+- Paulo R, et al. **Dietary Strategies and Nutritional Management in Patients Receiving GLP-1 and Dual GIP/GLP-1 Receptor Agonists as Adjuncts to Lifestyle Interventions: A Systematic Review of Randomised Clinical Trials.** Diabetes Obes Metab. 2026.
+  - doi:10.1111/dom.70779 — 위 권고의 **한계**: 식사 조절 무작위 시험은 없다
+- Hendershot CS, Bremmer MP, Paladino MB, et al.
+  - **Once-Weekly Semaglutide in Adults With Alcohol Use Disorder: A Randomized Clinical Trial.** JAMA Psychiatry. 2025.
+  - doi:10.1001/jamapsychiatry.2024.4789 (PMID 39937469) — 술: **방향이 반대**
+- **Once-weekly semaglutide versus placebo in patients with alcohol use disorder and comorbid obesity (SEMALCO): a randomised, double-blind, placebo-controlled trial.** Lancet. 2026.
+  - PII S0140-6736(26)00305-3 — 술: **방향이 반대**
 - **Oral Semaglutide for Alcohol Use Disorder: A Randomized Clinical Trial.** Am J Psychiatry. 2026. doi:10.1176/appi.ajp.20260003 — 술: **방향이 반대**
 - **Once-Weekly Semaglutide in Adults With Daily Cigarette Use: A Randomized Clinical Trial.** JAMA Netw Open. 2026. doi:10.1001/jamanetworkopen.2026.14898 — 담배: **받치지 못한다** (흡연량에 유의한 효과 없음)
 
