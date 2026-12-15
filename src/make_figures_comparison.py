@@ -52,7 +52,7 @@ def rows() -> list[dict]:
 
 
 def fig11(doc: dict) -> None:
-    """감량 폭 순서대로 놓고 탈모 ROR 을 신뢰구간과 함께. 겹치는 쌍이 보이게."""
+    """감량 폭 순서대로 놓고 탈모 ROR 을 신뢰구간과 함께 그린다. 겹치는 쌍이 드러나게 한다."""
     order = doc["prediction"]["expected_order"]
     ko = {d["key"]: d["label_ko"] for d in doc["drugs"]}
     # 눈금 글자에서만 하이픈으로 바꾼다. 출처 파일의 인용문은 원문 그대로 두어야 한다
@@ -142,7 +142,7 @@ def fig12(doc: dict, data: list[dict]) -> None:
                         xytext=(12, 4), fontsize=12, color=BLUE, weight="bold")
 
     n_above = sum(1 for _, s_, t_ in pts if t_ > s_)
-    ax.annotate("위쪽 = 터제파타이드가 더 높음", (lim[0] * 1.25, top * 2.0),
+    ax.annotate("위쪽 = 터제파타이드가 더 높다", (lim[0] * 1.25, top * 2.0),
                 fontsize=9.5, color=BLUE)
     ax.annotate(f"아래쪽 = 세마글루타이드가 더 높다 ({len(pts) - n_above}개)",
                 (lim[0] * 2.4, lim[0] * 1.15), fontsize=9.5, color=ORANGE)
@@ -153,7 +153,7 @@ def fig12(doc: dict, data: list[dict]) -> None:
     ax.set_ylim(lim)
     ax.set_xlabel("세마글루타이드 ROR")
     ax.set_ylabel("터제파타이드 ROR")
-    ax.set_title("'신약이라 보고가 몰렸다' 로는 설명되지 않음" + NEWLINE
+    ax.set_title("'신약이라 보고가 몰렸다' 로는 설명되지 않는다" + NEWLINE
                  + f"{len(pts)}개 결과 중 터제파타이드가 더 높은 것은 {n_above}개",
                  fontsize=11.5)
     fig.tight_layout()

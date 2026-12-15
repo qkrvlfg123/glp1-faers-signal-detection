@@ -80,7 +80,7 @@ def main() -> int:
     axL.set_xscale("log"); axL.set_yscale("log")
     axL.set_xlim(lo, hi); axL.set_ylim(lo, hi)
     axL.set_xlabel("빼기 전 ROR"); axL.set_ylabel("대량 제출을 뺀 뒤 ROR")
-    axL.set_title(f"결과 {len(rows)}개 — 대각선 위라면 커진 것", fontsize=11)
+    axL.set_title(f"결과 {len(rows)}개 · 대각선 위는 빼고 나서 ROR 이 커진 결과", fontsize=11)
     axL.spines[["top", "right"]].set_visible(False)
 
     # --- 오른쪽: 탈모 네 약물 ------------------------------------------------
@@ -116,8 +116,8 @@ def main() -> int:
     fig.suptitle("사흘에 몰려 들어온 신고를 빼고 다시 계산했을 때", fontsize=13, y=1.02)
     fig.text(0.012, -0.045,
              f"7일을 모든 질의에서 똑같이 뺐다 (총 {rm:,}건). 그런데 세마글루타이드만 "
-             f"{(sema[1] - sema[2]) / sema[1] * 100:.1f}% 감소 — 덩어리가 그 약에 있었다는 뜻. "
-             "붉은 점은 음성 대조가 음성에서 벗어난 것으로, 이 보정 자체의 한계.",
+             f"{(sema[1] - sema[2]) / sema[1] * 100:.1f}% 감소했고, 덩어리가 그 약에 있었다는 뜻이다. "
+             "붉은 점은 음성 대조가 음성에서 벗어난 자리로, 이 보정 자체의 한계다.",
              fontsize=8.7, color=RED, ha="left")
 
     fig.tight_layout()

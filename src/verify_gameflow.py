@@ -479,7 +479,7 @@ def check_prescribing(text: str) -> None:
           "최대 구간이 다르다")
     # 수는 맞지만 약이 다르다. 그 구별이 지워지면 68.9% 가 위고비의 수로 읽힌다.
     lim = items.get("kr_appetite_suppressant_bmi", {}).get("limits", "")
-    check("68.9% 의 한계가 '약이 다르다' 를 말한다",
+    check("68.9% 의 한계가 '약이 다르다' 를 짚는다",
           "약이 다르다" in lim and "식욕억제제" in lim, "그 말이 없다")
 
     # 2차 자료는 원자료로 대조할 수 없다. 그러면 보도된 수끼리의 산술이라도 맞는지 본다.

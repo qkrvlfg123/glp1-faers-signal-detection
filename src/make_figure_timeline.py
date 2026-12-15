@@ -126,7 +126,7 @@ def main() -> int:
     fig.text(0.012, -0.02,
              f"openFDA 추출일 {cov['api_last_updated']}. 그런데 신고가 실제로 있는 "
              f"마지막 달은 {last[:4]}년 {int(last[4:])}월 — 오른쪽 회색 구간은 "
-             "신고가 없었던 것이 아니라 아직 들어오지 않은 것.",
+             "신고가 없었던 구간이 아니라 아직 신고가 들어오지 않은 구간이다.",
              fontsize=8.6, color="#b4361a", ha="left")
 
     fig.tight_layout()
