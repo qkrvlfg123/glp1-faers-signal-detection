@@ -40,7 +40,7 @@ FIGS = ROOT / "figures"
 COUNTS = ROOT / "results" / "counts.json"
 
 # Malgun Gothic 에 U+2212(MINUS SIGN) 글리프가 없습니다. 글에는 ASCII 하이픈만 씁니다.
-KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "AppleGothic", "DejaVu Sans"]
+KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "Noto Sans CJK KR", "AppleGothic", "DejaVu Sans"]
 
 SURFACE = "#ffffff"
 INK = "#191919"
@@ -69,33 +69,33 @@ def setup() -> None:
 # (제목, 한 일, 걸린 것)  — 걸린 것이 없는 단계는 넣지 않습니다
 STEPS = [
     ("1. 게임 제작 (팀 과제)",
-     "파이게임으로 위고비 복약·오남용을 다루는 레이싱 게임이다.\n"
-     "O/X 6문항과 방해물 6종, 기획서가 든 수치 3개가 들어 있다.",
+     "파이게임으로 위고비 복약·오남용을 다루는 레이싱 게임입니다.\n"
+     "O/X 6문항과 방해물 6종, 기획서가 든 수치 3개가 들어 있습니다.",
      None),
     ("2. 게임이 한 말을 출처와 대조",
      "실행 파일을 바이트로 읽어 문항·방해물·분기를 꺼내고,\n"
-     "허가사항(한국·미국)과 STEP 1 원문에 하나씩 대조했다.",
-     "퀴즈 2번이 틀렸다. 허가사항과 반대다."),
+     "허가사항(한국·미국)과 STEP 1 원문에 하나씩 대조했습니다.",
+     "퀴즈 2번이 틀렸습니다. 허가사항과 반대입니다."),
     ("3. FAERS 로 직접 집계",
      "openFDA 자발적 보고에서 네 약물 x 17개 결과의\n"
-     "ROR·PRR·IC 를 계산했고, 음성 대조와 시기 층화도 했다.",
-     "방해물 4종의 근거가 블로그였다. 문헌으로 바꾸니\n"
-     "술은 반대 방향이고, 담배·카페인은 받칠 근거가 없다."),
+     "ROR·PRR·IC 를 계산했고, 음성 대조와 시기 층화도 했습니다.",
+     "방해물 4종의 근거가 블로그였습니다. 문헌으로 바꾸니\n"
+     "술은 반대 방향이고, 담배·카페인은 받칠 근거가 없습니다."),
     ("4. 수치의 출처를 끝까지 추적",
      "인용문을 원문과 글자 단위로 대조. 한국 라벨은\n"
-     "식약처 XML 을 1차 출처로 삼고 해시를 남겼다.",
-     "내 '인용문' 3개가 사실은 요약이었다.\n"
+     "식약처 XML 을 1차 출처로 삼고 해시를 남겼습니다.",
+     "내 '인용문' 3개가 사실은 요약이었습니다.\n"
      "STEP 1 비율의 분모가 완주자였다 (86.4 -> 80.2)."),
     ("5. 부작용에 기전을 연결",
      "파생 사슬 6개에 왜 그렇게 되는지와 그 근거를 달고,\n"
-     "미확정 경로는 미확정이라고 적었다.",
-     "탈모 판정을 뒤집었다. 내가 '받치지 못한다' 고\n"
-     "적었는데 허가사항에는 기재돼 있었다."),
+     "미확정 경로는 미확정이라고 적었습니다.",
+     "탈모 판정을 뒤집었습니다. 내가 '받치지 못한다' 고\n"
+     "적었는데 허가사항에는 기재돼 있었습니다."),
     ("6. 비교군으로 그 기전을 시험",
      "같은 계열 네 약물을 나란히 놓고, 감량 폭 순서와\n"
-     "탈모 보고 순서가 맞는지 확인하고 반대 방향도 시험했다.",
-     "순서가 맞았다. 그리고 '신약이라 보고가 몰렸다' 는\n"
-     "17개 중 16개가 반대로 가서 쓸 수 없다."),
+     "탈모 보고 순서가 맞는지 확인하고 반대 방향도 시험했습니다.",
+     "순서가 맞았습니다. 그리고 '신약이라 보고가 몰렸다' 는\n"
+     "17개 중 16개가 반대로 가서 쓸 수 없습니다."),
 ]
 
 
@@ -144,7 +144,7 @@ def fig13() -> None:
             ax.plot([x_step, x_find + w_find], [yd, yd], color=LINE,
                     linewidth=0.9, linestyle=(0, (5, 4)), zorder=4)
             ax.text(x_find + w_find, yd,
-                    "여기까지가 팀 과제이고, 아래부터는 혼자 했다",
+                    "여기까지가 팀 과제이고, 아래부터는 혼자 했습니다",
                     fontsize=9.2, color=INK2, ha="right", va="center", zorder=5,
                     bbox=dict(boxstyle="square,pad=0.26", facecolor=SURFACE,
                               edgecolor="none"))
@@ -153,7 +153,7 @@ def fig13() -> None:
             "WE GO RUSH — 파이게임 과제에서 여기까지",
             fontsize=13.5, color=INK, va="center", weight="bold")
     ax.text(x_step, top_y + 1.04,
-            "단계마다 질문이 바뀌었고, 그때마다 내가 틀린 것이 하나씩 걸렸다.",
+            "단계마다 질문이 바뀌었고, 그때마다 내가 틀린 것이 하나씩 걸렸습니다.",
             fontsize=9.6, color=INK2, va="center")
 
     ax.set_xlim(0, 13.0)
@@ -198,7 +198,7 @@ def fig14(counts: dict) -> None:
     ax.set_xticks([0, 50000, 100000, 150000, 200000, 250000])
     ax.set_xticklabels([f"{v:,}" for v in (0, 50000, 100000, 150000, 200000, 250000)])
     ax.legend(loc="lower right", frameon=False, fontsize=9)
-    ax.set_title("게임의 주제는 위고비지만, 지금 보고가 가장 많은 약은 터제파타이드다",
+    ax.set_title("게임의 주제는 위고비지만, 지금 보고가 가장 많은 약은 터제파타이드입니다",
                  fontsize=12)
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="y", length=0)
@@ -206,8 +206,8 @@ def fig14(counts: dict) -> None:
 
     # 축 이름 아래에 둡니다. 같은 높이에 두면 'FAERS 보고 수' 와 겹칩니다
     fig.text(0.012, -0.03,
-             "보고 수는 사용량이 아니다. 출시 시기, 제조사의 보고 관행, 관심도가 섞여 있다. "
-             "이 그림은 어느 약이 더 위험한지를 말하지 않는다.",
+             "보고 수는 사용량이 아닙니다. 출시 시기, 제조사의 보고 관행, 관심도가 섞여 있습니다. "
+             "이 그림은 어느 약이 더 위험한지를 말하지 않습니다.",
              fontsize=8.8, color=ORANGE, ha="left")
 
     fig.tight_layout()
@@ -217,7 +217,7 @@ def fig14(counts: dict) -> None:
 
 def main() -> int:
     if not COUNTS.exists():
-        print(f"[실패] {COUNTS} 가 없다. 먼저 src/analyze.py 를 돌려야 한다.")
+        print(f"[실패] {COUNTS} 가 없습니다. 먼저 src/analyze.py 를 돌려야 합니다.")
         return 1
     setup()
     FIGS.mkdir(parents=True, exist_ok=True)

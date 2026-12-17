@@ -31,14 +31,14 @@ import matplotlib.pyplot as plt                          # noqa: E402
 
 SRC = ROOT / "results" / "sensitivity_bulk.json"
 FIGS = ROOT / "figures"
-KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "DejaVu Sans"]
+KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "Noto Sans CJK KR", "DejaVu Sans"]
 INK, INK2 = "#191919", "#666666"
 BLUE, ORANGE, RED = "#2f6fb3", "#e06c2a", "#b4361a"
 
 
 def main() -> int:
     if not SRC.exists():
-        print(f"[실패] {SRC} 가 없다. 먼저 src/sensitivity_bulk.py 를 돌려야 한다.")
+        print(f"[실패] {SRC} 가 없습니다. 먼저 src/sensitivity_bulk.py 를 돌려야 합니다.")
         return 1
     d = json.loads(SRC.read_text(encoding="utf-8"))
     rows = [r for r in d["rows"] if r["ror_before"] and r["ror"]]
@@ -115,8 +115,8 @@ def main() -> int:
     sema = next(t for t in d["drug_totals"] if t[0] == "semaglutide")
     fig.suptitle("사흘에 몰려 들어온 신고를 빼고 다시 계산했을 때", fontsize=13, y=1.02)
     fig.text(0.012, -0.045,
-             f"7일을 모든 질의에서 똑같이 뺐다 (총 {rm:,}건). 그런데 세마글루타이드만 "
-             f"{(sema[1] - sema[2]) / sema[1] * 100:.1f}% 감소했고, 덩어리가 그 약에 있었다는 뜻이다. "
+             f"7일을 모든 질의에서 똑같이 뺐습니다 (총 {rm:,}건). 그런데 세마글루타이드만 "
+             f"{(sema[1] - sema[2]) / sema[1] * 100:.1f}% 감소했고, 덩어리가 그 약에 있었다는 뜻입니다. "
              "붉은 점은 음성 대조가 음성에서 벗어난 자리로, 이 보정 자체의 한계다.",
              fontsize=8.7, color=RED, ha="left")
 

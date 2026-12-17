@@ -60,7 +60,7 @@ def s_rule_changed_after(tmp):
 
 def s_rule_not_in_spec(tmp):
     """SPEC 에서 기준을 지운 꼴. 그러면 '먼저 정했다' 는 말을 받칠 것이 없다."""
-    patch_text(tmp, SPEC, "**10% 이상**을 차지하는 **날**을 뺀다",
+    patch_text(tmp, SPEC, "**10% 이상**을 차지하는 **날**을 뺍니다",
                "눈에 띄는 날을 뺀다")
 
 

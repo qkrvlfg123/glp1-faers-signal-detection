@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIGS = ROOT / "figures"
 
 # Malgun Gothic 에 U+2212(MINUS SIGN) 글리프가 없습니다. 글에는 ASCII 하이픈만 씁니다.
-KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "AppleGothic", "DejaVu Sans"]
+KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "Noto Sans CJK KR", "AppleGothic", "DejaVu Sans"]
 
 SURFACE = "#ffffff"
 INK = "#191919"
@@ -132,7 +132,7 @@ def draw_node(ax, n):
 
 
 def arrow(ax, pts, label=None, seg=0, off=(0.0, 0.0), head=True):
-    """꺾은 선을 그린다. 라벨은 seg 번째 토막의 가운데에 off 만큼 옮겨 적는다."""
+    """꺾은 선을 그립니다. 라벨은 seg 번째 토막의 가운데에 off 만큼 옮겨 적습니다."""
     ax.plot([p[0] for p in pts], [p[1] for p in pts],
             color=LINE, linewidth=1.15, solid_joinstyle="miter", zorder=1)
     if head:
@@ -147,7 +147,7 @@ def arrow(ax, pts, label=None, seg=0, off=(0.0, 0.0), head=True):
 
 
 def edge(ax, src, dst, pts, label=None, **kw):
-    """뜻이 있는 간선 하나를 그리고 동시에 기록한다. 꾸밈용 선은 arrow 로 그린다."""
+    """뜻이 있는 간선 하나를 그리고 동시에 기록합니다. 꾸밈용 선은 arrow 로 그립니다."""
     EDGES.append({"from": src, "to": dst, "label": label})
     arrow(ax, pts, label=label, **kw)
 
@@ -261,7 +261,7 @@ def main() -> int:
     out = FIGS / "fig10_game_flow.png"
     fig.savefig(out)
     plt.close(fig)
-    print(f"썼다: {out.relative_to(ROOT)}")
+    print(f"썼습니다: {out.relative_to(ROOT)}")
     return 0
 
 

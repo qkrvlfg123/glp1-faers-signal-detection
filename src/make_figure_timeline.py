@@ -8,7 +8,7 @@
 어디인지가 먼저 보여야 합니다. 그래서 세 가지를 선 위에 얹습니다.
 
 1. 자료가 끊기는 달 뒤쪽을 통째로 회색으로 덮습니다. 0 으로 내려가는 선을 그리지 않습니다 -
-   0 은 "신고가 없었다" 가 아니라 "아직 적재되지 않았다" 이기 때문입니다.
+   0 은 "신고가 없었습니다" 가 아니라 "아직 적재되지 않았습니다" 이기 때문입니다.
 2. 대량 제출로 걸린 달에 표를 답니다.
 3. 게임을 만든 달을 세로로 긋습니다.
 
@@ -36,7 +36,7 @@ import matplotlib.pyplot as plt                  # noqa: E402
 FIGS = ROOT / "figures"
 SRC = ROOT / "results" / "timeline.json"
 
-KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "DejaVu Sans"]
+KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "Noto Sans CJK KR", "DejaVu Sans"]
 INK, INK2, GREY = "#191919", "#666666", "#b0b0b0"
 COLOR = {"tirzepatide": "#2f6fb3", "semaglutide": "#e06c2a",
          "dulaglutide": "#6a8fa8", "liraglutide": "#a0a0a0"}
@@ -46,7 +46,7 @@ NAME = {"tirzepatide": "터제파타이드 (마운자로)", "semaglutide": "세�
 
 def main() -> int:
     if not SRC.exists():
-        print(f"[실패] {SRC} 가 없다. 먼저 src/fetch_timeline.py 를 돌려야 한다.")
+        print(f"[실패] {SRC} 가 없습니다. 먼저 src/fetch_timeline.py 를 돌려야 합니다.")
         return 1
     d = json.loads(SRC.read_text(encoding="utf-8"))
     cov, drugs = d["coverage"], d["drugs"]
@@ -126,7 +126,7 @@ def main() -> int:
     fig.text(0.012, -0.02,
              f"openFDA 추출일 {cov['api_last_updated']}. 그런데 신고가 실제로 있는 "
              f"마지막 달은 {last[:4]}년 {int(last[4:])}월 — 오른쪽 회색 구간은 "
-             "신고가 없었던 구간이 아니라 아직 신고가 들어오지 않은 구간이다.",
+             "신고가 없었던 구간이 아니라 아직 신고가 들어오지 않은 구간입니다.",
              fontsize=8.6, color="#b4361a", ha="left")
 
     fig.tight_layout()

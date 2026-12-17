@@ -75,7 +75,7 @@ def c_readme_hides_outside_ci(tmp):
 
 def c_readme_hides_exit_code(tmp):
     """종료코드로 가른다는 설명을 지운 꼴."""
-    patch_text(tmp, RM, "종료코드 **2**(`원본 없음`)를 돌려준다",
+    patch_text(tmp, RM, "종료코드 **2**(`원본 없음`)를 돌려줍니다",
                "그 자리를 건너뛴다")
 
 

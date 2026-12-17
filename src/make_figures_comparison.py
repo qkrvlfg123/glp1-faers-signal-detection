@@ -52,7 +52,7 @@ def rows() -> list[dict]:
 
 
 def fig11(doc: dict) -> None:
-    """감량 폭 순서대로 놓고 탈모 ROR 을 신뢰구간과 함께 그린다. 겹치는 쌍이 드러나게 한다."""
+    """감량 폭 순서대로 놓고 탈모 ROR 을 신뢰구간과 함께 그립니다. 겹치는 쌍이 드러나게 합니다."""
     order = doc["prediction"]["expected_order"]
     ko = {d["key"]: d["label_ko"] for d in doc["drugs"]}
     # 눈금 글자에서만 하이픈으로 바꿉니다. 출처 파일의 인용문은 원문 그대로 두어야 합니다
@@ -112,7 +112,7 @@ def fig11(doc: dict) -> None:
 
 
 def fig12(doc: dict, data: list[dict]) -> None:
-    """17개 결과 전부에서 두 약을 비교. 신약 효과라면 전부 대각선 위에 있어야 한다."""
+    """17개 결과 전부에서 두 약을 비교. 신약 효과라면 전부 대각선 위에 있어야 합니다."""
     ko = {o["group"]: o.get("label_ko", o["group"]) for o in C.ALL_OUTCOMES}
     pri: dict = {}
     for r in data:
@@ -123,7 +123,7 @@ def fig12(doc: dict, data: list[dict]) -> None:
 
     fig, ax = plt.subplots(figsize=(7.4, 6.6))
     top = max(max(s_, t_) for _, s_, t_ in pts)
-    lim = [0.18, top * 3.2]          # 오른쪽 위에 이름이 들어갈 자리를 둔다
+    lim = [0.18, top * 3.2]          # 오른쪽 위에 이름이 들어갈 자리를 둡니다
     ax.plot(lim, lim, color=GREY_MARK, lw=1.1, ls="--", zorder=1)
     ax.annotate("두 약이 같은 자리", (top * 0.55, top * 0.55),
                 textcoords="offset points", xytext=(10, -18), ha="left",
@@ -142,9 +142,9 @@ def fig12(doc: dict, data: list[dict]) -> None:
                         xytext=(12, 4), fontsize=12, color=BLUE, weight="bold")
 
     n_above = sum(1 for _, s_, t_ in pts if t_ > s_)
-    ax.annotate("위쪽 = 터제파타이드가 더 높다", (lim[0] * 1.25, top * 2.0),
+    ax.annotate("위쪽 = 터제파타이드가 더 높습니다", (lim[0] * 1.25, top * 2.0),
                 fontsize=9.5, color=BLUE)
-    ax.annotate(f"아래쪽 = 세마글루타이드가 더 높다 ({len(pts) - n_above}개)",
+    ax.annotate(f"아래쪽 = 세마글루타이드가 더 높습니다 ({len(pts) - n_above}개)",
                 (lim[0] * 2.4, lim[0] * 1.15), fontsize=9.5, color=ORANGE)
 
     ax.set_xscale("log")
@@ -153,7 +153,7 @@ def fig12(doc: dict, data: list[dict]) -> None:
     ax.set_ylim(lim)
     ax.set_xlabel("세마글루타이드 ROR")
     ax.set_ylabel("터제파타이드 ROR")
-    ax.set_title("'신약이라 보고가 몰렸다' 로는 설명되지 않는다" + NEWLINE
+    ax.set_title("'신약이라 보고가 몰렸다' 로는 설명되지 않습니다" + NEWLINE
                  + f"{len(pts)}개 결과 중 터제파타이드가 더 높은 것은 {n_above}개",
                  fontsize=11.5)
     fig.tight_layout()
@@ -163,8 +163,8 @@ def fig12(doc: dict, data: list[dict]) -> None:
 
 def main() -> int:
     if not COMPARISON.exists():
-        print(f"[실패] {COMPARISON} 가 없다. "
-              "먼저 src/build_comparison_source.py 를 돌려야 한다.")
+        print(f"[실패] {COMPARISON} 가 없습니다. "
+              "먼저 src/build_comparison_source.py 를 돌려야 합니다.")
         return 1
     setup_style()
     doc = json.loads(COMPARISON.read_text(encoding="utf-8"))

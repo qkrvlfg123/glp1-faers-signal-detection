@@ -140,12 +140,12 @@ def t_followup_erased(tmp):
 
 def t_usage_claim(tmp):
     """보고 수를 사용량으로 적은 꼴."""
-    patch_text(tmp, DOC, "**보고 수는 사용량이 아니다.**", "**보고 수가 곧 사용량이다.**")
+    patch_text(tmp, DOC, "**보고 수는 사용량이 아닙니다.**", "**보고 수가 곧 사용량이다.**")
 
 
 def t_cause_asserted(tmp):
     """대량 제출의 원인을 단정한 꼴. 자료에 없는 말이다."""
-    patch_text(tmp, DOC, "**원인은 확정하지 않는다.**", "**원인은 집단소송 광고다.**")
+    patch_text(tmp, DOC, "**원인은 확정하지 않습니다.**", "**원인은 집단소송 광고다.**")
 
 
 def t_bulk_row_dropped(tmp):

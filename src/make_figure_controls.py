@@ -34,7 +34,7 @@ import config as C                                       # noqa: E402
 
 SRC = ROOT / "results" / "negative_controls.json"
 FIGS = ROOT / "figures"
-KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "DejaVu Sans"]
+KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "Noto Sans CJK KR", "DejaVu Sans"]
 INK, INK2 = "#191919", "#666666"
 BLUE, ORANGE, RED = "#2f6fb3", "#e06c2a", "#b4361a"
 GREY = "#9a9a9a"
@@ -42,7 +42,7 @@ GREY = "#9a9a9a"
 
 def main() -> int:
     if not SRC.exists():
-        print(f"[실패] {SRC} 가 없다. 먼저 src/build_controls.py 를 돌려야 한다.")
+        print(f"[실패] {SRC} 가 없습니다. 먼저 src/build_controls.py 를 돌려야 합니다.")
         return 1
     d = json.loads(SRC.read_text(encoding="utf-8"))
     keys = [x["key"] for x in C.DRUGS]
@@ -161,11 +161,11 @@ def main() -> int:
                    markersize=9, label="비만 적응증"),
     ], loc="upper right", fontsize=9.2, frameon=False)
 
-    cap = ("왼쪽 — 음성 대조는 1.0 에 모이지 않는다. 약마다 흩어진 높이가 다르므로, "
-           "대조 하나가 1.0 에서 떨어진 거리는 그 약의 신고 구성을 가리킨다. "
+    cap = ("왼쪽 — 음성 대조는 1.0 에 모이지 않습니다. 약마다 흩어진 높이가 다르므로, "
+           "대조 하나가 1.0 에서 떨어진 거리는 그 약의 신고 구성을 가리킵니다. "
            f"탈모는 {', '.join(ko[k] for k in keys if focus['rows'][k]['verdict'].startswith('범위 밖'))}"
-           " 에서만 그 범위를 벗어난다.    오른쪽 — 성분이 같아도 적응증이 다르면 "
-           "교통사고 ROR 이 갈린다. 성분으로만 세면 두 집단이 한 덩어리로 묶인다.")
+           " 에서만 그 범위를 벗어납니다.    오른쪽 — 성분이 같아도 적응증이 다르면 "
+           "교통사고 ROR 이 갈립니다. 성분으로만 세면 두 집단이 한 덩어리로 묶입니다.")
     fig.text(0.012, -0.145, cap, fontsize=9.1, color=INK2, ha="left", va="top",
              wrap=True)
     fig.tight_layout()

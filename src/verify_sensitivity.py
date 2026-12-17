@@ -48,7 +48,7 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 def main() -> int:
     for p in (SENS, TIMELINE, SIGNALS):
         if not p.exists():
-            print(f"[실패] {p} 가 없다.")
+            print(f"[실패] {p} 가 없습니다.")
             return 1
     s = json.loads(SENS.read_text(encoding="utf-8"))
     tl = json.loads(TIMELINE.read_text(encoding="utf-8"))

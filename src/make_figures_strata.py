@@ -46,7 +46,7 @@ def f(x):
 
 
 def fig8() -> None:
-    """항목마다 세 값을 나란히 놓아 음성 대조가 어디로 움직였는지 보인다."""
+    """항목마다 세 값을 나란히 놓아 음성 대조가 어디로 움직였는지 보입니다."""
     data = [r for r in rows() if r["drug"] == "semaglutide"]
     data.sort(key=lambda r: -(f(r["ror_primary"]) or 0))
     labels, prim, rec, mh = [], [], [], []
@@ -86,7 +86,7 @@ def fig8() -> None:
 
 
 def fig9() -> None:
-    """음성 대조의 층별 교차비를 그린다. 층 나누기 전 값과 층 합산값의 차이가 생긴 자리다."""
+    """음성 대조의 층별 교차비를 그립니다. 층 나누기 전 값과 층 합산값의 차이가 생긴 자리입니다."""
     from matplotlib.lines import Line2D
     d = json.loads(MH_JSON.read_text(encoding="utf-8"))
     picks = [r for r in d["rows"]
@@ -118,8 +118,8 @@ def fig9() -> None:
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
                bbox_to_anchor=(0.5, -0.02))
     fig.suptitle(
-        "음성 대조의 층별 교차비 — 층 합산값(파선)이 층 나누기 전 값(점선)과 어긋난다\n"
-        "세마글루타이드는 층마다 1 위인데 합산 전만 1 근처다(상쇄). "
+        "음성 대조의 층별 교차비 — 층 합산값(파선)이 층 나누기 전 값(점선)과 어긋납니다\n"
+        "세마글루타이드는 층마다 1 위인데 합산 전만 1 근처입니다(상쇄). "
         "터제파타이드는 2016년 이전 신고 7건이 한 층을 들어올린다",
         fontsize=10)
     fig.tight_layout(rect=(0, 0.06, 1, 1))

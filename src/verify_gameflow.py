@@ -419,7 +419,7 @@ def check_comparison(text: str) -> None:
     # 전개도와 보고 추이는 docs/이야기.md 에 적습니다. text(게임내용.md) 가 아닙니다
     story = (ROOT / "docs" / "이야기.md").read_text(encoding="utf-8")
     four = ("semaglutide", "tirzepatide", "liraglutide", "dulaglutide")
-    check("보고가 가장 많은 약은 터제파타이드다",
+    check("보고가 가장 많은 약은 터제파타이드입니다",
           max(four, key=lambda k: pri[f"D:{k}"]) == "tirzepatide",
           "가장 많은 약이 다르다")
     tz_share = rec["D:tirzepatide"] / pri["D:tirzepatide"]
@@ -431,7 +431,7 @@ def check_comparison(text: str) -> None:
               f"counts.json 은 {pri[f'D:{key}']:,}")
     # 보고 수를 사용량으로 읽으면 안 됩니다. 그 말이 문서에 있어야 합니다
     check("문서가 '보고 수는 사용량이 아니다' 를 적는다",
-          "보고 수는 사용량이 아니다" in story, "그런 말이 없다")
+          "보고 수는 사용량이 아닙니다" in story, "그런 말이 없다")
     # 팀이 함께 만든 것과 혼자 이어서 한 것을 가릅니다
     check("문서가 팀 과제와 그 뒤를 가른다", "혼자 이어서" in story, "그 말이 없다")
     for fig in ("fig13_project_arc.png", "fig14_reporting_shift.png"):
@@ -616,7 +616,7 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
           "전제**를판정한것" in flat32 and "약물기전과충돌하는" in flat32,
           "전제를 판정한 것이라는 말이 없다")
     check("'받치지 못한다' 를 '해롭지 않다' 로 읽지 못하게 적는다",
-          "몸에해롭지않다는뜻이아니다" in flat32,
+          "몸에해롭지않다는뜻이아닙니다" in flat32,
           "오해를 막는 단서가 없다")
     check("담배가 체중에서는 반대 방향이라는 것도 적는다",
           "반대방향" in flat32 and "식욕을누르고" in flat32,
@@ -663,7 +663,7 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
 
     s33 = item_of(rm, "### 3.3 대조와 민감도", "## 4. 결과")
     check("3.3 의 옛 음성 대조 둘에 9단계 단서가 붙어 있다",
-          "기준 미달로 판정했다" in s33 and "대조.md" in s33,
+          "기준 미달로 판정했습니다" in s33 and "대조.md" in s33,
           "옛 음성 대조가 단서 없이 남아 있다")
 
     # 4.1 과 4.5 가 '조합' 이라는 말을 다른 뜻으로 쓰던 자리

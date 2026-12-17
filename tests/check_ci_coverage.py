@@ -135,7 +135,7 @@ def main() -> int:
     check("README 가 CI 밖이라고 밝힌다", "CI밖" in flat, "밝히지 않았다")
     # 낱말이 README 어딘가에 있는지만 보면 뚫립니다. "종료코드" 는 다른 절에도 있고
     # "2" 는 어디에나 있습니다. **그 설명 블록 안에서 붙여 쓴 꼴**을 요구합니다
-    i = rm.find("검사 셋은 CI 밖에 있다")
+    i = rm.find("검사 셋은 CI 밖에 있습니다")
     note = ""
     if i >= 0:
         j = rm.find(chr(10) * 2, i)

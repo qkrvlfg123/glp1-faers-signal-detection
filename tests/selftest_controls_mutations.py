@@ -206,7 +206,7 @@ def c_game_qualifier_removed(tmp):
     p = tmp / GAME
     s = p.read_text(encoding="utf-8")
     i = s.index("> **나중에 제한된 것 (9단계).**")
-    j = s.index("[docs/대조.md](대조.md) 와 한계 36 을 함께 본다.")
+    j = s.index("[docs/대조.md](대조.md) 와 한계 36 을 함께 봅니다.")
     j = s.index("\n", j) + 1
     p.write_text(s[:i] + s[j:], encoding="utf-8", newline="\n")
 
