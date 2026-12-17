@@ -172,7 +172,7 @@ def r_rawdata_caveat_hidden(tmp):
 
 def r_claims_decided(tmp):
     """심의 전인데 급여가 결정됐다고 적은 꼴."""
-    patch_text(tmp, DOC, "지금은 두 번째 칸에 있다. 약평위 심의결과",
+    patch_text(tmp, DOC, "지금은 두 번째 칸에 있습니다. 약평위 심의결과",
                "급여가 결정됐다. 약평위 심의결과")
 
 
@@ -183,28 +183,27 @@ def r_warning_share_hidden(tmp):
 
 def r_no_force_hidden(tmp):
     """'경고에 강제력이 없다' 를 지운 꼴."""
-    patch_text(tmp, DOC, "DUR 경고에는 **강제력이 없다.**", "DUR 경고가 뜬다.")
+    patch_text(tmp, DOC, "DUR 경고에는 **강제력이 없습니다.**", "DUR 경고가 뜬다.")
 
 
 def r_misuse_reading_allowed(tmp):
     """'미변경이 곧 부적절한 처방이라는 뜻이 아니다' 를 지운 꼴."""
     patch_text(tmp, DOC,
-               "**미변경이 곧 부적절한 처방이라는\n뜻이 아니다.**",
+               "**미변경이 곧 부적절한 처방이라는\n뜻이 아닙니다.**",
                "**미변경은 오남용이다.**")
 
 
 def r_headline_asserted(tmp):
     """기사 제목의 틀린 값을 지적 없이 단정한 꼴."""
     patch_text(tmp, DOC,
-               "**여기에 함정이 하나 있다.** 이 수를 실은 기사의 제목은 "
-               "'20대가 53%' 라고 적었다.",
+               "**여기에 함정이 하나 있습니다.** 이 수를 실은 기사의 제목은 '20대가 53%' 라고 적었습니다.",
                "마운자로는 20대가 53% 를 차지한다.")
 
 
 def r_readme_limit_dropped(tmp):
     """README 한계에서 2차 자료라는 것을 지운 꼴."""
     patch_text(tmp, RM,
-               "**국회 제출자료를 보도가 인용한 것**이고 **원자료를 받지 못했다.**",
+               "**국회 제출자료를 보도가 인용한 것**이고 **원자료를 받지 못했습니다.**",
                "심평원 자료다.")
 
 
@@ -225,14 +224,14 @@ def r_conflict_date_dropped(tmp):
 def r_conflict_resolved_by_picking(tmp):
     """충돌을 한쪽으로 정리해 버린 꼴."""
     patch_text(tmp, DOC,
-               "**풀지 못했다.** 업계 취재원이 몰랐을 수도",
+               "**풀지 못했습니다.** 업계 취재원이 몰랐을 수도",
                "원장의 답이 맞다. 업계 취재원이 몰랐을 수도")
 
 
 def r_own_error_erased(tmp):
     """내가 틀리게 적어 둔 것을 조용히 지운 꼴."""
     patch_text(tmp, DOC,
-               "적어 두었다. **틀렸다.** 기사 원문을 열어 보니 그런 보도는 없다.",
+               "적어 두었습니다. **틀렸습니다.** 기사 원문을 열어 보니 그런 보도는 없습니다.",
                "적지 않았다.")
 
 

@@ -202,7 +202,7 @@ def main() -> int:
           "강제력" in doc or "강제하지" in doc)
     # 수를 세게 읽는 것을 막는 말이 있어야 한다
     check("미변경이 곧 부적절한 처방이라는 뜻이 아니라고 문서가 적는다",
-          "부적절" in doc and ("뜻이 아니다" in doc or "뜻은 아니다" in doc),
+          "부적절" in doc and ("뜻이 아닙니다" in doc or "뜻은 아닙니다" in doc),
           "미변경률을 그대로 오남용으로 읽게 둔다")
     s56 = sec(doc, "### 5.6")
     check("5.6 절이 '원자료를 받지 못했다' 를 그 자리에서 적는다",
@@ -221,14 +221,14 @@ def main() -> int:
           all(d in s57 for d in dates),
           str([d for d in dates if d not in s57]))
     check("충돌을 한쪽으로 정리하지 않는다",
-          "풀지 못했다" in s57 and "고를 자료가 없다" in s57,
+          "풀지 못했습니다" in s57 and "고를 자료가 없습니다" in s57,
           "어느 쪽이 맞다고 적었다")
     # 내가 틀리게 적어 둔 것을 지우지 않고 남겼는지
     check("잘못 적어 둔 것을 지우지 않고 기록으로 남긴다",
-          bool(app.get("conflict_note")) and "틀렸다" in s57,
+          bool(app.get("conflict_note")) and "틀렸습니다" in s57,
           "번복 기록이 없다")
     check("'신청하지 않았다는 보도' 를 사실처럼 적지 않는다",
-          "그런 보도는 없다" in s57
+          "그런 보도는 없습니다" in s57
           or "하지 않았다고 답한 보도가 따로 있다" not in s57,
           "확인하지 않은 보도를 충돌로 적었다")
 
@@ -243,7 +243,7 @@ def main() -> int:
     check("README 가 새 스크립트를 적는다",
           "build_reimbursement_source.py" in rm and "verify_reimbursement.py" in rm)
     check("README 한계가 '국회 제출자료를 보도가 인용한 것' 이라고 적는다",
-          "국회 제출자료를 보도가 인용한" in rm and "원자료를 받지 못했다" in rm,
+          "국회 제출자료를 보도가 인용한" in rm and "원자료를 받지 못했습니다" in rm,
           "'2차 자료' 라는 낱말만으로는 어느 자리가 지워져도 통과한다")
 
     print()

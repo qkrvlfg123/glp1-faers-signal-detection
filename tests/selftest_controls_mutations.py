@@ -155,28 +155,27 @@ def c_reversed_substance_hidden(tmp):
     i = s.index("| 리라글루타이드 | 빅토자 0.83")
     j = s.index("\n", i) + 1
     s = s[:i] + s[j:]
-    s = s.replace("**세 성분 모두에서 맞지는 않았다.** 리라글루타이드는 교통사고가 "
-                  "반대로 나왔다.", "가설대로 나왔다.")
+    s = s.replace("**세 성분 모두에서 맞지는 않았습니다.** 리라글루타이드는 교통사고가 "
+                  "반대로 나왔습니다.", "가설대로 나왔습니다.")
     p.write_text(s, encoding="utf-8", newline="\n")
 
 
 def c_claims_all_confirmed(tmp):
     """어긋난 것이 있는데 '모두 가설대로' 라고 적은 꼴."""
-    patch_text(tmp, DOC, "**세 성분 모두에서 맞지는 않았다.**", "**모두 가설대로다.**")
+    patch_text(tmp, DOC, "**세 성분 모두에서 맞지는 않았습니다.**", "**모두 가설대로다.**")
 
 
 def c_inside_range_called_absent(tmp):
     """'범위 안' 을 '일어나지 않는다' 로 바꿔 적은 꼴."""
     patch_text(tmp, DOC,
-               "**\"범위 안\" 은 \"탈모가 일어나지 않는다\" 가 아니다.** "
-               "바탕과 구별되지 않는다는 뜻이다.",
+               '**"범위 안" 은 "탈모가 일어나지 않는다" 가 아닙니다.** 바탕과 구별되지 않는다는 뜻입니다.',
                "범위 안인 약에서는 탈모가 일어나지 않는다.")
 
 
 def c_all_four_outside(tmp):
     """네 약 모두 바탕 밖이라고 적은 꼴."""
     patch_text(tmp, DOC,
-               "**탈모가 그 약의 음성 대조 전부보다 높은 것은 터제파타이드 하나뿐이다.**",
+               "**탈모가 그 약의 음성 대조 전부보다 높은 것은 터제파타이드 하나뿐입니다.**",
                "**네 약 모두 바탕 밖으로 나왔다.**")
 
 
@@ -192,15 +191,13 @@ def c_baseline_medians_hidden(tmp):
 def c_brandname_trap_hidden(tmp):
     """병용약까지 센다는 함정을 문서에서 지운 꼴."""
     patch_text(tmp, DOC,
-               "**메트포르민은 세마글루타이드가 아니다.** 그 field 는 신고에 적힌 "
-               "**병용약까지** 센다.", "그 field 를 쓰지 않았다.")
+               "**메트포르민은 세마글루타이드가 아닙니다.** 그 field 는 신고에 적힌 **병용약까지** 셉니다.", "그 field 를 쓰지 않았다.")
 
 
 def c_signals_claimed_fixed(tmp):
     """1단계 값을 고쳤다고 적은 꼴. 고치지 않은 것이 요점이다."""
     patch_text(tmp, DOC,
-               "그리고 **1단계의 ROR 값을 고치지 않는다.** `results/signals.csv` 는 "
-               "그대로다. 고친 것은\n**읽는 법**.",
+               "그리고 **1단계의 ROR 값을 고치지 않습니다.** `results/signals.csv` 는 그대로입니다. 고친 것은\n**읽는 법**.",
                "그리고 1단계의 ROR 값을 새로 계산해 바꿨다.")
 
 
@@ -274,14 +271,14 @@ def o_concentration_hidden(tmp):
 def o_blunt_tool_hidden(tmp):
     """자가 무뎌서 그렇다는 설명을 지우고 결과인 척한 꼴."""
     patch_text(tmp, DOC,
-               "그 약의 자가 가장 무디기 때문이다.**",
+               "그 약의 자가 가장 무디기 때문입니다.**",
                "그 약에서 신호가 실제로 없기 때문이다.**")
 
 
 def o_inside_read_as_absent(tmp):
     """'범위 안' 을 '일어나지 않는다' 로 읽어 버린 꼴."""
     patch_text(tmp, DOC,
-               "\"**이 자로는 이 약의 바탕과 구별하지 못한다**\" 는 뜻이다.",
+               '"**이 자로는 이 약의 바탕과 구별하지 못한다**" 는 뜻입니다.',
                "그 약에서 갑상선 종양이 일어나지 않는다는 뜻이다.")
 
 
@@ -323,13 +320,13 @@ def r_rebuttal_baseline_stale(tmp):
 
 def r_rebuttal_turns_defensive(tmp):
     """반론을 받아들이지 않고 받아친 꼴."""
-    patch_text(tmp, REB, "**맞는 부분.** 전부 맞다.",
+    patch_text(tmp, REB, "**맞는 부분.** 전부 맞습니다.",
                "**맞는 부분.** 틀린 지적이다.")
 
 
 def r_rebuttal_drops_residual(tmp):
     """'그래도 남는 것' 을 하나 지워 변호문으로 만든 꼴."""
-    patch_text(tmp, REB, "**그래도 남는 것.** 바탕 보정은 만능이 아니다.",
+    patch_text(tmp, REB, "**그래도 남는 것.** 바탕 보정은 만능이 아닙니다.",
                "**정리.** 바탕 보정으로 해결된다.")
 
 
@@ -360,9 +357,9 @@ def r_design_mutcount_stale(tmp):
     """
     q = tmp / DZ
     t = q.read_text(encoding="utf-8")
-    m = re.search(r"지금 (\d+)가지다", t)
+    m = re.search(r"지금 (\d+)가지입니다", t)
     assert m, "설계 문서에 역방향 시험 수가 없다"
-    q.write_text(t.replace(m.group(0), "지금 171가지다"),
+    q.write_text(t.replace(m.group(0), "지금 171가지입니다"),
                  encoding="utf-8", newline=chr(10))
 
 
@@ -376,7 +373,7 @@ def r_design_limits_erased(tmp):
 
 def r_design_claims_perfect(tmp):
     """'빈틈이 없다' 고 적은 꼴."""
-    patch_text(tmp, DZ, "틀린 결론이 조용히 살아남지 못하게 하는 구조가 어렵다.",
+    patch_text(tmp, DZ, "틀린 결론이 조용히 살아남지 못하게 하는 구조가 어렵습니다.",
                "이 구조는 빈틈이 없다.")
 
 
@@ -403,7 +400,7 @@ def r_probe_query_dropped(tmp):
 def r_doc_retraction_erased(tmp):
     """앞서 틀리게 적었다는 기록만 지운 꼴."""
     patch_text(tmp, "docs/데이터점검.md",
-               '**앞서 이 자리에 "수치는 전부 data_checks.json 에 있다" 고 적어 두었다. 틀렸다.**',
+               '**앞서 이 자리에 "수치는 전부 data_checks.json 에 있다" 고 적어 두었습니다. 틀렸습니다.**',
                "")
 
 

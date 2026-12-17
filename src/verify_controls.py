@@ -277,7 +277,7 @@ def main() -> int:
     # 반론을 변호로 바꿔 버리지 않았는지
     flat = "".join(reb.split())
     check("반론 1 이 지적을 받아들인다",
-          "전부맞다" in flat, "맞는 부분을 적지 않았다")
+          "전부맞습니다" in flat, "맞는 부분을 적지 않았다")
     check("세 반론 모두 '그래도 남는 것' 을 적는다",
           reb.count("**그래도 남는 것") >= 3, str(reb.count("**그래도 남는 것")))
     for bad in ("문제없다", "반박한다", "틀린 지적이다"):
@@ -314,7 +314,7 @@ def main() -> int:
     check("설계 3 이 역방향 시험 수를 실제 개수대로 적는다",
           f"{n_mut}가지" in dz, f"실제 {n_mut}가지")
     check("설계 문서가 하지 못하는 것을 적는다",
-          "이 설계가 하지 못하는 것" in dz and "틀린 결론은 가능하다" in dz,
+          "이 설계가 하지 못하는 것" in dz and "틀린 결론은 가능합니다" in dz,
           "한계 절이 없다")
     for bad in ("완벽", "빈틈이 없다", "모두 막는다"):
         check(f"설계 문서가 '{bad}' 로 적지 않는다", bad not in dz, bad)
@@ -358,7 +358,7 @@ def main() -> int:
           f"'한 번만 읽은 수' {flat_dc.count('한번만읽은수')}곳, "
           f"출처 파일 가리킴 {dcheck.count('field_probe.json')}곳")
     check("데이터점검이 앞서 틀리게 적었다는 것을 남긴다",
-          "틀렸다" in dcheck, "되돌린 기록이 없다")
+          "틀렸습니다" in dcheck, "되돌린 기록이 없다")
     check("대조 3.1 이 다시 던지면 다른 수가 나온다고 적는다",
           "다시던지면다른" in "".join(doc.split()), "적지 않았다")
 
@@ -459,7 +459,7 @@ def main() -> int:
           bool(it37) and "[docs/대조.md](docs/대조.md)" in it37,
           "바탕 보정 한계에 문서 연결이 없다")
     # 9단계 확장의 한계도 같은 방식으로 본다
-    it38 = lim_item(rm, "자가 무뎌진다")
+    it38 = lim_item(rm, "자가 무뎌집니다")
     need = [f"{m['ror']:.2f}" for m in s["moved"]]
     check("README 한계가 결과 14개 확장을 적는다", bool(it38), "없다")
     check("그 한계가 갈리는 칸의 값을 빼지 않고 적는다",

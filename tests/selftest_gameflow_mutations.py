@@ -340,8 +340,8 @@ def p_counts_dont_add_up(tmp):
 
 def p_doc_claims_a_number(tmp):
     """문서가 '모른다' 를 지우고 수치를 댄 꼴."""
-    patch_text(tmp, DOC, "위고비의 같은 수는 여전히 공개 자료에 없다",
-               "위고비를 BMI 27 미만인 사람이 쓴 비율은 68.9% 다")
+    patch_text(tmp, DOC, "위고비의 같은 수는 여전히 공개 자료에 없습니다",
+               "위고비를 BMI 27 미만인 사람이 쓴 비율은 68.9%입니다")
 
 
 def p_689_attributed_to_wegovy(tmp):
@@ -450,7 +450,7 @@ def a_usage_claim_erased(tmp):
 
 def a_team_boundary_erased(tmp):
     """팀이 함께 만든 것과 혼자 이어서 한 것의 경계를 지운 꼴."""
-    patch_text(tmp, STORY, "2단계부터는 혼자 이어서 했다.", "2단계부터도 이어서 했다.")
+    patch_text(tmp, STORY, "2단계부터는 혼자 이어서 했습니다.", "2단계부터도 이어서 했다.")
 
 
 def a_report_count_wrong(tmp):
@@ -497,7 +497,7 @@ def a_body_denies_table(tmp):
 
 def a_fired_drug_hidden(tmp):
     """신호가 선 약(최근 기간 터제파타이드)을 본문에서 지운 꼴."""
-    patch_text(tmp, DOC, "**터제파타이드는 2.53 으로 신호가 선다.**",
+    patch_text(tmp, DOC, "**터제파타이드는 2.53 으로 신호가 섭니다.**",
                "비슷하다.")
 
 
@@ -527,14 +527,14 @@ def a_smoking_weight_hidden(tmp):
 def a_readme_concl_stale(tmp):
     """README 결론만 뒤집기 전 문장으로 되돌린 꼴. 실제로 이렇게 남아 있었다."""
     patch_text(tmp, "README.md",
-               "3. **기획서가 든 탈모는 자발신고로는 갈리고, 허가사항으로는 받쳐진다.**",
+               "3. **기획서가 든 탈모는 자발신고로는 갈리고, 허가사항으로는 받쳐집니다.**",
                "3. **기획서가 든 탈모는 신호가 서지 않는다(0/4).**")
 
 
 def a_readme_concl_label_dropped(tmp):
     """결론에서 허가사항 수치를 지운 꼴."""
     patch_text(tmp, "README.md",
-               "모발 손실을 성인 2.5% 대 위약 1.0% 로 적고 있다.**",
+               "모발 손실을 성인 2.5% 대 위약 1.0% 로 적고 있습니다.**",
                "모발 손실을 적고 있다.**")
 
 
@@ -548,8 +548,8 @@ def a_readme_concl_signal_hidden(tmp):
 def a_front42_stale(tmp):
     """4.2 표의 문단만 뒤집기 전 틀로 되돌린 꼴. 실제로 이렇게 남아 있었다."""
     patch_text(tmp, "README.md",
-               "위장관·췌장 쪽은 일관된 신호가 있고, 신부전은 그렇지 않다",
-               "위장관·췌장 쪽은 일관된 신호가 있고, 탈모와 신부전은 그렇지 않다")
+               "위장관·췌장 쪽은 일관된 신호가 있고, 신부전은 그렇지 않습니다",
+               "위장관·췌장 쪽은 일관된 신호가 있고, 탈모와 신부전은 그렇지 않습니다")
 
 
 def a_front42_label_dropped(tmp):
@@ -569,7 +569,7 @@ def a_front33_note_dropped(tmp):
 def a_front45_scope_hidden(tmp):
     """4.5 에서 '대조를 포함한 수' 라는 단서를 지운 꼴."""
     patch_text(tmp, "README.md",
-               '**4.1 의 "조합" 은 56개를 세지만 여기 18개는 대조를 포함한 수다.**',
+               '**4.1 의 "조합" 은 56개를 세지만 여기 18개는 대조를 포함한 수입니다.**',
                "")
 
 
