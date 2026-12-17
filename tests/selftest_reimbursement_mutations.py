@@ -166,7 +166,7 @@ def r_bltno_dropped(tmp):
 def r_rawdata_caveat_hidden(tmp):
     """'원자료를 받지 못했다' 를 문서에서 지운 꼴."""
     patch_text(tmp, DOC,
-               "**2차.** 국회 제출자료를 보도가 인용한 것이다. **원자료를 받지 못했다**",
+               "**2차.** 국회 제출자료를 보도가 인용한 것입니다. **원자료를 받지 못했습니다**",
                "국회 제출자료다")
 
 
@@ -209,7 +209,7 @@ def r_readme_limit_dropped(tmp):
 
 def r_spec_rule_dropped(tmp):
     """SPEC 에서 출처 등급 규칙을 지운 꼴. '먼저 정했다' 를 받칠 것이 없어진다."""
-    patch_text(tmp, SPEC, "| `primary` | 1차 출처를 직접 열어 읽었다 |",
+    patch_text(tmp, SPEC, "| `primary` | 1차 출처를 직접 열어 읽었습니다 |",
                "| 1차 | 직접 읽었다 |")
 
 

@@ -26,7 +26,7 @@
 |---|---|
 | 출처 | openFDA Drug Adverse Event API (`https://api.fda.gov/drug/event.json`) |
 | 원자료 | FDA Adverse Event Reporting System (FAERS) 공개본 |
-| 단위 | **신고 1건(report)**. 환자 수도 복용자 수도 아니다 |
+| 단위 | **신고 1건(report)**. 환자 수도 복용자 수도 아닙니다 |
 | 집계 방식 | API `search` 질의의 `meta.results.total` (신고 건수) |
 | 인증 | API 키 없이 호출. 분당 240회 · 일 1,000회 제한 |
 | 수집일 · DB 갱신일 | 실행할 때 `results/metadata.json` 에 기록 |

@@ -136,7 +136,7 @@ def d_const_row(tmp):
 
 
 def d_quiz_answer(tmp):
-    patch_text(tmp, DOC, "| 4 | 투여 전 의사 상담과 처방전이 필수이다. | O |",
+    patch_text(tmp, DOC, "| 4 | 투여 전 의사 상담과 처방전이 필수입니다. | O |",
                "| 4 | 투여 전 의사 상담과 처방전이 필수이다. | X |")
 
 
@@ -184,13 +184,12 @@ def a_pretends_machine(tmp):
 
 
 def l_unknown_id(tmp):
-    patch_text(tmp, DOC, "| 4 | 투여 전 의사 상담과 처방전이 필수이다. | O | 맞다 | `us:prescription` |",
+    patch_text(tmp, DOC, "| 4 | 투여 전 의사 상담과 처방전이 필수입니다. | O | 맞습니다 | `us:prescription` |",
                "| 4 | 투여 전 의사 상담과 처방전이 필수이다. | O | 맞다 | `us:없는항목` |")
 
 
 def l_drop_id(tmp):
-    patch_text(tmp, DOC, "| 3 | 식단과 운동을 병행하지 않고 약물 치료만 해도 된다. | X | 맞다 "
-                         "| `us:indication` `us:adjunct` `kr:adjunct` |",
+    patch_text(tmp, DOC, "| 3 | 식단과 운동을 병행하지 않고 약물 치료만 해도 됩니다. | X | 맞습니다 | `us:indication` `us:adjunct` `kr:adjunct` |",
                "| 3 | 식단과 운동을 병행하지 않고 약물 치료만 해도 된다. | X | 맞다 "
                "| `us:indication` `us:adjunct` |")
 
@@ -555,7 +554,7 @@ def a_front42_stale(tmp):
 def a_front42_label_dropped(tmp):
     """4.2 탈모 행에서 허가사항 수치를 지운 꼴."""
     patch_text(tmp, "README.md",
-               "**그러나 판정 기준인 한국 허가사항은 모발 손실을 성인 2.5% 대 위약 1.0% 로 적는다.**",
+               "**그러나 판정 기준인 한국 허가사항은 모발 손실을 성인 2.5% 대 위약 1.0% 로 적습니다.**",
                "")
 
 
@@ -576,7 +575,7 @@ def a_front45_scope_hidden(tmp):
 def a_quiz_row_caveat_dropped(tmp):
     """8절 문항표에서 '기재가 없는 것은 다르다' 를 지운 꼴."""
     patch_text(tmp, "README.md",
-               "**표에 없는 것과 기재가 없는 것은 다르다 — 한국 허가사항에는 모발 손실이 있다**",
+               "**표에 없는 것과 기재가 없는 것은 다릅니다. 한국 허가사항에는 모발 손실이 있습니다**",
                "표 3 기준이다")
 
 

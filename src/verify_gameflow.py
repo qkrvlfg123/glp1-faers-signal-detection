@@ -674,10 +674,10 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
           "4.1 의 '조합' 과 센 범위가 다른데 밝히지 않았다")
 
     # 문항표도 같은 함정에 걸릴 자리입니다
-    i8 = rm.find("| 탈모는 STEP 1 이상반응 표에 오른 항목이다")
+    i8 = rm.find("| 탈모는 STEP 1 이상반응 표에 오른 항목")
     row8 = rm[i8:rm.find('\n', i8)] if i8 >= 0 else ""
     check("8절 문항표가 '표에 없음' 을 '기재 없음' 으로 읽지 못하게 적는다",
-          "기재가 없는 것은 다르다" in row8, "단서가 없다")
+          "기재가 없는 것은 다" in row8, "단서가 없다")
 
     tbl_verdict = obs.get("obst_gray_fin", {}).get("verdict", "")
     flat = "".join(body.split())
