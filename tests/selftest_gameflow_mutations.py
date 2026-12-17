@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -54,6 +55,16 @@ def patch_text(tmp: Path, rel: str, old: str, new: str) -> None:
     n = s.count(old)
     assert n == 1, f"{rel}: 바꿀 대상이 1개가 아니다 ({n}개): {old[:50]}"
     p.write_text(s.replace(old, new), encoding="utf-8", newline="\n")
+
+
+def patch_re(tmp: Path, rel: str, pat: str, new: str) -> None:
+    """문장 끝 어미가 바뀌어도 자리를 찾도록, 어간까지만 정규식으로 잡습니다.
+    patch_text 와 같이 대상이 1개일 때만 바꿉니다."""
+    p = tmp / rel
+    s = p.read_text(encoding="utf-8")
+    n = len(re.findall(pat, s))
+    assert n == 1, f"{rel}: 바꿀 대상이 1개가 아니다 ({n}개): {pat[:50]}"
+    p.write_text(re.sub(pat, new, s), encoding="utf-8", newline="\n")
 
 
 def patch_json(tmp: Path, rel: str, fn) -> None:
@@ -488,10 +499,10 @@ def a_body_says_all_quiet(tmp):
 
 def a_body_denies_table(tmp):
     """본문이 표와 반대로 '받치지 못한다' 라고 적은 꼴."""
-    patch_text(tmp, DOC,
-               "그래도 **판정의 기준은 자발신고가 아니라 허가사항.**",
-               "탈모를 구토와 같은 크기의 장애물로 둔 것은 현재 공개 자료로는 "
-               "받치지 못한다.")
+    patch_re(tmp, DOC,
+             r"그래도 \*\*판정의 기준은 자발신고가 아니라 허가사항[^*]*\*\*",
+             "탈모를 구토와 같은 크기의 장애물로 둔 것은 현재 공개 자료로는 "
+             "받치지 못합니다.")
 
 
 def a_fired_drug_hidden(tmp):

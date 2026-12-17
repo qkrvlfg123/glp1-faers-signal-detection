@@ -605,7 +605,19 @@ def check_avoidance(text: str, label_ids: set, src: dict) -> None:
                for r in fired if f'{float(r["ror"]):.2f}' not in body]
     check("신호가 선 줄이 있으면 본문이 그 값을 적는다", not missing, str(missing))
     # 표가 "받친다" 인데 본문이 "받치지 못한다" 로 남아 있으면 안 됩니다. 줄바꿈에
-    # 걸리지 않게 공백을 지우고 봅니다
+    # 걸리지 않게 공백을 지우고 봅니다. 표 줄과 인용 블록은 뺍니다. 2.3 절 끝의 인용
+    # 블록은 뒤집기 전 판정을 **그때는 그렇게 적었다** 고 밝히는 자리라서, 거기에는
+    # 탈모와 "받치지 못한다" 가 같이 있는 것이 맞습니다.
+    sup = [n for n, o in obs.items() if o["verdict"].startswith("받친다")]
+    flat_body = re.sub(r"\s+", " ", re.sub(r"[*_`]+", "", " ".join(
+        l for l in body.splitlines() if not l.lstrip().startswith(("|", ">")))))
+    denied = {}
+    for s in re.split(r"(?<=다)\.\s|(?<=다)\.$", flat_body):
+        if "받치지 못" in s:
+            for n in (x for x in sup if x in s):
+                denied[n] = s.strip()[:60]
+    check("표가 '받친다' 로 적은 방해물을 본문이 뒤집지 않는다", not denied, str(denied))
+
     # 표의 "받치지 못한다" 를 "몸에 해롭지 않다" 로 읽을 길을 막아 두었는지 봅니다.
     # 전제를 판정한 것이지 물질을 판정한 것이 아닙니다
     basis = (ROOT / "docs" / "게임근거.md").read_text(encoding="utf-8")
