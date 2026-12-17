@@ -120,13 +120,11 @@ def main() -> int:
                frameon=False, bbox_to_anchor=(0.5, -0.085))
 
     moved = d.get("moved", [])
-    cap = ("띠는 약마다 높이도 너비도 다릅니다. 위장관 증상 넷은 네 약 모두에서 띠를 "
-           "벗어나므로 이 방법이 신호를 잡는다는 것이 확인됩니다. "
-           f"1단계 판정과 갈리는 칸은 {len(moved)}개이고 "
-           f"**{'· '.join(sorted({m['drug_ko'] for m in moved}))}에 몰려 있는데**, "
-           "그 약의 띠가 가장 넓기 때문입니다. "
-           "**띠 안에 들어온 것은 '일어나지 않는다' 가 아니라 '이 방법으로는 바탕과 "
-           "가리지 못한다' 는 뜻입니다.**")
+    cap = ("띠는 약마다 높이·너비가 다름. 위장관 증상 넷은 네 약 모두 띠 밖 — 신호를 잡음. "
+           f"1단계와 갈리는 칸 {len(moved)}개, "
+           f"**{'· '.join(sorted({m['drug_ko'] for m in moved}))}에 몰림** "
+           "(그 약의 띠가 가장 넓음). "
+           "**띠 안 = '일어나지 않는다' 가 아니라 '바탕과 가리지 못한다'**")
     # wrap=True 는 그림 너비를 넘겨 잘립니다. 직접 접는다
     fig.text(0.012, -0.115, textwrap.fill(cap, 118), fontsize=9.2, color=INK2,
              ha="left", va="top")

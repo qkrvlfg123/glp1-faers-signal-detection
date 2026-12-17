@@ -142,9 +142,9 @@ def fig12(doc: dict, data: list[dict]) -> None:
                         xytext=(12, 4), fontsize=12, color=BLUE, weight="bold")
 
     n_above = sum(1 for _, s_, t_ in pts if t_ > s_)
-    ax.annotate("위쪽 = 터제파타이드가 더 높습니다", (lim[0] * 1.25, top * 2.0),
+    ax.annotate("위쪽 = 터제파타이드가 더 높음", (lim[0] * 1.25, top * 2.0),
                 fontsize=9.5, color=BLUE)
-    ax.annotate(f"아래쪽 = 세마글루타이드가 더 높습니다 ({len(pts) - n_above}개)",
+    ax.annotate(f"아래쪽 = 세마글루타이드가 더 높음 ({len(pts) - n_above}개)",
                 (lim[0] * 2.4, lim[0] * 1.15), fontsize=9.5, color=ORANGE)
 
     ax.set_xscale("log")
@@ -153,7 +153,7 @@ def fig12(doc: dict, data: list[dict]) -> None:
     ax.set_ylim(lim)
     ax.set_xlabel("세마글루타이드 ROR")
     ax.set_ylabel("터제파타이드 ROR")
-    ax.set_title("'신약이라 보고가 몰렸다' 로는 설명되지 않습니다" + NEWLINE
+    ax.set_title("'신약이라 보고가 몰렸다' 로는 설명 안 됨" + NEWLINE
                  + f"{len(pts)}개 결과 중 터제파타이드가 더 높은 것은 {n_above}개",
                  fontsize=11.5)
     fig.tight_layout()

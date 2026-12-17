@@ -115,9 +115,9 @@ def main() -> int:
     sema = next(t for t in d["drug_totals"] if t[0] == "semaglutide")
     fig.suptitle("사흘에 몰려 들어온 신고를 빼고 다시 계산했을 때", fontsize=13, y=1.02)
     fig.text(0.012, -0.045,
-             f"7일을 모든 질의에서 똑같이 뺐습니다 (총 {rm:,}건). 그런데 세마글루타이드만 "
-             f"{(sema[1] - sema[2]) / sema[1] * 100:.1f}% 감소했고, 덩어리가 그 약에 있었다는 뜻입니다. "
-             "붉은 점은 음성 대조가 음성에서 벗어난 자리로, 이 보정 자체의 한계입니다.",
+             f"7일 제외 (총 {rm:,}건). 세마글루타이드만 "
+             f"{(sema[1] - sema[2]) / sema[1] * 100:.1f}% 감소 — 덩어리가 그 약에 있음. "
+             "붉은 점 = 음성 대조 이탈, 이 보정의 한계",
              fontsize=8.7, color=RED, ha="left")
 
     fig.tight_layout()

@@ -184,8 +184,8 @@ def fig1_forest(rows, meta) -> None:
     fig.legend(handles=STATUS_LEGEND, loc="lower center", ncol=3,
                bbox_to_anchor=(0.5, -0.015))
     fig.text(0.012, -0.012,
-             "오른쪽 숫자는 ROR 값입니다. 자발신고 자료이므로 인과도 발생률도 아닙니다. "
-             "수치 출처: results/signals.csv (analysis=primary)",
+             "오른쪽 숫자 = ROR. 자발신고라 인과·발생률 아님. "
+             "출처: results/signals.csv (analysis=primary)",
              fontsize=8.5, color=INK2, ha="left")
     fig.tight_layout(rect=(0, 0.02, 1, 0.97))
     fig.subplots_adjust(wspace=0.42)
@@ -225,7 +225,7 @@ def fig2_heatmap(rows, meta) -> None:
     for s in ax.spines.values():
         s.set_visible(False)
     ax.set_title("그림 2. 약물 x 이상반응군 ROR 격자\n"
-                 "칸 안 숫자가 ROR 입니다. ● = 세 지표 모두 충족, ◐ = 일부만 충족, 표식 없음 = 신호 없음",
+                 "칸 안 숫자 = ROR. ● = 세 지표 모두 충족, ◐ = 일부만 충족, 표식 없음 = 신호 없음",
                  loc="left", pad=12, fontsize=11.5)
     sm = plt.cm.ScalarMappable(cmap=DIVERGING, norm=norm)
     cb = fig.colorbar(sm, ax=ax, fraction=0.035, pad=0.02,
@@ -234,8 +234,8 @@ def fig2_heatmap(rows, meta) -> None:
     cb.ax.set_title("ROR", fontsize=9, color=INK2, pad=8)
     cb.outline.set_visible(False)
     fig.text(0.0, -0.02,
-             "색은 ROR 을 로그 눈금으로 나타낸 것이고, 1(회색)이 '다른 약 신고와 같은 비율'입니다. "
-             "정확한 값은 칸 안 숫자로 확인합니다. 수치 출처: results/signals.csv (analysis=primary)",
+             "색 = ROR 로그 눈금. 1(회색) = 다른 약 신고와 같은 비율. "
+             "정확한 값은 칸 안 숫자. 출처: results/signals.csv (analysis=primary)",
              fontsize=8.5, color=INK2)
     fig.savefig(FIGS / "fig2_ror_heatmap.png")
     plt.close(fig)
@@ -286,7 +286,7 @@ def fig3_agreement(rows, meta) -> None:
                  f"{len(prim)}개 조합)", x=0.012, ha="left", fontsize=12.5)
     fig.legend(handles=STATUS_LEGEND, loc="lower center", ncol=3,
                bbox_to_anchor=(0.5, -0.04))
-    fig.text(0.012, -0.075, "수치 출처: results/signals.csv (analysis=primary, kind=study)",
+    fig.text(0.012, -0.075, "출처: results/signals.csv (analysis=primary, kind=study)",
              fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
     fig.savefig(FIGS / "fig3_metric_agreement.png")
@@ -325,8 +325,8 @@ def fig4_controls(rows, meta) -> None:
     log_axis(ax, 0.15, 30)
     ax.set_xlabel("ROR (로그 눈금)")
     ax.set_title("그림 4. 대조 항목 — 방법이 아무 데나 신호를 세우지 않는지 확인\n"
-                 "양성 대조(허가사항에 적힌 오심·구토)는 신호가 서야 하고, "
-                 "음성 대조(교통사고·치아 파절)는 서지 않는 것이 정상",
+                 "양성 대조(오심·구토) 신호 서야 함 · "
+                 "음성 대조(교통사고·치아 파절) 서지 않아야 함",
                  loc="left", pad=12, fontsize=11.5)
     ax.legend(handles=[
         Line2D([], [], color=BLUE, marker="o", mfc=BLUE, ls="-", lw=2, ms=7,
@@ -334,7 +334,7 @@ def fig4_controls(rows, meta) -> None:
         Line2D([], [], color=ORANGE, marker="o", mfc=SURFACE, ls="-", lw=2, ms=7,
                label="음성 대조 (신호 없기를 기대)"),
     ], loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
-    fig.text(0.0, -0.17, "a = 해당 조합의 신고 건수. 수치 출처: results/signals.csv",
+    fig.text(0.0, -0.17, "a = 해당 조합의 신고 건수. 출처: results/signals.csv",
              fontsize=8.5, color=INK2)
     fig.savefig(FIGS / "fig4_controls.png")
     plt.close(fig)
@@ -377,8 +377,8 @@ def fig5_sensitivity(rows, meta) -> None:
                      loc="left")
         ax.set_xlabel("ROR (주 분석: FAERS 전체)")
         ax.set_ylabel("ROR (2023-01-01 이후 신고만)")
-    fig.suptitle("그림 5. 최근 신고만으로 좁히면 ROR 이 전반적으로 올라갑니다 — "
-                 "약과 무관한 음성 대조도 같이 움직입니다", x=0.012, ha="left", fontsize=12.5)
+    fig.suptitle("그림 5. 최근 신고로 좁히면 ROR 상승 — "
+                 "무관한 음성 대조도 같이 움직임", x=0.012, ha="left", fontsize=12.5)
     fig.legend(handles=[
         Line2D([], [], color=BLUE, marker="o", mfc=BLUE, ls="none", ms=7,
                label="검증 대상 이상반응군"),
@@ -386,9 +386,9 @@ def fig5_sensitivity(rows, meta) -> None:
                label="음성 대조 (약리학적 관련 없음)"),
     ], loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.012))
     fig.text(0.012, -0.03,
-             "점선 위쪽은 기간을 좁혔을 때 ROR 이 커진 조합. 관련 없는 항목까지 함께 커지면 "
-             "위험이 커진 것이 아니라 신고 구성이 달라진 것으로 읽어야 합니다. "
-             "수치 출처: results/signals.csv, results/summary.json",
+             "점선 위 = 기간을 좁혔을 때 ROR 이 커진 조합. 무관한 항목까지 커지면 "
+             "위험 증가가 아니라 신고 구성 변화. "
+             "출처: results/signals.csv, results/summary.json",
              fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0.025, 1, 0.955))
     fig.savefig(FIGS / "fig5_sensitivity.png")
@@ -443,9 +443,9 @@ def fig6_claims(rows, meta) -> None:
                                 ls="none", ms=5, label="신호 없음")],
               loc="upper left", ncol=3, fontsize=8.5)
     fig.text(0.0, -0.04,
-             "기획서의 '부작용 발생률 89.7%' 는 출처가 없어 확인 대상이 아닙니다. "
-             "여기서 보는 것은 다른 약 신고와 비교한 상대적 신고 빈도뿐입니다. "
-             "수치 출처: results/signals.csv",
+             "기획서 '부작용 발생률 89.7%' = 출처 없음, 확인 대상 아님. "
+             "여기서 보는 것은 상대적 신고 빈도. "
+             "출처: results/signals.csv",
              fontsize=8.5, color=INK2)
     fig.savefig(FIGS / "fig6_wegorush_claims.png")
     plt.close(fig)
@@ -459,7 +459,7 @@ LINE_COLORS = [BLUE, ORANGE, AQUA, YELLOW]      # 선 4개. 선마다 이름표�
 
 
 def fig7_reporting_profile(rows, meta) -> None:
-    """신고 자료 자체의 구성을 보입니다. 지표를 읽기 전에 알아야 하는 배경입니다."""
+    """신고 자료의 구성 — 지표를 읽기 전 배경"""
     checks = json.loads((RESULTS / "data_checks.json").read_text(encoding="utf-8"))
     subj = checks["subjects"]
     years = [str(y) for y in range(2014, 2027)]
@@ -487,7 +487,7 @@ def fig7_reporting_profile(rows, meta) -> None:
     ax.grid(axis="y"); ax.set_axisbelow(True)
     for s_ in ("top", "right"):
         ax.spines[s_].set_visible(False)
-    ax.set_title("(가) 연도별 신고 수 — 네 약의 신고 시기가 겹치지 않습니다", loc="left")
+    ax.set_title("(가) 연도별 신고 수 — 네 약의 신고 시기가 겹치지 않음", loc="left")
     ax.legend(loc="upper left", ncol=2)
 
     # (나) 신고자 자격 구성 — 칸마다 숫자를 적습니다
@@ -547,10 +547,10 @@ def fig7_reporting_profile(rows, meta) -> None:
     fig.legend(*qual_legend, loc="center", bbox_to_anchor=(0.55, 0.065),
                ncol=3, fontsize=8.5, title="(나) 신고자 구분", title_fontsize=8.5)
     fig.text(0.008, 0.005,
-             "2026년 값은 DB 갱신일(2026-10-28)까지의 부분 집계입니다. "
-             "신고 시기, 신고자 구성, 중대성 구성이 약마다 다르면 "
-             "ROR 차이의 일부는 약이 아니라 신고 환경에서 옵니다. "
-             "수치 출처: results/data_checks.json",
+             "2026년 = DB 갱신일(2026-10-28)까지 부분 집계. "
+             "신고 시기·신고자·중대성 구성이 약마다 다르면 "
+             "ROR 차이의 일부는 신고 환경에서 옴. "
+             "출처: results/data_checks.json",
              fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0.16, 1, 0.93))
     fig.savefig(FIGS / "fig7_reporting_profile.png")
