@@ -120,7 +120,7 @@ def fig9() -> None:
     fig.suptitle(
         "음성 대조의 층별 교차비 — 층 합산값(파선)이 층 나누기 전 값(점선)과 어긋납니다\n"
         "세마글루타이드는 층마다 1 위인데 합산 전만 1 근처입니다(상쇄). "
-        "터제파타이드는 2016년 이전 신고 7건이 한 층을 들어올린다",
+        "터제파타이드는 2016년 이전 신고 7건이 한 층을 들어올립니다",
         fontsize=10)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(FIGS / "fig9_strata_or.png", bbox_inches="tight")

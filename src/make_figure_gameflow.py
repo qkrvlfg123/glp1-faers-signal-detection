@@ -188,7 +188,7 @@ def build(ax):
     edge(ax, "PASS", "SPECIAL", [bot("PASS"), top("SPECIAL")], "Y", off=(0.32, 0))
     edge(ax, "SPECIAL", "ENDING", [bot("SPECIAL"), top("ENDING")], "4단계 연출 끝", off=(-1.75, 0))
 
-    # --- game_over 로 모이는 세 갈래. 오른쪽 세로 선 하나로 합친다 ---
+    # --- game_over 로 모이는 세 갈래. 오른쪽 세로 선 하나로 합칩니다 ---
     edge(ax, "DEAD", "OVER", [right("DEAD"), (RAIL, nodes["DEAD"]["y"])], "Y", off=(0, 0.26), head=False)
     edge(ax, "DEAD2", "OVER", [right("DEAD2"), (RAIL, nodes["DEAD2"]["y"])], "Y", off=(0, 0.26), head=False)
     edge(ax, "PASS", "OVER", [right("PASS"), (RAIL, nodes["PASS"]["y"])], "N", off=(0, 0.26), head=False)
