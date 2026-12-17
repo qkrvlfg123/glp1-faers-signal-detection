@@ -1,4 +1,4 @@
-"""3단계 그림. `src/make_figures.py` 의 서식·색을 그대로 가져와 쓴다.
+"""3단계 그림. `src/make_figures.py` 의 서식·색을 그대로 가져와 씁니다.
 
     python src/make_figures_strata.py
 
@@ -6,7 +6,7 @@
     fig8_mh_vs_naive.png     1단계 ROR · recent · 시기 층화 MH 를 항목마다 나란히
     fig9_strata_or.png       음성 대조의 층별 교차비 — 상쇄가 어디서 생겼는지
 
-신호 여부는 색이 아니라 표식으로 구분한다 (색각 이상에서도 읽히게).
+신호 여부는 색이 아니라 표식으로 구분합니다 (색각 이상에서도 읽히게).
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def fig8() -> None:
     labels, prim, rec, mh = [], [], [], []
     ko = {o["group"]: o.get("label_ko", o["group"]) for o in C.ALL_OUTCOMES}
     for r in data:
-        # 세 값이 모두 있어야 한 줄로 견줄 수 있다. 없는 값을 다른 값으로 메우지 않는다
+        # 세 값이 모두 있어야 한 줄로 견줄 수 있습니다. 없는 값을 다른 값으로 메우지 않습니다
         if any(f(r[k]) is None for k in ("ror_primary", "or_mh", "ror_recent")):
             continue
         labels.append(ko.get(r["outcome"], r["outcome"]))

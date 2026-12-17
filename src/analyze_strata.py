@@ -1,20 +1,20 @@
-"""시기 층화 보정. `results/strata_counts.json` 에서 Mantel-Haenszel 합산값을 낸다.
+"""시기 층화 보정. `results/strata_counts.json` 에서 Mantel-Haenszel 합산값을 냅니다.
 
-    python src/analyze_strata.py        # 네트워크를 쓰지 않는다
+    python src/analyze_strata.py        # 네트워크를 쓰지 않습니다
 
 하는 일 (`SPEC_민감도.md`)
-    1. 층마다 2×2 를 뺄셈으로 만든다 (a, b, c, d)
+    1. 층마다 2×2 를 뺄셈으로 만듭니다 (a, b, c, d)
     2. 층별 교차비를 Mantel-Haenszel 로 합산하고 RBG 구간을 붙인다
-    3. Breslow-Day 로 층간 동질성을 본다
-    4. 1단계의 primary·recent ROR 과 비교한다
-    5. C1~C5 성공 기준을 판정한다
+    3. Breslow-Day 로 층간 동질성을 봅니다
+    4. 1단계의 primary·recent ROR 과 비교합니다
+    5. C1~C5 성공 기준을 판정합니다
 
 산출
     results/strata_mh.json      합산값·구간·동질성·층별 교차비
     results/strata_mh.csv       같은 내용의 표
     results/strata_summary.json C1~C5 판정
 
-종료코드는 항상 0 이다. 기준 미달도 결과이므로 파일에 적고 화면에 띄운다.
+종료코드는 항상 0 입니다. 기준 미달도 결과이므로 파일에 적고 화면에 띄웁니다.
 """
 from __future__ import annotations
 

@@ -1,29 +1,29 @@
-"""`We_Go_Rush.exe` 의 2번 문항을 고쳐 새 실행 파일을 만든다.
+"""`We_Go_Rush.exe` 의 2번 문항을 고쳐 새 실행 파일을 만듭니다.
 
     py -3.10 src/patch_game.py <원본 exe> <결과 exe>
 
-무엇을 왜 고치는지는 [`docs/게임내용.md`](../docs/게임내용.md) 2.2 절에 근거와 함께 있다.
-요약하면 두 가지다.
+무엇을 왜 고치는지는 [`docs/게임내용.md`](../docs/게임내용.md) 2.2 절에 근거와 함께 있습니다.
+요약하면 두 가지입니다.
 
-    1. assets/quiz2.png 의 **글만** 다시 그린다. 틀·테두리·배경 무늬는 건드리지 않는다.
-    2. 그 문항의 정답을 X 에서 O 로 바꾼다. 바이트코드 **한 바이트**만 고친다.
+    1. assets/quiz2.png 의 **글만** 다시 그립니다. 틀·테두리·배경 무늬는 건드리지 않습니다.
+    2. 그 문항의 정답을 X 에서 O 로 바꿉니다. 바이트코드 **한 바이트**만 고칩니다.
 
-정답 'X' 는 1·2·3·5·6번이 **같은 상수를 공유한다**(`co_consts[65]`). 그래서 상수표를
-고치면 다섯 문항이 한꺼번에 뒤집힌다. 대신 2번 자리의 `LOAD_CONST` **인자 바이트**를
-65 에서 70(`'O'`)으로 바꾼다. 그 한 문항만 움직인다.
+정답 'X' 는 1·2·3·5·6번이 **같은 상수를 공유합니다**(`co_consts[65]`). 그래서 상수표를
+고치면 다섯 문항이 한꺼번에 뒤집힙니다. 대신 2번 자리의 `LOAD_CONST` **인자 바이트**를
+65 에서 70(`'O'`)으로 바꿉니다. 그 한 문항만 움직입니다.
 
-문항을 새로 **더하지 않는다.** 2번을 O 로 돌리면 "올바른 방향을 알려 주는 문항이 하나도
-없다" 는 문제가 함께 풀리므로, `TOTAL_QUIZ_COUNT` 와 `SPECIAL_REQUIRED_CORRECT` 를 건드릴
-이유가 없다. 바이트코드의 목록 구조를 바꾸는 일도 피한다. 정답 분포만 O 1·X 5 에서
-O 2·X 4 로 바뀌고, 승리 문턱 4/6 은 그대로다.
+문항을 새로 **더하지 않습니다.** 2번을 O 로 돌리면 "올바른 방향을 알려 주는 문항이 하나도
+없습니다" 는 문제가 함께 풀리므로, `TOTAL_QUIZ_COUNT` 와 `SPECIAL_REQUIRED_CORRECT` 를 건드릴
+이유가 없습니다. 바이트코드의 목록 구조를 바꾸는 일도 피합니다. 정답 분포만 O 1·X 5 에서
+O 2·X 4 로 바뀌고, 승리 문턱 4/6 은 그대로입니다.
 
-원본은 **읽기만 한다.** 결과는 반드시 다른 경로에 쓴다. 같은 경로를 주면 멈춘다.
-실행 파일을 **실행하지 않는다.**
+원본은 **읽기만 합니다.** 결과는 반드시 다른 경로에 씁니다. 같은 경로를 주면 멈춥니다.
+실행 파일을 **실행하지 않습니다.**
 
-marshal 형식이 버전마다 달라 **파이썬 3.10** 이 필요하다. 실행 파일이 저장소에 없으므로
-CI 에서 돌지 않는다. 만든 뒤에는 `src/verify_patched_game.py` 로 확인한다.
+marshal 형식이 버전마다 달라 **파이썬 3.10** 이 필요합니다. 실행 파일이 저장소에 없으므로
+CI 에서 돌지 않습니다. 만든 뒤에는 `src/verify_patched_game.py` 로 확인합니다.
 
-종료코드 0 = 만들었다, 1 = 고치지 못했다, 2 = 인자·파일·파이썬 버전 문제.
+종료코드 0 = 만들었습니다, 1 = 고치지 못했습니다, 2 = 인자·파일·파이썬 버전 문제.
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ MAIN = "We_Go_Rush"
 
 # --- 고칠 자리 ----------------------------------------------------------------
 # 2번 문항의 정답을 싣는 LOAD_CONST 의 바이트 위치와 값. 숫자를 그냥 믿지 않고,
-# 아래에서 바이트코드를 다시 읽어 정말 그 자리가 맞는지 확인한 뒤에 고친다.
+# 아래에서 바이트코드를 다시 읽어 정말 그 자리가 맞는지 확인한 뒤에 고칩니다.
 ANSWER_OPARG_OFFSET = 859        # co_code 안에서 LOAD_CONST 의 인자 바이트
 CONST_X, CONST_O = 65, 70        # co_consts 의 'X' 와 'O' 자리
 LOAD_CONST = 100                 # opcode
@@ -60,10 +60,10 @@ LOAD_CONST = 100                 # opcode
 # 근거: WEGOVY US PI, Revised 1/2026, 2.2 Recommended Dosage, Table 1
 #   1~4주 0.25 mg / 5~8주 0.5 / 9~12주 1 / 13~16주 1.7 / 17주~ 유지
 #   "The maintenance dosage ... is either 2.4 mg (recommended) or 1.7 mg once weekly."
-# 증량 일정과 권장 유지 용량만 말하므로 O 가 분명하다.
+# 증량 일정과 권장 유지 용량만 말하므로 O 가 분명합니다.
 NEW_LINES = ["0.25mg에서 시작해", "4주 간격으로 올리고,", "권장 유지 용량은", "2.4mg이다."]
 
-# quiz2.png 에서 글을 지우고 다시 쓸 구역. 안쪽 글상자 안이고, 테두리는 건드리지 않는다.
+# quiz2.png 에서 글을 지우고 다시 쓸 구역. 안쪽 글상자 안이고, 테두리는 건드리지 않습니다.
 TEXT_BOX = (262, 528, 1000, 862)
 TEXT_CENTER_X = 628
 KO_FONTS = [r"C:\Windows\Fonts\NanumGothicExtraBold.ttf",
@@ -134,8 +134,8 @@ def redraw_quiz(png: bytes) -> bytes:
     if path is None:
         raise SystemExit(f"[미달] 한국어 굵은 글꼴을 찾지 못했다: {KO_FONTS}")
 
-    # 가로만 맞추면 안 된다. 네 줄이 글상자보다 높아져 아래 테두리를 넘었다.
-    # 처음에 그렇게 그렸고 src/verify_patched_game.py 가 잡았다 (docs/트러블슈팅.md 25번).
+    # 가로만 맞추면 안 됩니다. 네 줄이 글상자보다 높아져 아래 테두리를 넘었습니다.
+    # 처음에 그렇게 그렸고 src/verify_patched_game.py 가 잡았습니다 (docs/트러블슈팅.md 25번).
     d = ImageDraw.Draw(im)
     for size in range(78, 30, -2):
         font = ImageFont.truetype(path, size)
@@ -171,7 +171,7 @@ def patch_answer(blob: bytes) -> bytes:
     if code.co_consts[CONST_X] != "X" or code.co_consts[CONST_O] != "O":
         raise SystemExit("[미달] 상수 자리가 기대와 다르다")
 
-    # 정말 2번 문항의 자리인지, 바로 앞에서 quiz2.png 를 싣는지 확인한다
+    # 정말 2번 문항의 자리인지, 바로 앞에서 quiz2.png 를 싣는지 확인합니다
     window = co[off - 60:off]
     want = bytes([LOAD_CONST, code.co_consts.index("assets/quiz2.png")])
     if want not in window:

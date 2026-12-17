@@ -1,18 +1,18 @@
-"""게임 대조의 역방향 시험 — 일부러 어긋나게 바꿔 `verify_gameflow.py` 가 잡는지 본다.
+"""게임 대조의 역방향 시험 — 일부러 어긋나게 바꿔 `verify_gameflow.py` 가 잡는지 봅니다.
 
     python tests/selftest_gameflow_mutations.py
 
-규칙은 [SPEC_게임.md](../SPEC_게임.md) 3.4 다. 세 자리를 각각 흔든다.
+규칙은 [SPEC_게임.md](../SPEC_게임.md) 3.4입니다. 세 자리를 각각 흔듭니다.
 
     [출처]  data/sources/wegorush_flow.json  — 실행 파일에서 뽑은 값
     [그림]  src/make_figure_gameflow.py      — 노드·간선·글
     [문서]  docs/게임내용.md                  — 1.2·1.3·2.1 절 표
 
-원본은 바꾸지 않는다. 모든 변경은 임시 폴더에서만 적용된다.
-먼저 **바꾸지 않은 사본이 통과하는지** 본다. 그것이 통과하지 않으면 사본이 모자란 것이고,
-뒤의 사례가 전부 거짓으로 "잡힘" 이 된다. 실제로 그런 적이 있다(docs/트러블슈팅.md 19번).
+원본은 바꾸지 않습니다. 모든 변경은 임시 폴더에서만 적용됩니다.
+먼저 **바꾸지 않은 사본이 통과하는지** 봅니다. 그것이 통과하지 않으면 사본이 모자란 것이고,
+뒤의 사례가 전부 거짓으로 "잡힘" 이 됩니다. 실제로 그런 적이 있습니다(docs/트러블슈팅.md 19번).
 
-종료코드 0 = 모든 사례가 잡혔다, 1 = 놓친 사례가 있다.
+종료코드 0 = 모든 사례가 잡혔습니다, 1 = 놓친 사례가 있습니다.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ DOC = "docs/게임내용.md"
 LABEL = "data/sources/wegovy_label.json"
 AVOID = "data/sources/avoidance_refs.json"
 
-# 대조가 "어긋남을 보고했다" 고 인정하는 표지. 종료코드만 보면 도구가 죽어도 잡힌 것으로 센다.
+# 대조가 "어긋남을 보고했다" 고 인정하는 표지. 종료코드만 보면 도구가 죽어도 잡힌 것으로 셉니다.
 FAILURE_MARKERS = ("FAIL:", "[불일치]", "[미달]")
 
 
@@ -278,7 +278,7 @@ def d_ref_no_limits(tmp):
 
 def p_absent_without_reason(tmp):
     """'없다' 고만 적고 어디를 봤는지·왜 막혔는지를 지운 꼴.
-    그러면 찾아보고 없는 것과 안 찾아본 것이 구별되지 않는다."""
+    그러면 찾아보고 없는 것과 안 찾아본 것이 구별되지 않습니다."""
     patch_json(tmp, PRESCRIBE,
                lambda o: [o["items"]["kr_bmi_under27_share"].pop("why"),
                           o["items"]["kr_bmi_under27_share"].pop("searched")])
@@ -293,8 +293,8 @@ def p_secondary_as_primary(tmp):
 
 
 def p_table_freq_wrong(tmp):
-    """표 5-7 의 빈도 하나를 바꾼 꼴. 합이 n 과 어긋나야 한다.
-    표를 옮기다 틀리는 것이 가장 흔한 사고다."""
+    """표 5-7 의 빈도 하나를 바꾼 꼴. 합이 n 과 어긋나야 합니다.
+    표를 옮기다 틀리는 것이 가장 흔한 사고입니다."""
     def f(o):
         o["items"]["kr_appetite_suppressant_bmi"]["table"]["구간"][0]["빈도"] = 90
     patch_json(tmp, PRESCRIBE, f)
@@ -345,8 +345,8 @@ def p_doc_claims_a_number(tmp):
 
 
 def p_689_attributed_to_wegovy(tmp):
-    """68.9% 를 위고비의 수로 적은 꼴. **기획서가 실제로 한 실수 그대로다.**
-    문서에서 약 이름을 바꾸면 수와 기준은 그대로인데 결론만 틀린다."""
+    """68.9% 를 위고비의 수로 적은 꼴. **기획서가 실제로 한 실수 그대로입니다.**
+    문서에서 약 이름을 바꾸면 수와 기준은 그대로인데 결론만 틀립니다."""
     q = tmp / DOC
     t = q.read_text(encoding="utf-8")
     assert "식욕억제제" in t
@@ -361,7 +361,7 @@ SIGNALS = "results/signals.csv"
 
 def c_order_broken(tmp):
     """계산 결과에서 탈모 순위를 뒤집은 꼴. 검증기가 출처 파일이 아니라
-    signals.csv 에서 다시 세므로, **계산 결과 쪽**을 고쳐야 걸린다."""
+    signals.csv 에서 다시 세므로, **계산 결과 쪽**을 고쳐야 걸립니다."""
     p = tmp / SIGNALS
     out = []
     for line in p.read_text(encoding="utf-8").splitlines():
@@ -375,7 +375,7 @@ def c_order_broken(tmp):
 
 def c_reverse_test_broken(tmp):
     """다른 결과에서도 터제파타이드가 더 높게 만든 꼴.
-    그러면 '신약 효과' 설명을 물리칠 수 없다."""
+    그러면 '신약 효과' 설명을 물리칠 수 없습니다."""
     p = tmp / SIGNALS
     out = []
     for line in p.read_text(encoding="utf-8").splitlines():
@@ -389,7 +389,7 @@ def c_reverse_test_broken(tmp):
 
 def c_overlap_hidden(tmp):
     """겹치는 인접 쌍이 있는데 한계에서 그 말을 지운 꼴.
-    단조 순위가 '전부 구별됨' 으로 읽힌다."""
+    단조 순위가 '전부 구별됨' 으로 읽힙니다."""
     patch_json(tmp, COMPARISON,
                lambda o: o.update({"limits": [L for L in o["limits"]
                                               if "신뢰구간이 겹친다" not in L]}))
@@ -424,7 +424,7 @@ def c_dula_indication_flipped(tmp):
 
 def c_ror_as_effect_size(tmp):
     """ROR 이 약물 간 크기 비교용이 아니라는 한계를 지운 꼴.
-    그러면 1.84/1.13 = 1.63배 를 효과 크기의 비로 읽게 된다."""
+    그러면 1.84/1.13 = 1.63배 를 효과 크기의 비로 읽게 됩니다."""
     patch_json(tmp, COMPARISON,
                lambda o: o.update({"limits": [L for L in o["limits"]
                                               if "크기 비교용 지표가 아니다" not in L]}))
@@ -442,7 +442,7 @@ COUNTS = "results/counts.json"
 
 def a_usage_claim_erased(tmp):
     """'보고 수는 사용량이 아니다' 를 지운 꼴. 그러면 막대 길이가
-    '이 약을 더 많이 맞는다' 로 읽힌다."""
+    '이 약을 더 많이 맞는다' 로 읽힙니다."""
     patch_text(tmp, STORY,
                "**보고 수는 사용량이 아니다.** 출시 시기",
                "**보고 수가 곧 사용량이다.** 출시 시기")
@@ -455,13 +455,13 @@ def a_team_boundary_erased(tmp):
 
 def a_report_count_wrong(tmp):
     """문서에 옮겨 적은 보고 수를 틀리게 바꾼 꼴.
-    검증기는 counts.json 에서 다시 읽으므로 걸려야 한다."""
+    검증기는 counts.json 에서 다시 읽으므로 걸려야 합니다."""
     patch_text(tmp, STORY, "181,060건", "281,060건")
 
 
 def a_biggest_drug_flipped(tmp):
     """계산 결과 쪽에서 세마글루타이드를 가장 많게 바꾼 꼴.
-    그러면 '지금 보고가 가장 많은 약' 이라는 말이 틀린다."""
+    그러면 '지금 보고가 가장 많은 약' 이라는 말이 틀립니다."""
     patch_json(tmp, COUNTS,
                lambda o: o["analyses"]["primary"]["counts"]
                .update({"D:semaglutide": 999999}))
@@ -469,7 +469,7 @@ def a_biggest_drug_flipped(tmp):
 
 def a_tirzepatide_not_new(tmp):
     """터제파타이드 보고가 옛날에도 많았던 것처럼 바꾼 꼴.
-    '거의 전부 2023년 이후' 라는 말의 근거가 사라진다."""
+    '거의 전부 2023년 이후' 라는 말의 근거가 사라집니다."""
     patch_json(tmp, COUNTS,
                lambda o: o["analyses"]["recent"]["counts"]
                .update({"D:tirzepatide": 20000}))
@@ -482,7 +482,7 @@ def a_arc_figure_missing(tmp):
 
 def a_body_says_all_quiet(tmp):
     """표는 고쳐 놓고 **표 옆 글**이 옛 판정을 그대로 든 꼴.
-    탈모 판정을 뒤집었을 때 실제로 이렇게 남아 있었고 검사 96개가 전부 통과했다."""
+    탈모 판정을 뒤집었을 때 실제로 이렇게 남아 있었고 검사 96개가 전부 통과했습니다."""
     patch_text(tmp, DOC, "계산 결과는 약과 분석에",
                "네 약 어디에서도 신호가 서지 않았다. 계산 결과는 약과 분석에")
 
@@ -503,7 +503,7 @@ def a_fired_drug_hidden(tmp):
 
 def a_premise_scope_erased(tmp):
     """무엇을 판정한 것인지 밝힌 단서를 지운 꼴.
-    그러면 '받치지 못한다' 가 '담배는 괜찮다' 로 읽힌다."""
+    그러면 '받치지 못한다' 가 '담배는 괜찮다' 로 읽힙니다."""
     patch_text(tmp, "docs/게임근거.md",
                "가운뎃줄의 **게임의 전제**를 판정한 것이고, 그",
                "네 항목을 자료로 확인한 것이고, 그")

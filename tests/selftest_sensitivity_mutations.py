@@ -1,9 +1,9 @@
-"""민감도 분석 점검의 역방향 시험 — `verify_sensitivity.py` 가 실제로 잡는지 본다.
+"""민감도 분석 점검의 역방향 시험 — `verify_sensitivity.py` 가 실제로 잡는지 봅니다.
 
     python tests/selftest_sensitivity_mutations.py
 
-민감도 분석에서 가장 하기 쉬운 거짓말은 **좋은 결과만 적는 것**이다. 탈모가 버텼다고
-쓰고 음성 대조가 깨진 것은 안 쓰는 식이다. 그래서 '숨기는 꼴' 을 여러 개 만들어 본다.
+민감도 분석에서 가장 하기 쉬운 거짓말은 **좋은 결과만 적는 것**입니다. 탈모가 버텼다고
+쓰고 음성 대조가 깨진 것은 안 쓰는 식입니다. 그래서 '숨기는 꼴' 을 여러 개 만들어 봅니다.
 """
 from __future__ import annotations
 
@@ -138,7 +138,7 @@ def s_pair_missing(tmp):
 
 def s_control_break_hidden_in_doc(tmp):
     """음성 대조가 깨진 절을 **통째로** 문서에서 지운 꼴.
-    탈모가 버텼다는 이야기만 남는다 - 민감도 분석에서 가장 하기 쉬운 거짓말이다."""
+    탈모가 버텼다는 이야기만 남습니다 - 민감도 분석에서 가장 하기 쉬운 거짓말입니다."""
     p = tmp / DOC
     s = p.read_text(encoding="utf-8")
     i, j = s.index("### 4.4 그런데 음성 대조가 깨졌다"), s.index("### 4.5 ")

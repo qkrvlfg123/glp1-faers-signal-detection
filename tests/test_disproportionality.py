@@ -3,9 +3,9 @@
     python tests/test_disproportionality.py      # 단독 실행 (표준 라이브러리만)
     python -m pytest tests                       # pytest 가 있으면
 
-테스트는 모듈 수준 `def test_*` 함수로 둔다. pytest 가 그대로 수집하고,
-저장소 점검 도구(`~/projects/docs/check_repos.py`)의 테스트 수 집계에도 그대로 잡힌다.
-아래 `main()` 은 pytest 없이도 같은 함수들을 돌린다. 실패하면 `FAIL: <이름>` 을 찍고 1 로 끝난다.
+테스트는 모듈 수준 `def test_*` 함수로 둡니다. pytest 가 그대로 수집하고,
+저장소 점검 도구(`~/projects/docs/check_repos.py`)의 테스트 수 집계에도 그대로 잡힙니다.
+아래 `main()` 은 pytest 없이도 같은 함수들을 돌립니다. 실패하면 `FAIL: <이름>` 을 찍고 1 로 끝납니다.
 
 확인하는 것
 
@@ -97,7 +97,7 @@ def cell(drug: str, outcome: str, analysis: str = "primary") -> dict:
     raise AssertionError(f"없는 조합: {analysis}/{drug}/{outcome}")
 
 
-# 손으로 푼 2x2. 아래 세 테스트가 같은 표를 쓴다.
+# 손으로 푼 2x2. 아래 세 테스트가 같은 표를 씁니다.
 HAND = (20, 80, 100, 9800)
 
 
@@ -319,8 +319,8 @@ def test_summary_matches_rows():
 
 # --------------------------------------------------------------------------- 8. README 대조
 #
-# README 의 핵심 수치가 results/ 의 값과 같은지. 본문을 고치면 여기서 걸린다.
-# README.md 가 없는 상태(저장소를 만드는 중)에서는 건너뛴다.
+# README 의 핵심 수치가 results/ 의 값과 같은지. 본문을 고치면 여기서 걸립니다.
+# README.md 가 없는 상태(저장소를 만드는 중)에서는 건너뜁니다.
 
 def test_readme_total_reports():
     text = readme()
@@ -361,8 +361,8 @@ def test_readme_quoted_rors():
 
 # --------------------------------------------------------------------------- 9. 시각화 보고서 대조
 #
-# docs/시각화보고서.md 는 그림 18장의 설계 이유를 적은 문서다. 그림 설명은 수치를 사람이
-# 옮겨 적는 자리라 가장 쉽게 어긋난다. 여기서 결과 파일과 맞춘다.
+# docs/시각화보고서.md 는 그림 18장의 설계 이유를 적은 문서입니다. 그림 설명은 수치를 사람이
+# 옮겨 적는 자리라 가장 쉽게 어긋납니다. 여기서 결과 파일과 맞춥니다.
 
 
 def vizdoc():

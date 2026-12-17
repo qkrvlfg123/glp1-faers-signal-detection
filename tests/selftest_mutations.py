@@ -1,18 +1,18 @@
-"""검증 도구의 역방향 시험 — 일부러 어긋나게 바꿔 FAIL 이 나는지 확인한다.
+"""검증 도구의 역방향 시험 — 일부러 어긋나게 바꿔 FAIL 이 나는지 확인합니다.
 
-    python tests/selftest_mutations.py       # 표준 라이브러리만 쓴다
+    python tests/selftest_mutations.py       # 표준 라이브러리만 씁니다
 
-테스트가 전부 통과한다는 사실만으로는 그 테스트가 무언가를 실제로 막고 있는지 알 수 없다.
+테스트가 전부 통과한다는 사실만으로는 그 테스트가 무언가를 실제로 막고 있는지 알 수 없습니다.
 이 스크립트는 저장소를 임시 폴더로 복사해 한 곳씩 틀리게 바꾸고,
 `tests/test_disproportionality.py` 또는 `src/check_rerun.py` 를 그대로 돌려
-**어긋남이 FAIL 로 보고되는지** 확인한다. 보고되지 않는 변경은 덮이지 않는 범위이므로 표에 남긴다.
+**어긋남이 FAIL 로 보고되는지** 확인합니다. 보고되지 않는 변경은 덮이지 않는 범위이므로 표에 남깁니다.
 
-뒤쪽에는 **반대 방향 사례**를 둔다. 환경에서 오는 차이(파이썬 버전 기록 등)는
-`src/check_portable.py` 가 통과시켜야 하는 변경이다. 잡히는 사례만 모으면 과민한 검사를
-걸러낼 수 없다.
+뒤쪽에는 **반대 방향 사례**를 둡니다. 환경에서 오는 차이(파이썬 버전 기록 등)는
+`src/check_portable.py` 가 통과시켜야 하는 변경입니다. 잡히는 사례만 모으면 과민한 검사를
+걸러낼 수 없습니다.
 
-원본 파일은 바꾸지 않는다. 모든 변경은 임시 폴더에서만 적용된다.
-종료코드 0 = 어긋낸 사례가 전부 잡혔고 환경 유래 사례는 통과했다, 1 = 그렇지 않다.
+원본 파일은 바꾸지 않습니다. 모든 변경은 임시 폴더에서만 적용됩니다.
+종료코드 0 = 어긋낸 사례가 전부 잡혔고 환경 유래 사례는 통과했습니다, 1 = 그렇지 않습니다.
 """
 from __future__ import annotations
 
@@ -34,21 +34,21 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[1]
 COPY = ["src", "tests", "results", "data", "README.md",
         "SPEC.md", "SPEC_문항.md", "SPEC_민감도.md"]
-# 시각화 보고서 대조는 docs/*.md 와 figures/*.png 를 읽는다. 이것이 복사되지 않으면
-# 그 대조가 "파일 없음"으로 조용히 건너뛰어, 어긋나게 바꿔도 통과한 것처럼 보인다.
+# 시각화 보고서 대조는 docs/*.md 와 figures/*.png 를 읽습니다. 이것이 복사되지 않으면
+# 그 대조가 "파일 없음"으로 조용히 건너뛰어, 어긋나게 바꿔도 통과한 것처럼 보입니다.
 COPY_GLOB = [("docs", "*.md"), ("figures", "*.png")]
 
 TEST_RUNNER = ("tests", "tests/test_disproportionality.py")
 RERUN_RUNNER = ("재실행", "src/check_rerun.py")
-# 환경 간 대조는 기준이 필요하다. 임시 폴더에는 git 이 없으므로 저장소를 기준으로 준다
+# 환경 간 대조는 기준이 필요합니다. 임시 폴더에는 git 이 없으므로 저장소를 기준으로 줍니다
 PORTABLE_RUNNER = ("환경간", "src/check_portable.py", "--baseline", str(ROOT))
 
 
 # --------------------------------------------------------------------------- 바꾸는 방법
 
-# 검사가 "어긋남을 보고했다"고 인정하는 표지. 종료코드만 보면 검사가 죽어도 잡힌 것으로 센다.
-# 실제로 그런 일이 있었다 — SPEC 문서를 임시 폴더에 복사하지 않아 check_rerun.py 가
-# FileNotFoundError 로 죽었고, 사례 두 개가 거짓 통과로 남아 있었다 (docs/트러블슈팅.md 19번).
+# 검사가 "어긋남을 보고했다"고 인정하는 표지. 종료코드만 보면 검사가 죽어도 잡힌 것으로 셉니다.
+# 실제로 그런 일이 있었습니다. SPEC 문서를 임시 폴더에 복사하지 않아 check_rerun.py 가
+# FileNotFoundError 로 죽었고, 사례 두 개가 거짓 통과로 남아 있었습니다 (docs/트러블슈팅.md 19번).
 FAILURE_MARKERS = ("FAIL:", "[불일치]", "예상 못한 차이", "재실행 결과가 다르다",
                    "값이 다르다", "판정 불일치", "값 불일치", "생성 중단", "[미달]")
 
@@ -289,7 +289,7 @@ CASES = [
     ("캐시 응답 건수 변경 (환경 간 대조)", m_portable_count, PORTABLE_RUNNER),
 ]
 
-# 판정이 바뀌면 안 되는 변경. 환경에서 오는 차이는 통과해야 한다
+# 판정이 바뀌면 안 되는 변경. 환경에서 오는 차이는 통과해야 합니다
 INVARIANT_CASES = [
     ("기록된 파이썬 버전이 달라짐", lambda tmp: patch_text(
         tmp, "src/analyze.py",
@@ -301,7 +301,7 @@ INVARIANT_CASES = [
         "        raise ImportError(\"테스트\")")),
 ]
 
-# 테스트가 덮지 못한다고 미리 아는 범위. 거짓 안심을 막기 위해 같이 출력한다.
+# 테스트가 덮지 못한다고 미리 아는 범위. 거짓 안심을 막기 위해 같이 출력합니다.
 NOT_COVERED = [
     "config.py 의 label_ko / origin 같은 설명 문구 (계산에 쓰이지 않는다)",
     "MedDRA PT 선정 자체의 타당성 (다른 PT 를 넣었어야 하는지는 코드로 알 수 없다)",
@@ -347,7 +347,7 @@ def run_case(name: str, mutate, runner) -> tuple[bool, str]:
         if r.returncode == 0:
             return False, f"[{label}] 통과해 버렸다"
         if not reported_failure(out):
-            # 종료코드는 0 이 아니지만 어긋남을 보고한 것이 아니다. 검사가 죽은 것이다
+            # 종료코드는 0 이 아니지만 어긋남을 보고한 것이 아닙니다. 검사가 죽은 것입니다
             return False, f"[{label}] 검사가 실행되지 못했다 — {first_failure(out)}"
         caught = True
         detail = first_failure(out)

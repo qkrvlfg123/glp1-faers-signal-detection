@@ -1,13 +1,13 @@
-"""STEP 1 논문 표 3 을 PDF 에서 그대로 읽어 `data/sources/step1_table3.json` 을 만든다.
+"""STEP 1 논문 표 3 을 PDF 에서 그대로 읽어 `data/sources/step1_table3.json` 을 만듭니다.
 
     python src/build_step1_source.py <논문 PDF 경로>
 
-스크립트로 만드는 이유 — 수치를 손으로 옮겨 적으면 옮겨 적는 과정이 검증되지 않는다.
-표의 줄을 정규식으로 끊어 넣고, 넣은 줄을 그대로 `quote` 에 함께 저장한다.
-나중에 `src/verify_step1.py` 가 같은 PDF 로 전 항목을 재대조한다.
+스크립트로 만드는 이유 — 수치를 손으로 옮겨 적으면 옮겨 적는 과정이 검증되지 않습니다.
+표의 줄을 정규식으로 끊어 넣고, 넣은 줄을 그대로 `quote` 에 함께 저장합니다.
+나중에 `src/verify_step1.py` 가 같은 PDF 로 전 항목을 재대조합니다.
 
-PDF 는 저작물이므로 저장소에 넣지 않는다. 그래서 이 스크립트는 CI 에서 돌지 않는다.
-저장소에 남는 것은 산출된 JSON (수치 + 인용 문자열 + PDF sha256) 뿐이다.
+PDF 는 저작물이므로 저장소에 넣지 않습니다. 그래서 이 스크립트는 CI 에서 돌지 않습니다.
+저장소에 남는 것은 산출된 JSON (수치 + 인용 문자열 + PDF sha256) 뿐입니다.
 
 출처: Wilding JPH et al. Once-Weekly Semaglutide in Adults with Overweight or Obesity.
 N Engl J Med 2021;384:989-1002. DOI 10.1056/NEJMoa2032183. Table 3 (p.998).
@@ -46,7 +46,7 @@ CITATION = {
 N_DRUG, N_PLACEBO = 1306, 655
 
 # 표에 인쇄된 줄 순서대로. 같은 이름이 두 번 나오는 행(Gastrointestinal disorders)이 있어
-# 순서로 구분한다. 이름만으로 찾으면 중단 사유 행과 안전중점 행이 섞인다.
+# 순서로 구분합니다. 이름만으로 찾으면 중단 사유 행과 안전중점 행이 섞입니다.
 ROWS = [
     ("any_ae", "Any adverse event", "전체 이상반응"),
     ("serious_ae", "Serious adverse events", "중대한 이상반응"),
@@ -76,7 +76,7 @@ ROWS = [
     ("hypoglycemia", "Hypoglycemia", "저혈당"),
 ]
 
-# 표 3 에 없는 항목. 0 이 아니라 "표에 없음"이다. 둘을 섞으면 "시험에서 안 나왔다"로 읽힌다.
+# 표 3 에 없는 항목. 0 이 아니라 "표에 없음"입니다. 둘을 섞으면 "시험에서 안 나왔다"로 읽힙니다.
 ABSENT = {
     "alopecia": "탈모",
     "thyroid_neoplasm": "갑상선 종양",
@@ -94,9 +94,9 @@ PAT = re.compile(r"^(?P<label>[A-Za-z][A-Za-z\s,/‐-]*?)(?:[*†‡§¶‖]+)?\
 
 
 # --- BMI 구간별 분포 (표 1) ---------------------------------------------------
-# 게임 1번 문항이 BMI 기준을 다루고, 한국 허가사항 효능효과도 BMI 로 적혀 있다.
-# 그러면 그 근거가 된 임상시험의 사람들이 어느 BMI 였는지가 판정의 일부가 된다.
-# 평균 37.8 이고, 허가 하한 구간(BMI 30 미만)에 있던 사람은 6.2% 뿐이다.
+# 게임 1번 문항이 BMI 기준을 다루고, 한국 허가사항 효능효과도 BMI 로 적혀 있습니다.
+# 그러면 그 근거가 된 임상시험의 사람들이 어느 BMI 였는지가 판정의 일부가 됩니다.
+# 평균 37.8 이고, 허가 하한 구간(BMI 30 미만)에 있던 사람은 6.2% 뿐입니다.
 BMI_DIST = [("<30", "81 (6.2)", "36 (5.5)"),
             ("≥30 to <35", "436 (33.4)", "207 (31.6)"),
             ("≥35 to <40", "406 (31.1)", "208 (31.8)"),
@@ -106,9 +106,9 @@ ENROLL_QUOTE = ("either a BMI of 30 or greater or a BMI of 27 or greater with on
                 "more treated or untreated weight-related coexist- ing conditions")
 
 # --- 체중 감량 목표 달성 비율 -------------------------------------------------
-# **분모를 조심한다.** 논문이 쓴 비율의 분모는 68주에 자료가 있던 사람(1212·577)이고
-# 무작위배정 인원(1306·655)이 아니다. 같은 분자를 두 분모로 나눠 둘 다 적는다.
-# 하나만 적으면 어느 쪽 비율인지 알 수 없고, 무작위배정 기준 비율이 더 낮다.
+# **분모를 조심합니다.** 논문이 쓴 비율의 분모는 68주에 자료가 있던 사람(1212·577)이고
+# 무작위배정 인원(1306·655)이 아닙니다. 같은 분자를 두 분모로 나눠 둘 다 적습니다.
+# 하나만 적으면 어느 쪽 비율인지 알 수 없고, 무작위배정 기준 비율이 더 낮습니다.
 THRESH = [("5% or more", 1047, "86.4", 182, "31.5"),
           ("10% or more", 838, "69.1", 69, "12.0"),
           ("15% or more", 612, "50.5", 28, "4.9")]
@@ -117,9 +117,9 @@ THRESH_DENOM_QUOTE = ("the numbers of participants for whom data were available 
                       "week 68 visit")
 
 # --- 체성분 (DXA 하위집단) ----------------------------------------------------
-# 절대 제지방량은 줄었고 비율은 늘었다. 두 말이 같이 있어야 뜻이 산다.
-# 킬로그램 수치는 보충자료 표 S5 에 있고 그 파일은 받지 않았다. 그래서 적지 않는다.
-# 쪽 넘김 때문에 문장이 'ab-' 와 'solute' 로 끊겨 있어 두 토막으로 대조한다.
+# 절대 제지방량은 줄었고 비율은 늘었습니다. 두 말이 같이 있어야 뜻이 삽니다.
+# 킬로그램 수치는 보충자료 표 S5 에 있고 그 파일은 받지 않았습니다. 그래서 적지 않습니다.
+# 쪽 넘김 때문에 문장이 'ab-' 와 'solute' 로 끊겨 있어 두 토막으로 대조합니다.
 LEAN_QUOTES = ["Although total lean body mass decreased in ab",
                "solute terms (kg), the proportion of lean body mass relative to total "
                "body mass increased with semaglutide"]
@@ -172,7 +172,7 @@ def main() -> int:
     parsed = parse(text)
     found = parsed["found"]
 
-    # 표에서 읽은 줄 수와 기대한 행 수가 맞는지 먼저 본다. 적게 읽혔으면 조용히 틀린 표가 나온다
+    # 표에서 읽은 줄 수와 기대한 행 수가 맞는지 먼저 봅니다. 적게 읽혔으면 조용히 틀린 표가 나옵니다
     if len(found) != len(ROWS):
         print(f"행 수가 다르다: 기대 {len(ROWS)}, 읽음 {len(found)}")
         for lab, _ in found:
@@ -180,7 +180,7 @@ def main() -> int:
         return 1
 
 
-    # --- 표 3 밖의 수치. 한 글자도 안 맞으면 멈춘다 -----------------------------
+    # --- 표 3 밖의 수치. 한 글자도 안 맞으면 멈춥니다 -----------------------------
     flat = re.sub(r"\s+", " ", text)
     miss = []
     for band, drug, plac in BMI_DIST:
@@ -207,7 +207,7 @@ def main() -> int:
             print(f"  [실패] {line} 를 PDF 에서 찾지 못했다")
         return 1
 
-    # 논문이 쓴 비율의 분모는 68주 자료가 있던 사람이다. 무작위배정 기준으로도 계산해 둔다.
+    # 논문이 쓴 비율의 분모는 68주 자료가 있던 사람입니다. 무작위배정 기준으로도 계산해 둡니다.
     thresholds = []
     for lv, n_d, p_d, n_p, p_p in THRESH:
         thresholds.append({

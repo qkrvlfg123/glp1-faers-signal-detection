@@ -4,17 +4,17 @@
 
 산출: data/sources/reimbursement_korea.json
 
-게임은 "위고비 오남용을 조심하라" 고 말했다. 그 뒤 6개월 동안 제도 쪽에서 두 가지가
-움직였다 — **급여 심사가 시작됐고**, **심평원이 오남용 관리를 강화하겠다고 밝혔다.**
+게임은 "위고비 오남용을 조심하라" 고 말했습니다. 그 뒤 6개월 동안 제도 쪽에서 두 가지가
+움직였다 — **급여 심사가 시작됐고**, **심평원이 오남용 관리를 강화하겠다고 밝혔습니다.**
 
 **이 파일에서 지키는 것.**
 
 * `kind` 는 `primary`(1차 출처를 직접 열어 읽음) / `secondary`(보도가 인용한 것을
-  기사 원문에서 읽음) / `absent`(없다는 것을 확인함) 로 나눈다.
-* `absent` 에는 **무엇을 찾아봤는지**(`searched`)와 **왜 없는지**(`why`)를 적는다.
-* 보도로만 아는 수는 `secondary` 다. 국회 제출자료의 **원자료는 받지 못했다.**
-* 수치를 옮길 때는 **내부 산술이 맞물리는지** 확인한다. 부분의 합이 전체와 같은지,
-  비율이 빈도에서 나오는지를 아래 `_validate()` 가 기계로 본다.
+  기사 원문에서 읽음) / `absent`(없다는 것을 확인함) 로 나눕니다.
+* `absent` 에는 **무엇을 찾아봤는지**(`searched`)와 **왜 없는지**(`why`)를 적습니다.
+* 보도로만 아는 수는 `secondary`입니다. 국회 제출자료의 **원자료는 받지 못했습니다.**
+* 수치를 옮길 때는 **내부 산술이 맞물리는지** 확인합니다. 부분의 합이 전체와 같은지,
+  비율이 빈도에서 나오는지를 아래 `_validate()` 가 기계로 봅니다.
 """
 from __future__ import annotations
 
@@ -300,7 +300,7 @@ def _validate() -> list[str]:
     """옮겨 적은 수의 내부 산술을 기계로 본다. 합이 맞지 않으면 옮기다 틀린 것이다."""
     bad: list[str] = []
 
-    # --- DUR 표: 부분의 합이 전체와 같아야 한다
+    # --- DUR 표: 부분의 합이 전체와 같아야 합니다
     t = ITEMS["kr_dur_wegovy_override"]["table"]
     s_warn = sum(r["경고"] for r in t["항목"])
     s_keep = sum(r["유지"] for r in t["항목"])
@@ -308,9 +308,9 @@ def _validate() -> list[str]:
         bad.append(f"DUR 항목별 경고의 합이 다르다: {s_warn:,} != {t['경고']:,}")
     if s_keep != t["유지"]:
         bad.append(f"DUR 항목별 유지의 합이 다르다: {s_keep:,} != {t['유지']:,}")
-    # 비율이 빈도에서 나오는지 본다. 기사가 올림/내림 중 무엇을 썼는지는 모르므로
-    # 0.1 까지 봐 주되, **round() 와 어긋나는 항목은 따로 적게 만든다.** 작은 차이를
-    # 조용히 넘기면 '맞물린다' 는 말이 느슨해진다
+    # 비율이 빈도에서 나오는지 봅니다. 기사가 올림/내림 중 무엇을 썼는지는 모르므로
+    # 0.1 까지 봐 주되, **round() 와 어긋나는 항목은 따로 적게 만듭니다.** 작은 차이를
+    # 조용히 넘기면 '맞물린다' 는 말이 느슨해집니다
     off = []
     for r in t["항목"]:
         got = _pct(r["유지"], r["경고"])
@@ -330,7 +330,7 @@ def _validate() -> list[str]:
     if t["유지"] > t["경고"]:
         bad.append("유지가 경고보다 많다")
 
-    # --- 기관 쏠림: 상위10 평균 x 10 = 상위10 합계, 배수도 맞아야 한다
+    # --- 기관 쏠림: 상위10 평균 x 10 = 상위10 합계, 배수도 맞아야 합니다
     c = ITEMS["kr_dur_wegovy_override"]["concentration"]
     if abs(c["위고비 상위10 기관당 평균"] * 10 - c["위고비 상위10 기관 점검"]) > 10:
         bad.append("상위10 기관당 평균 x 10 이 합계와 다르다")
@@ -347,7 +347,7 @@ def _validate() -> list[str]:
     if gap and "388" not in ITEMS["kr_dur_duplicate_glp1"]["limits"]:
         bad.append(f"연도별 합과 합계의 차이 {gap} 을 한계에 적지 않았다")
 
-    # --- 연령: 20대 + 30대가 52.9 와 맞아야 한다
+    # --- 연령: 20대 + 30대가 52.9 와 맞아야 합니다
     a = ITEMS["kr_mounjaro_overtook"]["age"]
     band = {b["대"]: b["비율"] for b in a["구간"]}
     if abs(band["20대"] + band["30대"] - a["마운자로 20·30대 비중"]) > 0.05:
@@ -355,7 +355,7 @@ def _validate() -> list[str]:
     if sum(band.values()) > 100:
         bad.append("연령 구간 합이 100을 넘는다")
 
-    # --- 'absent' 에는 찾아본 것과 이유가 있어야 한다
+    # --- 'absent' 에는 찾아본 것과 이유가 있어야 합니다
     for k, v in ITEMS.items():
         if v["kind"] == "absent":
             for f in ("searched", "why"):
@@ -369,7 +369,7 @@ def _validate() -> list[str]:
         if v["kind"] not in ("primary", "secondary", "absent"):
             bad.append(f"{k}: kind 값이 정해진 것이 아니다")
 
-    # --- 1차 출처로 확인한 것에는 무엇을 봤는지가 있어야 한다
+    # --- 1차 출처로 확인한 것에는 무엇을 봤는지가 있어야 합니다
     n = ITEMS["kr_not_yet_reviewed"]
     if not n.get("checked"):
         bad.append("약평위 확인 목록이 없다")

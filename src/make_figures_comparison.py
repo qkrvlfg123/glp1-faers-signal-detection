@@ -1,4 +1,4 @@
-"""비교군 그림. `src/make_figures.py` 의 서식·색을 그대로 가져와 쓴다.
+"""비교군 그림. `src/make_figures.py` 의 서식·색을 그대로 가져와 씁니다.
 
     python src/make_figures_comparison.py
 
@@ -6,15 +6,15 @@
     fig11_alopecia_by_drug.png     네 약물의 탈모 ROR 과 감량 폭 — 기전의 예측과 맞는지
     fig12_tirzepatide_vs_sema.png  17개 결과 전부에서 두 약을 비교 (반대 방향 시험)
 
-**fig11 이 보여야 하는 것.** 감량 폭이 큰 쪽부터 왼쪽에 놓고, 탈모 ROR 이 같은 방향으로
-내려가는지. 신뢰구간을 그려서 **어느 인접 쌍이 겹치는지**가 눈에 보이게 한다 — 순위가
-단조롭다는 것과 인접 쌍이 모두 구별된다는 것은 다른 말이다.
+**fig11 이 보여야 하는 것** 감량 폭이 큰 쪽부터 왼쪽에 놓고, 탈모 ROR 이 같은 방향으로
+내려가는지. 신뢰구간을 그려서 **어느 인접 쌍이 겹치는지**가 눈에 보이게 합니다. 순위가
+단조롭다는 것과 인접 쌍이 모두 구별된다는 것은 다른 말입니다.
 
-**fig12 가 보여야 하는 것.** "터제파타이드가 신약이라 보고가 몰렸다" 가 설명이 되는지.
-설명이 된다면 모든 점이 대각선 위쪽에 있어야 한다. 탈모만 위에 있고 나머지가 아래에
-있으면 그 설명은 쓸 수 없다.
+**fig12 가 보여야 하는 것** "터제파타이드가 신약이라 보고가 몰렸다" 가 설명이 되는지.
+설명이 된다면 모든 점이 대각선 위쪽에 있어야 합니다. 탈모만 위에 있고 나머지가 아래에
+있으면 그 설명은 쓸 수 없습니다.
 
-신호 여부는 색이 아니라 표식으로 구분한다 (색각 이상에서도 읽히게).
+신호 여부는 색이 아니라 표식으로 구분합니다 (색각 이상에서도 읽히게).
 """
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def fig11(doc: dict) -> None:
     """감량 폭 순서대로 놓고 탈모 ROR 을 신뢰구간과 함께 그린다. 겹치는 쌍이 드러나게 한다."""
     order = doc["prediction"]["expected_order"]
     ko = {d["key"]: d["label_ko"] for d in doc["drugs"]}
-    # 눈금 글자에서만 하이픈으로 바꾼다. 출처 파일의 인용문은 원문 그대로 두어야 한다
+    # 눈금 글자에서만 하이픈으로 바꿉니다. 출처 파일의 인용문은 원문 그대로 두어야 합니다
     loss = {d["key"]: d["weight_loss"].replace(MINUS, "-") for d in doc["drugs"]}
     per = doc["computed"]["analyses"]["primary"]["per_drug"]
 
@@ -63,14 +63,14 @@ def fig11(doc: dict) -> None:
     for i, k in enumerate(order):
         v = per[k]
         lo, hi = v["ci"]
-        # 신호 여부는 표식으로. 색만으로 구분하지 않는다
+        # 신호 여부는 표식으로. 색만으로 구분하지 않습니다
         sig = v["status"] == "signal"
         ax.errorbar(i, v["ror"], yerr=[[v["ror"] - lo], [hi - v["ror"]]],
                     fmt="s" if sig else "o", color=BLUE if sig else ORANGE,
                     markersize=9, capsize=5, lw=1.6,
                     markerfacecolor=BLUE if sig else "white",
                     markeredgewidth=1.8, zorder=3)
-        # 값과 건수를 점 오른쪽에 둔다. 축 아래에 두면 눈금 글자와 겹쳐 잘린다
+        # 값과 건수를 점 오른쪽에 둡니다. 축 아래에 두면 눈금 글자와 겹쳐 잘린다
         ax.annotate(f"{v['ror']:.2f}", (i, v["ror"]), textcoords="offset points",
                     xytext=(13, 3), fontsize=10, zorder=4)
         # 건수는 왼쪽에. 값과 같은 쪽에 두면 겹침 표시 글자와 부딪힌다
@@ -82,8 +82,8 @@ def fig11(doc: dict) -> None:
                 textcoords="offset points", xytext=(0, 5), ha="right",
                 fontsize=8, color=NEUTRAL)
 
-    # 겹치는 인접 쌍은 두 신뢰구간이 실제로 겹치는 높이에 표시한다.
-    # 순위가 단조롭다는 것과 인접 쌍이 모두 구별된다는 것은 다른 말이다
+    # 겹치는 인접 쌍은 두 신뢰구간이 실제로 겹치는 높이에 표시합니다.
+    # 순위가 단조롭다는 것과 인접 쌍이 모두 구별된다는 것은 다른 말입니다
     for pair in doc["computed"]["analyses"]["primary"]["adjacent_pairs"]:
         if not pair["겹침"]:
             continue
@@ -91,9 +91,9 @@ def fig11(doc: dict) -> None:
         a, b = order.index(ka), order.index(kb)
         lo = max(per[ka]["ci"][0], per[kb]["ci"][0])
         hi = min(per[ka]["ci"][1], per[kb]["ci"][1])
-        # 띠를 양 끝에서 들여 그린다. 점 바로 옆까지 칠하면 값·건수 글자가 묻힌다
+        # 띠를 양 끝에서 들여 그립니다. 점 바로 옆까지 칠하면 값·건수 글자가 묻힌다
         ax.fill_between([a + 0.22, b - 0.22], lo, hi, color=ORANGE, alpha=0.16, zorder=0)
-        # ROR=1 점선 위에 걸리므로 흰 바탕을 깔아 읽히게 한다
+        # ROR=1 점선 위에 걸리므로 흰 바탕을 깔아 읽히게 합니다
         ax.annotate("두 구간이 겹침", ((a + b) / 2, (lo + hi) / 2),
                     ha="center", va="center", fontsize=8.5, color=ORANGE, zorder=5,
                     bbox=dict(boxstyle="round,pad=0.25", facecolor="white",
@@ -129,7 +129,7 @@ def fig12(doc: dict, data: list[dict]) -> None:
                 textcoords="offset points", xytext=(10, -18), ha="left",
                 fontsize=9, color=GREY_MARK)
 
-    # 위쪽(터제파타이드가 더 높은 것)만 이름을 단다. 아래쪽은 이름이 겹쳐 읽히지 않는다
+    # 위쪽(터제파타이드가 더 높은 것)만 이름을 답니다. 아래쪽은 이름이 겹쳐 읽히지 않습니다
     for o, s_, t_ in pts:
         above = t_ > s_
         ax.scatter(s_, t_, s=96 if above else 40,

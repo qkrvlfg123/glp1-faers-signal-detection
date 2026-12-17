@@ -1,16 +1,16 @@
-"""`data/sources/step1_table3.json` 이 논문 PDF 와 같은지 다시 대조한다.
+"""`data/sources/step1_table3.json` 이 논문 PDF 와 같은지 다시 대조합니다.
 
     python src/verify_step1.py <논문 PDF 경로>
 
-`build_step1_source.py` 가 만든 값을 그대로 믿지 않기 위한 역방향 확인이다.
-PDF 를 다시 읽어 세 가지를 본다.
+`build_step1_source.py` 가 만든 값을 그대로 믿지 않기 위한 역방향 확인입니다.
+PDF 를 다시 읽어 세 가지를 봅니다.
 
-    1. sha256 이 JSON 에 적힌 것과 같은지 (다른 판본의 PDF 로 대조하면 의미가 없다)
+    1. sha256 이 JSON 에 적힌 것과 같은지 (다른 판본의 PDF 로 대조하면 의미가 없습니다)
     2. 표 행마다 네 숫자(인원, %, 건수, 100인년당)가 전부 같은지
     3. JSON 에 저장한 `quote` 문자열이 PDF 안에 실제로 그대로 있는지
 
-PDF 는 저작물이라 저장소에 없다. 그래서 이 스크립트는 CI 에서 돌지 않고, PDF 를 가진
-사람이 손으로 돌린다. 마지막 실행 결과는 `docs/출처대조.md` 에 적는다.
+PDF 는 저작물이라 저장소에 없습니다. 그래서 이 스크립트는 CI 에서 돌지 않고, PDF 를 가진
+사람이 손으로 돌립니다. 마지막 실행 결과는 `docs/출처대조.md` 에 적습니다.
 
 종료코드 0 = 전부 일치, 1 = 불일치, 2 = PDF 없음.
 """
@@ -89,11 +89,11 @@ def main() -> int:
     print(f"  숫자 {n_val}개, 인용문 {len(ROWS)}개 대조")
 
     print("\n## 표에 없다고 적은 항목 (표 3 구역만 대조)")
-    # 여기서 확인하는 주장은 "표 3 에 해당 행이 없다" 다. 그래서 표 구역만 본다.
-    # 논문 전체를 보면 참고문헌 제목의 "gastric emptying" 같은 것에 걸려 거짓 불일치가 난다.
+    # 여기서 확인하는 주장은 "표 3 에 해당 행이 없다"입니다. 그래서 표 구역만 봅니다.
+    # 논문 전체를 보면 참고문헌 제목의 "gastric emptying" 같은 것에 걸려 거짓 불일치가 납니다.
     absent = [k for k, v in stored["rows"].items() if not v["in_table"]]
     for key in sorted(absent):
-        # 영어 이름이 없는 항목이라 라벨로는 못 찾는다. 대표 영어 단어로 본문 전체를 본다
+        # 영어 이름이 없는 항목이라 라벨로는 못 찾습니다. 대표 영어 단어로 본문 전체를 봅니다
         words = {"alopecia": ["alopecia", "hair loss"],
                  "thyroid_neoplasm": ["thyroid"],
                  "cholecystitis": ["cholecystitis"],
@@ -141,7 +141,7 @@ def main() -> int:
                 else f"{lv} ({row['drug_n']} [{row['drug_pct_as_published']}%]")
         want = f"{head} vs. {row['placebo_n']} [{row['placebo_pct_as_published']}%])"
         hit = want in flat
-        # 저장한 '무작위배정 기준' 비율을 여기서 다시 계산한다. 옮겨 적다 틀리면 걸린다.
+        # 저장한 '무작위배정 기준' 비율을 여기서 다시 계산합니다. 옮겨 적습니다 틀리면 걸립니다.
         calc = round(100 * row["drug_n"] / nd, 1)
         same = abs(calc - row["drug_pct_of_randomized"]) < 1e-9
         calc_p = round(100 * row["placebo_n"] / np_, 1)

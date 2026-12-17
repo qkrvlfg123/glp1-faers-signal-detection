@@ -4,12 +4,12 @@
 
 산출: figures/fig17_controls.png
 
-**이 그림이 보여야 하는 것.** 왼쪽은 "음성 대조가 1.0 에 모이지 않는다" 는 것이다.
-약마다 대조 전체가 다른 높이로 흩어지고, 그 흩어진 폭 안에 탈모가 들어가는지가 판정이다.
-오른쪽은 "같은 성분인데 적응증이 다르면 갈린다" 는 것이다 — 그래서 성분으로만 세면
-집단이 섞인다.
+**이 그림이 보여야 하는 것.** 왼쪽은 "음성 대조가 1.0 에 모이지 않는다" 는 것입니다.
+약마다 대조 전체가 다른 높이로 흩어지고, 그 흩어진 폭 안에 탈모가 들어가는지가 판정입니다.
+오른쪽은 "같은 성분인데 적응증이 다르면 갈린다" 는 것입니다. 그래서 성분으로만 세면
+집단이 섞입니다.
 
-수치는 results/negative_controls.json 에서 읽는다. 손으로 옮기지 않는다.
+수치는 results/negative_controls.json 에서 읽습니다. 손으로 옮기지 않습니다.
 """
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def main() -> int:
                    linewidth=1.0, zorder=3)
         ax.plot([i - 0.20, i + 0.20], [b["median"]] * 2, color=INK2,
                 linewidth=1.8, zorder=4)
-        # 기준에서 걸러낸 두 대조도 보여 준다 — 어디에 있었는지가 이 단계의 요점이다
+        # 기준에서 걸러낸 두 대조도 보여 줍니다. 어디에 있었는지가 이 단계의 요점입니다
         ye = [c["rows"][k]["ror"] for c in excl if c["ko"] in ("교통사고", "치아 파절")]
         ax.scatter([i + 0.30] * len(ye), ye, s=30, marker="x", color=ORANGE,
                    linewidth=1.3, zorder=3)
@@ -115,8 +115,8 @@ def main() -> int:
         plt.Line2D([], [], marker="D", color=BLUE, markerfacecolor="white",
                    linestyle="none", markersize=9, label="탈모 (범위 안)"),
     ]
-    # 범례를 축 안에 두면 세마글루타이드의 가장 높은 대조(일광화상)를 가린다.
-    # 그 점이 이 그림에서 가장 중요한 점 중 하나이므로 축 밖으로 내린다
+    # 범례를 축 안에 두면 세마글루타이드의 가장 높은 대조(일광화상)를 가립니다.
+    # 그 점이 이 그림에서 가장 중요한 점 중 하나이므로 축 밖으로 내립니다
     ax.legend(handles=hd, loc="upper left", bbox_to_anchor=(-0.02, -0.105),
               ncol=2, fontsize=8.8, frameon=False,
               handletextpad=0.6, labelspacing=0.45, columnspacing=1.6)

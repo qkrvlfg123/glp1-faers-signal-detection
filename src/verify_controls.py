@@ -2,8 +2,8 @@
 
     python src/verify_controls.py
 
-**적힌 값을 읽지 않는다.** ROR 은 저장된 칸 수에서 다시 계산하고, 바탕은 대조 목록에서
-다시 구하고, 판정은 범위에서 다시 낸다. 문서 검사는 절 단위로 범위를 잘라 본다.
+**적힌 값을 읽지 않습니다.** ROR 은 저장된 칸 수에서 다시 계산하고, 바탕은 대조 목록에서
+다시 구하고, 판정은 범위에서 다시 냅니다. 문서 검사는 절 단위로 범위를 잘라 봅니다.
 """
 from __future__ import annotations
 
@@ -174,7 +174,7 @@ def main() -> int:
                 pri[(r["drug"], r["outcome"])] = r
     check(f"결과 {len(C.OUTCOMES)}개가 모두 있다",
           len(oc) == len(C.OUTCOMES), str(sorted(oc)))
-    # **적힌 ROR 을 믿지 않는다.** signals.csv 의 2x2 칸에서 다시 계산한다
+    # **적힌 ROR 을 믿지 않습니다.** signals.csv 의 2x2 칸에서 다시 계산합니다
     badv, badr = [], []
     for g, row in oc.items():
         for k, r in row.items():
@@ -194,8 +194,8 @@ def main() -> int:
     check("ROR 을 signals.csv 의 칸에서 다시 계산해도 같다", not badr, str(badr[:3]))
     check("판정을 바탕에서 다시 지어도 같다", not badv, str(badv[:3]))
 
-    # 양성 대조 구실 — 위장관 증상이 네 약 모두에서 벗어나야 이 자를 쓸 수 있다.
-    # 다 깎여 내려오면 '범위 안' 은 아무것도 뜻하지 않는다
+    # 양성 대조 구실 — 위장관 증상이 네 약 모두에서 벗어나야 이 자를 쓸 수 있습니다.
+    # 다 깎여 내려오면 '범위 안' 은 아무것도 뜻하지 않습니다
     gi = [g for g in ("nausea", "vomiting", "constipation", "gastric_emptying")
           if g in oc]
     notout = [f"{k}/{g}" for g in gi for k, r in oc[g].items()
@@ -203,7 +203,7 @@ def main() -> int:
     check("위장관 증상 넷은 네 약 모두에서 바탕을 벗어난다 (자가 작동한다)",
           not notout, str(notout))
 
-    # 갈리는 칸을 다시 지어 본다
+    # 갈리는 칸을 다시 지어 봅니다
     want_moved = set()
     for g, row in oc.items():
         for k, r in row.items():
@@ -220,7 +220,7 @@ def main() -> int:
           all(o["label_ko"] in s44 for o in C.OUTCOMES),
           str([o["label_ko"] for o in C.OUTCOMES if o["label_ko"] not in s44]))
     # 값이 그 절 **어딘가에** 있는지만 보면 뚫린다 — 바로 위 큰 표에 같은 수가
-    # 이미 있어서, 갈리는 칸의 표를 지워도 그냥 통과했다. **줄 단위로** 본다
+    # 이미 있어서, 갈리는 칸의 표를 지워도 그냥 통과했습니다. **줄 단위로** 봅니다
     lines44 = [" ".join(ln.split()) for ln in s44.splitlines()]
     miss = []
     for m in s["moved"]:
@@ -229,8 +229,8 @@ def main() -> int:
             miss.append("/".join(want))
     check("갈리는 칸이 약·결과·값을 한 줄에 담아 4.4 절에 적혀 있다",
           not miss, str(miss))
-    # 갈리는 칸이 한 약에 몰린 것은 유리한 사실이 아니다. 지우면 걸려야 한다.
-    # "모두" 와 약 이름은 그 절의 다른 자리에도 있으므로 **붙은 꼴**을 요구한다
+    # 갈리는 칸이 한 약에 몰린 것은 유리한 사실이 아닙니다. 지우면 걸려야 합니다.
+    # "모두" 와 약 이름은 그 절의 다른 자리에도 있으므로 **붙은 꼴**을 요구합니다
     only = sorted({m["drug_ko"] for m in s["moved"]})
     flat44 = "".join(s44.split())
     if len(only) == 1:
@@ -251,7 +251,7 @@ def main() -> int:
           "구별하지 못한다" in s45 and "일어나지 않는다" in s45,
           "둔한 자와 없는 신호를 가르지 않았다")
     check("4.5 절이 자가 무뎌지는 쪽을 숨기지 않는다",
-          # 종결이 "때문이다" 에서 "때문" 으로 바뀌어도 같은 말이므로 어미는 빼고 본다
+          # 종결이 "때문이다" 에서 "때문" 으로 바뀌어도 같은 말이므로 어미는 빼고 봅니다
           "무디기 때문" in s45, "방법의 한계가 없다")
     check("그림 fig18 이 있다",
           (ROOT / "figures" / "fig18_outcomes_vs_baseline.png").exists(), "없다")
@@ -261,7 +261,7 @@ def main() -> int:
     reb_p = ROOT / "docs" / "반론.md"
     check("docs/반론.md 가 있다", reb_p.exists(), "없다")
     reb = reb_p.read_text(encoding="utf-8") if reb_p.exists() else ""
-    # 바탕 범위와 너비를 **다시 계산해** 문서와 맞춘다
+    # 바탕 범위와 너비를 **다시 계산해** 문서와 맞춥니다
     for k in ("semaglutide", "tirzepatide"):
         b = s["baseline"][k]
         want = f"{b['min']:.2f}~{b['max']:.2f}"
@@ -300,8 +300,8 @@ def main() -> int:
     tz = s["baseline"]["tirzepatide"]
     check("설계 5 가 터제파타이드 바탕 중앙값을 자료대로 적는다",
           f"{tz['median']:.2f}" in dz, f"{tz['median']:.2f}")
-    # 역방향 시험 수를 세어 문서와 맞춘다 — 적어 두고 늘리지 않으면 낡는다.
-    # 줄 모양으로 세면 들여쓰기가 다른 파일에서 빗나간다. 구문으로 센다
+    # 역방향 시험 수를 세어 문서와 맞춥니다. 적어 두고 늘리지 않으면 낡습니다.
+    # 줄 모양으로 세면 들여쓰기가 다른 파일에서 빗나갑니다. 구문으로 셉니다
     import ast as _ast
     n_mut = 0
     for mf in sorted((ROOT / "tests").glob("selftest_*mutations.py")):
@@ -326,15 +326,15 @@ def main() -> int:
     fp = json.loads(fp_p.read_text(encoding="utf-8")) if fp_p.exists() else {}
     dcheck_p = ROOT / "docs" / "데이터점검.md"
     dcheck = dcheck_p.read_text(encoding="utf-8") if dcheck_p.exists() else ""
-    # 수가 문서 **어딘가에** 있는지만 보면 뚫린다. 그 줄에 낱말과 수가 함께 있는지 본다
+    # 수가 문서 **어딘가에** 있는지만 보면 뚫립니다. 그 줄에 낱말과 수가 함께 있는지 봅니다
     docs_txt = {"데이터점검 2": dcheck, "데이터점검 2.1": dcheck, "대조 3.1": doc}
     gone = []
     for it in fp.get("items", []):
         t = docs_txt.get(it["doc"], "")
         want = f"{it['count']:,}" if it["count"] >= 1000 else str(it["count"])
         lines = [" ".join(l.split()) for l in t.splitlines() if l.strip().startswith("|")]
-        # 표 꼴이 둘이다 — 약이 줄인 표(2.1·3.1)와 field 가 줄인 표(2절)다.
-        # 어느 쪽이든 **줄 이름과 수가 한 줄에** 있어야 한다
+        # 표 꼴이 둘이다 — 약이 줄인 표(2.1·3.1)와 field 가 줄인 표(2절)입니다.
+        # 어느 쪽이든 **줄 이름과 수가 한 줄에** 있어야 합니다
         tail = it["field"].split("patient.drug.")[-1]
         if not any(want in l and (it["term"] in l or tail in l) for l in lines):
             gone.append(f"{it['doc']}/{it['term']} {want}")
@@ -346,13 +346,13 @@ def main() -> int:
     check("항목마다 질의 글자가 있다",
           all(it.get("query", "").startswith("https://api.fda.gov/")
               for it in fp.get("items", [])), "빠진 항목이 있다")
-    # 과장된 재현 주장을 되돌리면 잡는다
+    # 과장된 재현 주장을 되돌리면 잡습니다
     flat_dc = "".join(dcheck.split())
     check("데이터점검이 '수치는 전부 data_checks.json 에 있다' 고 적지 않는다",
           "수치는전부[`results/data_checks.json`]" not in flat_dc,
           "되풀이할 수 없는 수까지 그 파일에 있다고 적혀 있다")
-    # 한 번 나오는지만 보면, 두 자리 중 하나를 지워도 통과한다. 실제로 놓쳤다.
-    # 되풀이할 수 없는 수가 든 표가 둘이므로 **두 자리 다** 요구한다
+    # 한 번 나오는지만 보면, 두 자리 중 하나를 지워도 통과합니다. 실제로 놓쳤습니다.
+    # 되풀이할 수 없는 수가 든 표가 둘이므로 **두 자리 다** 요구합니다
     check("데이터점검이 한 번만 읽은 수라고 두 자리에서 밝힌다",
           flat_dc.count("한번만읽은수") >= 2 and dcheck.count("field_probe.json") >= 3,
           f"'한 번만 읽은 수' {flat_dc.count('한번만읽은수')}곳, "
@@ -388,7 +388,7 @@ def main() -> int:
     check("1절이 음성 대조를 넣는 이유를 적는다",
           "자" in s_why and ("치우침" in s_why or "편향" in s_why),
           "이유가 1절에 없다")
-    # 범위 밖인 약만 범위 밖이라고 적어야 한다. 네 약 모두라고 적으면 걸린다
+    # 범위 밖인 약만 범위 밖이라고 적어야 합니다. 네 약 모두라고 적으면 걸립니다
     s_focus = sec(doc, "### 4.2")
     for k in keys:
         v = f["rows"][k]["verdict"]
@@ -397,7 +397,7 @@ def main() -> int:
     check("범위 안으로 들어간 약을 '신호' 라고 적지 않는다",
           "네 약 모두 바탕 밖" not in doc and "모두 신호" not in doc,
           "범위 안인 약을 신호로 적었다")
-    # 4.3 절이 그 구분을 적는 자리다. 4.2 만 보면 4.3 을 고쳐도 통과한다
+    # 4.3 절이 그 구분을 적는 자리입니다. 4.2 만 보면 4.3 을 고쳐도 통과합니다
     s_mean = sec(doc, "### 4.3")
     check("4.3 절이 '범위 안' 과 '일어나지 않는다' 를 가른다",
           "구별되지 않는다" in s_mean
@@ -405,22 +405,22 @@ def main() -> int:
           "범위 안을 '없다' 로 바꿔 적었다")
     check("범위 밖인 약을 이름으로 적는다",
           all(ko[k] in s_focus for k in out_up), str(out_up))
-    # 가설에 어긋난 성분을 적어야 한다. 이쪽이 이 단계에서 숨기기 쉬운 자리다
-    # 어긋난 성분의 이름은 다른 절의 표에도 나온다. **짝을 적은 자리**에서 본다
+    # 가설에 어긋난 성분을 적어야 합니다. 이쪽이 이 단계에서 숨기기 쉬운 자리입니다
+    # 어긋난 성분의 이름은 다른 절의 표에도 나옵니다. **짝을 적은 자리**에서 봅니다
     s_pair = sec(doc, "### 3.2")
     if against:
         check("3.2 절이 가설에 어긋난 성분을 이름으로 적는다",
               all(a in s_pair for a in against), str(against))
         check("3.2 절이 그 성분을 '반대' 라고 적는다",
               "반대" in s_pair, "어긋났다는 말이 없다")
-        # 낱말을 통째로 막으면 **부정문도 못 쓴다** ("세 성분 모두에서 맞지는
-        # 않았다" 가 걸렸다). 긍정으로 단정하는 꼴만 막는다
+        # 낱말을 통째로 막으면 **부정문도 못 씁니다** ("세 성분 모두에서 맞지는
+        # 않았습니다" 가 걸렸습니다). 긍정으로 단정하는 꼴만 막습니다
         claims = [c for c in ("모두 가설대로", "모두 맞았다", "모두 예측대로")
                   if c in doc]
         check("가설이 다 맞았다고 단정하지 않는다", not claims, str(claims))
     check("brand_name 을 쓰지 않는 이유를 문서가 적는다",
           "병용약" in doc and "brand_name" in doc)
-    # 바탕이 약마다 다른 것이 이 단계의 요점이다
+    # 바탕이 약마다 다른 것이 이 단계의 요점입니다
     check("약마다 바탕 중앙값이 다른 것을 문서가 수로 적는다",
           sum(1 for k in keys
               if f"{s['baseline'][k]['median']:.2f}" in doc) >= 3,
@@ -431,7 +431,7 @@ def main() -> int:
     print()
     print("## 기존 결론을 제한한 것을 그 자리에 적었는지")
     # "대조.md" 나 "바탕" 이 그 문서 어딘가에 있는지만 보면 느슨하다 — 실제로 2.3 절에
-    # 그 말을 새로 적자 이 검사가 저절로 헐거워졌다. **제한 블록 자체**를 본다
+    # 그 말을 새로 적자 이 검사가 저절로 헐거워졌습니다. **제한 블록 자체**를 봅니다
     marker = "**나중에 제한된 것 (9단계).**"
     meds = [f"{s['baseline'][k]['median']:.2f}" for k in keys]
     check("게임내용의 순위 주장 바로 옆에 제한 블록이 있다", marker in game,
@@ -441,9 +441,9 @@ def main() -> int:
           sum(1 for m in meds if m in blk) >= 3, f"중앙값 {meds} 가 블록에 없다")
     check("제한 블록이 단계적 관계가 받쳐지지 않는다고 적는다",
           "받쳐지지 않" in blk, "무엇이 제한됐는지가 없다")
-    # "대조.md" 만 보면 안 된다 — README 에 `출처대조.md` 가 따로 있어서 그냥 통과한다
+    # "대조.md" 만 보면 안 됩니다. README 에 `출처대조.md` 가 따로 있어서 그냥 통과합니다
     # 링크가 README **어딘가에** 있는지만 보면 뚫린다 — 한계를 하나 더 쓰면서
-    # 같은 링크를 또 달자 이 검사가 저절로 헐거워졌다. **그 항목 안에서** 본다
+    # 같은 링크를 또 달자 이 검사가 저절로 헐거워졌습니다. **그 항목 안에서** 봅니다
     def lim_item(text: str, phrase: str) -> str:
         """번호 매긴 한계 항목 중 phrase 를 담은 것만 떼어 낸다."""
         i = text.find(phrase)
@@ -458,7 +458,7 @@ def main() -> int:
     check("README 한계가 바탕 보정을 적고 그 항목에서 문서로 이어 준다",
           bool(it37) and "[docs/대조.md](docs/대조.md)" in it37,
           "바탕 보정 한계에 문서 연결이 없다")
-    # 9단계 확장의 한계도 같은 방식으로 본다
+    # 9단계 확장의 한계도 같은 방식으로 봅니다
     it38 = lim_item(rm, "자가 무뎌집니다")
     need = [f"{m['ror']:.2f}" for m in s["moved"]]
     check("README 한계가 결과 14개 확장을 적는다", bool(it38), "없다")
@@ -466,7 +466,7 @@ def main() -> int:
           all(v in it38 for v in need),
           str([v for v in need if v not in it38]))
     check("그 한계가 '범위 안' 을 신호 없음으로 읽지 말라고 적는다",
-          # 종결이 "뜻이다" 에서 "뜻" 으로 바뀌어도 같은 말이므로 어미는 빼고 본다
+          # 종결이 "뜻이다" 에서 "뜻" 으로 바뀌어도 같은 말이므로 어미는 빼고 봅니다
           "구별하지 못한다는 뜻" in it38, "둔한 자와 없는 신호를 섞었다")
     check("README 가 새 스크립트를 적는다",
           "build_controls.py" in rm and "verify_controls.py" in rm)

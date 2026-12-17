@@ -1,19 +1,19 @@
-"""Mantel-Haenszel 구현의 검산. 알려진 교차비로 자료를 만들어 되찾는지 본다.
+"""Mantel-Haenszel 구현의 검산. 알려진 교차비로 자료를 만들어 되찾는지 봅니다.
 
     python src/validate_mh.py
     python src/validate_mh.py --seed 777 --out <경로>/mh_seed777.json
 
-`SPEC_민감도.md` 4.1 절의 M1~M5 를 그대로 확인한다. statsmodels 를 쓸 수 없어서
-외부 구현과 대조하는 대신, **참값을 넣고 만든 자료에서 그 값이 돌아오는지** 본다.
+`SPEC_민감도.md` 4.1 절의 M1~M5 를 그대로 확인합니다. statsmodels 를 쓸 수 없어서
+외부 구현과 대조하는 대신, **참값을 넣고 만든 자료에서 그 값이 돌아오는지** 봅니다.
 
-난수를 쓰는 유일한 곳이다. seed 를 박고 그 값을 결과 파일에 적는다. seed 를 바꾸면
-수치가 조금 달라지지만 M1~M5 판정은 바뀌지 않아야 한다.
-`tests/selftest_strata_mutations.py` 가 그 불변을 다른 seed 4개로 실제 확인한다.
+난수를 쓰는 유일한 곳입니다. seed 를 박고 그 값을 결과 파일에 적습니다. seed 를 바꾸면
+수치가 조금 달라지지만 M1~M5 판정은 바뀌지 않아야 합니다.
+`tests/selftest_strata_mutations.py` 가 그 불변을 다른 seed 4개로 실제 확인합니다.
 
 자료 만드는 방법
     층마다 약물군 인원 n₁, 비교군 인원 n₀ 와 비교군의 사건 확률 p₀ 를 정하고,
-    목표 교차비 ψ 에서 약물군 확률을 p₁ = ψp₀/(1−p₀+ψp₀) 로 둔다.
-    a ~ Binomial(n₁, p₁), c ~ Binomial(n₀, p₀) 를 뽑으면 층 교차비의 참값이 ψ 다.
+    목표 교차비 ψ 에서 약물군 확률을 p₁ = ψp₀/(1−p₀+ψp₀) 로 둡니다.
+    a ~ Binomial(n₁, p₁), c ~ Binomial(n₀, p₀) 를 뽑으면 층 교차비의 참값이 ψ입니다.
 
 종료코드 0 = M1~M5 전부 통과, 1 = 하나라도 벗어남.
 """
@@ -41,14 +41,14 @@ SEED = 20261204          # SPEC_민감도.md 4.1 에 적은 값
 N_REP = 20000
 OR_TRUE = 2.5
 
-# 층 구성 — FAERS 와 자릿수를 비슷하게 둔다 (약물 신고 수백~수천, 비교군 수십만)
+# 층 구성 — FAERS 와 자릿수를 비슷하게 둡니다 (약물 신고 수백~수천, 비교군 수십만)
 STRATA = [
     {"n_drug": 400, "n_other": 300_000, "p0": 0.004},
     {"n_drug": 1500, "n_other": 900_000, "p0": 0.010},
     {"n_drug": 6000, "n_other": 2_000_000, "p0": 0.020},
     {"n_drug": 2500, "n_other": 1_200_000, "p0": 0.007},
 ]
-# M5 용 — 층마다 교차비를 다르게 둔다
+# M5 용 — 층마다 교차비를 다르게 둡니다
 OR_HETERO = [1.0, 2.0, 4.0, 8.0]
 
 TOL = {
@@ -63,8 +63,8 @@ TOL = {
 def parse_args(argv: list[str]) -> tuple[int, Path]:
     """`--seed N` · `--out 경로`. 기본은 SPEC 의 seed 와 results/mh_validation.json.
 
-    SPEC 의 seed 가 아니면 `--out` 을 반드시 받는다. 저장소의 결과 파일을 다른 seed 의
-    값으로 덮으면 그 파일이 어느 seed 에서 나왔는지 흐려지고, 재실행 비교의 기준이 사라진다.
+    SPEC 의 seed 가 아니면 `--out` 을 반드시 받습니다. 저장소의 결과 파일을 다른 seed 의
+    값으로 덮으면 그 파일이 어느 seed 에서 나왔는지 흐려지고, 재실행 비교의 기준이 사라집니다.
     """
     seed, out = SEED, None
     i = 0

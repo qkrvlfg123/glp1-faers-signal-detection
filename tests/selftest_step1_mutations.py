@@ -1,22 +1,22 @@
-"""STEP 1 표 대조의 역방향 시험 — `verify_step1.py` 가 실제로 잡는지 본다.
+"""STEP 1 표 대조의 역방향 시험 — `verify_step1.py` 가 실제로 잡는지 봅니다.
 
     python tests/selftest_step1_mutations.py
 
 **이 자리에 역방향이 없었던 이유.** `verify_step1.py` 는 논문 PDF 를 읽는데 그 PDF 는
-저장소에 없다. 내 저작물이 아니고, 저장소는 **해시와 인용문만** 넣는다. 원본이 없으면
-검사는 종료코드 2 로 끝나므로, 그냥 돌리는 역방향 시험은 '원본 없음' 만 되풀이한다.
+저장소에 없습니다. 내 저작물이 아니고, 저장소는 **해시와 인용문만** 넣습니다. 원본이 없으면
+검사는 종료코드 2 로 끝나므로, 그냥 돌리는 역방향 시험은 '원본 없음' 만 되풀이합니다.
 
-**그래서 논문을 합성한다.** 저장된 JSON 의 표 행·인용문·BMI 구간·목표 달성 줄로
+**그래서 논문을 합성합니다.** 저장된 JSON 의 표 행·인용문·BMI 구간·목표 달성 줄로
 **그 JSON 을 만족하는 가짜 PDF** 를 만들고(`tests/pdfbuild.py`), JSON 의 해시를 그
-가짜 PDF 의 해시로 바꾼다. 그러면 검사가 끝까지 돌아간다.
+가짜 PDF 의 해시로 바꿉니다. 그러면 검사가 끝까지 돌아갑니다.
 
 **아스키로 바꾸는 이유.** 합성 PDF 는 Helvetica 를 쓰고, 그 글꼴은 `>=` 나 줄표 같은
-latin-1 바깥 글자를 담지 못한다. 그래서 합성 원문과 합성 JSON **양쪽을 같이** 아스키로
-바꾼다. 둘이 서로 맞으므로 검사의 비교 능력은 그대로 시험된다.
+latin-1 바깥 글자를 담지 못합니다. 그래서 합성 원문과 합성 JSON **양쪽을 같이** 아스키로
+바꿉니다. 둘이 서로 맞으므로 검사의 비교 능력은 그대로 시험됩니다.
 
-**합성 원문이 증명하지 못하는 것.** 저장된 수와 인용문이 **진짜** 논문과 같은지는 여기서
-확인되지 않는다. 그것은 PDF 를 손에 들고 돌려야 하고, CI 가 하지 못한다는 사실은
-`check_ci_coverage.py` 가 따로 지킨다. 여기서 보는 것은 **검사가 어긋남을 잡는 능력**이다.
+**합성 원문이 증명하지 못하는 것** 저장된 수와 인용문이 **진짜** 논문과 같은지는 여기서
+확인되지 않습니다. 그것은 PDF 를 손에 들고 돌려야 하고, CI 가 하지 못한다는 사실은
+`check_ci_coverage.py` 가 따로 지킵니다. 여기서 보는 것은 **검사가 어긋남을 잡는 능력**입니다.
 """
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def lines_of(d: dict) -> list[str]:
         row = d["rows"][key]
         lines.append(f"{label_en} {arm(row['drug'])} {arm(row['placebo'])}")
     lines.append(TERM)
-    # 인용문은 표 영역 **밖**에 둔다. 안에 두면 숫자가 든 인용문이 표 행으로 잡힌다
+    # 인용문은 표 영역 **밖**에 둡니다. 안에 두면 숫자가 든 인용문이 표 행으로 잡힙니다
     for key, _l, _ko in ROWS:
         lines.append(d["rows"][key]["quote"])
     bmi = d.get("bmi", {})
@@ -173,10 +173,10 @@ def s_row_dropped(tmp, work, pdf):
 def s_in_table_false_is_wrong(tmp, work, pdf):
     """'표 3 에 없다' 고 적어 둔 항목을 표 영역 안에 넣은 꼴.
 
-    탈모 판정을 뒤집은 바로 그 꼴이다 — 없다고 적었는데 실제로는 있었다.
+    탈모 판정을 뒤집은 바로 그 꼴입니다. 없다고 적었는데 실제로는 있었습니다.
     """
     d = read_json(work)
-    # 'in_table: false' 는 rows 안에 있다. 처음에 따로 있는 줄 알고 틀렸다
+    # 'in_table: false' 는 rows 안에 있습니다. 처음에 따로 있는 줄 알고 틀렸습니다
     key = next((k for k, v in d["rows"].items() if not v.get("in_table")), None)
     assert key, "표에 없다고 적은 항목이 없다"
     words = d["rows"][key].get("words") or [key]
@@ -280,8 +280,8 @@ def main() -> int:
         code, out = run(work0, pdf0)
         if code != 0:
             print("[실패] 합성 논문만으로 통과하지 못한다. 합성이 모자라다.")
-            # 걸러서 비면 아무것도 말하지 않는다. CI 에서 pypdf 가 없어 터졌을 때
-            # 바로 그렇게 됐다. 걸러진 줄이 없으면 출력을 통째로 보여 준다
+            # 걸러서 비면 아무것도 말하지 않습니다. CI 에서 pypdf 가 없어 터졌을 때
+            # 바로 그렇게 됐습니다. 걸러진 줄이 없으면 출력을 통째로 보여 줍니다
             picked = [l for l in out.splitlines()
                       if "불일치" in l or "없다" in l or "Error" in l]
             print((chr(10).join(picked) if picked else out)[-2000:])

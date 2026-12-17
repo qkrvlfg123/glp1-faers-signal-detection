@@ -1,4 +1,4 @@
-"""퀴즈 문항표를 만든다. 정답은 판정 규칙을 데이터에 적용해 얻는다.
+"""퀴즈 문항표를 만듭니다. 정답은 판정 규칙을 데이터에 적용해 얻습니다.
 
     python src/make_quiz_items.py
 
@@ -11,10 +11,10 @@
     results/quiz_items.csv              같은 내용의 표
     docs/퀴즈문항.md                     사람이 읽는 문항표
 
-정답을 손으로 적지 않는다. `quiz_config.py` 에는 주장 문장과 규칙만 있고, O/X 는 규칙을
-데이터에 적용한 결과다. 데이터가 바뀌면 정답이 바뀌거나 생성이 멈춘다.
+정답을 손으로 적지 않습니다. `quiz_config.py` 에는 주장 문장과 규칙만 있고, O/X 는 규칙을
+데이터에 적용한 결과입니다. 데이터가 바뀌면 정답이 바뀌거나 생성이 멈춥니다.
 
-생성 중에 SPEC_문항.md 5절의 금지 표현을 검사한다. 하나라도 걸리면 아무 파일도 쓰지 않는다.
+생성 중에 SPEC_문항.md 5절의 금지 표현을 검사합니다. 하나라도 걸리면 아무 파일도 쓰지 않습니다.
 종료코드 0 = 작성됨, 1 = 금지 표현 또는 근거 부족.
 """
 from __future__ import annotations
@@ -147,7 +147,7 @@ def check_wording(item: dict, texts: dict[str, str]) -> None:
             if word in texts["why"]:
                 raise QuizError(f"{item['id']}: FAERS 근거 문장에 '{word}' — {reason}")
     if item["basis"] in ("step1", "both") and item["rule"] != "in_table":
-        # 위약군 수치가 빠진 % 는 약 때문인 양 읽힌다
+        # 위약군 수치가 빠진 % 는 약 때문인 양 읽힙니다
         if "위약군" not in texts["why"]:
             raise QuizError(f"{item['id']}: 임상시험 근거 문장에 위약군 수치가 없다")
 

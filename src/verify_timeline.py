@@ -1,9 +1,9 @@
-"""7단계 점검 — 추이를 그대로 믿으면 안 되는 구간을 코드가 제대로 찾았는지 본다.
+"""7단계 점검 — 추이를 그대로 믿으면 안 되는 구간을 코드가 제대로 찾았는지 봅니다.
 
     python src/verify_timeline.py
 
-SPEC_변화 6절의 기준을 그대로 본다. **출처 파일에 적힌 값을 다시 읽지 않고**, 월별
-원자료에서 다시 센다. 적힌 수를 읽는 것은 같은 수를 두 번 보는 것이다.
+SPEC_변화 6절의 기준을 그대로 봅니다. **출처 파일에 적힌 값을 다시 읽지 않고**, 월별
+원자료에서 다시 셉니다. 적힌 수를 읽는 것은 같은 수를 두 번 보는 것입니다.
 """
 from __future__ import annotations
 
@@ -54,13 +54,13 @@ def main() -> int:
     doc = DOC.read_text(encoding="utf-8") if DOC.exists() else ""
 
     print("## 자료 상한")
-    # 1. 자료의 끝을 원자료에서 다시 찾는다
+    # 1. 자료의 끝을 원자료에서 다시 찾습니다
     recomputed = max((m for m in allm if allm[m] > 0), default=None)
     check("자료가 덮는 마지막 달을 다시 세어도 같다",
           recomputed == cov["last_month_with_reports"],
           f"다시 세니 {recomputed}, 적힌 값은 {cov['last_month_with_reports']}")
 
-    # 2. 추출일과 자료의 끝이 다르면, 그 사실이 기록돼 있어야 한다
+    # 2. 추출일과 자료의 끝이 다르면, 그 사실이 기록돼 있어야 합니다
     ext = meta["api_last_updated"][:4] + meta["api_last_updated"][5:7]
     gap = cov["months_short_of_last_updated"]
     check("추출일과 자료 끝의 차이가 산술과 맞는다",
@@ -89,11 +89,11 @@ def main() -> int:
           rule["share"] == 0.50 and rule["days"] == 3, str(rule))
     check("대량 제출 구간을 하나 이상 찾았다", n_bulk > 0, "하나도 못 찾았다")
 
-    # 4. 걸린 달마다 비율을 다시 계산한다
+    # 4. 걸린 달마다 비율을 다시 계산합니다
     for k, v in drugs.items():
         for b in v["bulk_submissions"]:
             share = sum(x["count"] for x in b["top_days"]) / b["total"]
-            # 저장된 값은 소수 넷째 자리로 반올림돼 있다. 같은 자리에서 견준다
+            # 저장된 값은 소수 넷째 자리로 반올림돼 있습니다. 같은 자리에서 견줍니다
             check(f"{k} {b['month']} 의 집중도를 다시 세어도 같다",
                   round(share, 4) == b["top_share"],
                   f"다시 세니 {share:.6f} (반올림 {round(share, 4)}), "
@@ -102,7 +102,7 @@ def main() -> int:
                   share >= rule["share"] and b["total"] >= rule["min_month_n"],
                   f"{share:.3f} / {b['total']}")
 
-    # 5. 걸러낸 목록을 규칙에서 처음부터 다시 만든다 — 빠뜨린 달도, 넘친 달도 본다
+    # 5. 걸러낸 목록을 규칙에서 처음부터 다시 만듭니다. 빠뜨린 달도, 넘친 달도 봅니다
     flagged = {(k, b["month"]) for k, v in drugs.items() for b in v["bulk_submissions"]}
     expect = {(k, m)
               for k, v in drugs.items()
@@ -127,13 +127,13 @@ def main() -> int:
     print()
     print("## 문서")
     if doc:
-        # **문서 전체가 아니라 그 절에서** 본다. 다른 절에 같은 말이 들어오면 이 자리를
-        # 지워도 통과한다. 7단계에서 5절을 새로 쓰자 실제로 그렇게 됐다 (docsec.py)
+        # **문서 전체가 아니라 그 절에서** 봅니다. 다른 절에 같은 말이 들어오면 이 자리를
+        # 지워도 통과합니다. 7단계에서 5절을 새로 쓰자 실제로 그렇게 됐습니다 (docsec.py)
         s12 = sec(doc, "### 1.2")
         check("문서가 '보고 수는 사용량이 아니다' 를 적는다",
               "사용량이 아니" in doc, "그 말이 없다")
-        # 낱말이 있는지가 아니라, **걸린 달마다** 달과 집중도가 적혀 있는지 본다.
-        # "대량 제출" 이라는 글자는 다른 자리에도 나오므로 그것만 보면 통과해 버린다
+        # 낱말이 있는지가 아니라, **걸린 달마다** 달과 집중도가 적혀 있는지 봅니다.
+        # "대량 제출" 이라는 글자는 다른 자리에도 나오므로 그것만 보면 통과해 버립니다
         for k, v in drugs.items():
             for b in v["bulk_submissions"]:
                 m, pct = b["month"], f"{b['top_share'] * 100:.1f}%"

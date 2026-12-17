@@ -1,9 +1,9 @@
-"""results/signals.csv 로 그림을 만든다.
+"""results/signals.csv 로 그림을 만듭니다.
 
     python src/make_figures.py
 
-네트워크를 쓰지 않는다. 입력은 results/signals.csv 와 results/summary.json 뿐이고,
-그림에 찍히는 값은 모두 그 파일에 있는 값이다. 보간·추정·예시값을 넣지 않는다.
+네트워크를 쓰지 않습니다. 입력은 results/signals.csv 와 results/summary.json 뿐이고,
+그림에 찍히는 값은 모두 그 파일에 있는 값입니다. 보간·추정·예시값을 넣지 않습니다.
 
 산출 (figures/)
     fig1_forest_primary.png      약물별 ROR 과 95% 신뢰구간 (주 분석)
@@ -15,11 +15,11 @@
     fig7_reporting_profile.png   신고 자료의 구성 (연도·신고자·중대성)
 
 표기 규칙
-    * 신호 상태는 색이 아니라 표식 모양으로 구분한다 (속 찬 원 / 빈 원 / 회색 x).
-      색각 이상이나 흑백 인쇄에서도 구분되게 하려는 것이다.
+    * 신호 상태는 색이 아니라 표식 모양으로 구분합니다 (속 찬 원 / 빈 원 / 회색 x).
+      색각 이상이나 흑백 인쇄에서도 구분되게 하려는 것입니다.
     * 격자 그림만 색을 쓰되, ROR = 1 을 가운데 둔 두 방향 배색(파랑 <-> 회색 <-> 빨강)에
-      칸마다 숫자를 함께 적는다. 색만으로 값을 읽게 하지 않는다.
-    * 가로축은 비(ratio)이므로 로그 눈금을 쓰고 1 에 기준선을 둔다.
+      칸마다 숫자를 함께 적습니다. 색만으로 값을 읽게 하지 않습니다.
+    * 가로축은 비(ratio)이므로 로그 눈금을 쓰고 1 에 기준선을 둡니다.
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ RESULTS = ROOT / "results"
 FIGS = ROOT / "figures"
 
 # ---- 색과 잉크. 신호 여부는 색이 아니라 표식 모양으로 구분하므로(위 표기 규칙),
-#      색은 격자 그림의 배경과 계열 구분에만 쓴다. 대비 검사 도구는 이 저장소에 없다.
+#      색은 격자 그림의 배경과 계열 구분에만 씁니다. 대비 검사 도구는 이 저장소에 없습니다.
 SURFACE = "#ffffff"
 INK = "#191919"
 INK2 = "#666666"
@@ -204,7 +204,7 @@ def fig2_heatmap(rows, meta) -> None:
             r = pick(rows, "primary", d["key"], o["group"])[0]
             val = math.log10(r["ror"]) if r["ror"] else 0.0
             face = DIVERGING(norm(val))
-            # 칸 사이에 2px 틈을 둔다 (fill 끼리 붙지 않게)
+            # 칸 사이에 2px 틈을 둡니다 (fill 끼리 붙지 않게)
             ax.add_patch(plt.Rectangle((j + 0.02, i + 0.02), 0.96, 0.96,
                                        facecolor=face, edgecolor=SURFACE, lw=1.5))
             lum = 0.299 * face[0] + 0.587 * face[1] + 0.114 * face[2]
@@ -313,7 +313,7 @@ def fig4_controls(rows, meta) -> None:
             ylabels.append(f"{o['label_ko']} · {d['label_ko']}")
             y += 1
         y += 0.6
-    # 위 루프가 군 사이에 0.6 을 넣었으므로 눈금 위치를 따로 계산한다
+    # 위 루프가 군 사이에 0.6 을 넣었으므로 눈금 위치를 따로 계산합니다
     pos, yy = [], 0
     for _ in ctrl:
         for _ in C.DRUGS:
@@ -408,7 +408,7 @@ def fig6_claims(rows, meta) -> None:
         for j, d in enumerate(C.DRUGS):
             r = pick(rows, "primary", d["key"], og)[0]
             off = (j - 1.5) * 0.17
-            # 약물은 표식 모양으로, 신호 상태는 속 채움과 크기로 구분한다
+            # 약물은 표식 모양으로, 신호 상태는 속 채움과 크기로 구분합니다
             if r["status"] == "signal":
                 col, mfc, ms = BLUE, BLUE, 8
             elif r["status"] == "discordant":
@@ -468,7 +468,7 @@ def fig7_reporting_profile(rows, meta) -> None:
 
     # (가) 연도별 신고 수 — 선마다 이름을 직접 붙인다
     ax = axes[0]
-    # 마지막 해의 값이 가까운 선끼리 이름표가 겹치지 않게 위아래로 밀어 둔다
+    # 마지막 해의 값이 가까운 선끼리 이름표가 겹치지 않게 위아래로 밀어 둡니다
     ends = sorted(range(len(C.DRUGS)),
                   key=lambda j: subj[C.DRUGS[j]["key"]]["by_year"][years[-1]])
     nudge = {j: dy for j, dy in zip(ends, (-11, 11, 0, 0))}
@@ -490,7 +490,7 @@ def fig7_reporting_profile(rows, meta) -> None:
     ax.set_title("(가) 연도별 신고 수 — 네 약의 신고 시기가 겹치지 않는다", loc="left")
     ax.legend(loc="upper left", ncol=2)
 
-    # (나) 신고자 자격 구성 — 칸마다 숫자를 적는다
+    # (나) 신고자 자격 구성 — 칸마다 숫자를 적습니다
     ax = axes[1]
     keys = ["all"] + [d["key"] for d in C.DRUGS]
     labels = [subj[k]["label_ko"] for k in keys]
@@ -543,7 +543,7 @@ def fig7_reporting_profile(rows, meta) -> None:
 
     fig.suptitle("그림 7. 신고 자료의 구성 — 약물 간 ROR 을 직접 견주기 어려운 이유",
                  x=0.008, ha="left", fontsize=12.5)
-    # 범례와 각주를 아래쪽 여백 안에 함께 둔다 (tight_layout 이 비워 둔 띠)
+    # 범례와 각주를 아래쪽 여백 안에 함께 둡니다 (tight_layout 이 비워 둔 띠)
     fig.legend(*qual_legend, loc="center", bbox_to_anchor=(0.55, 0.065),
                ncol=3, fontsize=8.5, title="(나) 신고자 구분", title_fontsize=8.5)
     fig.text(0.008, 0.005,

@@ -1,4 +1,4 @@
-"""환경이 달라도 같은 결과가 나오는지 확인한다 — 커밋된 산출물과 값 단위로 대조.
+"""환경이 달라도 같은 결과가 나오는지 확인합니다. 커밋된 산출물과 값 단위로 대조.
 
     python src/check_portable.py                      # 기준 = git HEAD 의 커밋본
     python src/check_portable.py --baseline <폴더>     # 기준 = 그 폴더 (results/, docs/ 를 담은 폴더)
@@ -7,20 +7,20 @@
     check_rerun    같은 기계·같은 환경에서 두 번 돌려 **바이트가 같은지**
     check_portable 다른 기계·다른 파이썬에서 돌린 결과가 **값으로 같은지**
 
-둘을 나눈 이유는 바이트 일치가 환경 간에는 성립하지 않기 때문이다. 측정해 보면
-파이썬 버전 문자열, scipy 유무, 그리고 꼬리에서 계산한 p 값이 환경마다 다르다.
+둘을 나눈 이유는 바이트 일치가 환경 간에는 성립하지 않기 때문입니다. 측정해 보면
+파이썬 버전 문자열, scipy 유무, 그리고 꼬리에서 계산한 p 값이 환경마다 다릅니다.
 p 값이 다른 것은 `math.exp` · `math.log` · `math.lgamma` 가 플랫폼 libm 마다
-마지막 자리에서 갈리기 때문이고, 그 차이가 누적되는 자리가 1e-200 수준의 꼬리다.
+마지막 자리에서 갈리기 때문이고, 그 차이가 누적되는 자리가 1e-200 수준의 꼬리입니다.
 
-그래서 키마다 다르게 본다.
-    판정        status · signal_* · heterogeneous · ok 같은 값. **반드시 같아야 한다**
-    정수·문자열 그대로 같아야 한다
+그래서 키마다 다르게 봅니다.
+    판정        status · signal_* · heterogeneous · ok 같은 값. **반드시 같아야 합니다**
+    정수·문자열 그대로 같아야 합니다
     일반 실수   상대오차 1e-12 까지 허용 (ROR · PRR · IC · MH)
     꼬리 p 값   상대오차 1e-6 까지 허용 (chi2_p · bd_p, 또는 1e-8 미만의 값)
     환경 유래   python · numpy 버전, scipy 가용성·대조오차, 이번 실행의 네트워크 횟수.
-                달라도 통과시키되 무엇이 달랐는지 전부 적는다
+                달라도 통과시키되 무엇이 달랐는지 전부 적습니다
 
-종료코드 0 = 값이 같다, 1 = 다르다, 2 = 기준을 읽을 수 없다.
+종료코드 0 = 값이 같습니다, 1 = 다릅니다, 2 = 기준을 읽을 수 없습니다.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ TARGETS = [
     "docs/퀴즈문항.md",
 ]
 
-# 판정값. 하나라도 어긋나면 결론이 달라진다
+# 판정값. 하나라도 어긋나면 결론이 달라집니다
 VERDICT_KEYS = {
     "status", "status_mh", "status_primary", "status_qual", "answer",
     "signal_ror", "signal_prr", "signal_ic", "signal_all3", "signal_any", "signal",
@@ -70,8 +70,8 @@ ENV_KEYS = {
     "n_http_this_run", "n_from_cache_this_run",
 }
 
-# 아래가 통째로 환경에 달린 자리. scipy 가 없는 환경에서는 키 구성까지 달라진다
-# (scipy_available / note 만 남고 max_abs_diff_chi2_p · n_compared · worst_at 가 사라진다).
+# 아래가 통째로 환경에 달린 자리. scipy 가 없는 환경에서는 키 구성까지 달라집니다
+# (scipy_available / note 만 남고 max_abs_diff_chi2_p · n_compared · worst_at 가 사라집니다).
 ENV_PATH_PREFIXES = (
     "metadata.json.crosscheck_chi2_p_vs_scipy",
 )
@@ -148,10 +148,10 @@ def compare(base, new, path: str, key: str, rep: Report) -> None:
         return
 
     if isinstance(base, (int, float)) and isinstance(new, (int, float)):
-        # **판정은 형에 상관없이 그대로 같아야 한다.** 머리글이 "반드시 같아야 한다" 고
-        # 적었는데, 숫자일 때는 허용 오차를 받고 있었다. 지금 판정 키는 전부 bool·str
-        # 이라 새는 자리가 없지만, 나중에 숫자 판정이 생기면 조용히 새기 시작한다.
-        # 역방향 시험을 쓰다가 찾았다 (D57)
+        # **판정은 형에 상관없이 그대로 같아야 합니다.** 머리글이 "반드시 같아야 한다" 고
+        # 적었는데, 숫자일 때는 허용 오차를 받고 있었습니다. 지금 판정 키는 전부 bool·str
+        # 이라 새는 자리가 없지만, 나중에 숫자 판정이 생기면 조용히 새기 시작합니다.
+        # 역방향 시험을 쓰다가 찾았습니다 (D57)
         if key in VERDICT_KEYS:
             if float(base) != float(new):
                 rep.bad_verdict.append(f"{path}: {base!r} -> {new!r}  (판정은 허용 오차가 없다)")

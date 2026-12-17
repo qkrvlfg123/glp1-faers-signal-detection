@@ -1,10 +1,10 @@
-"""CI 적용 검사의 역방향 시험 — `check_ci_coverage.py` 가 실제로 잡는지 본다.
+"""CI 적용 검사의 역방향 시험 — `check_ci_coverage.py` 가 실제로 잡는지 봅니다.
 
     python tests/selftest_ci_coverage_mutations.py
 
-이 검사가 막으려는 것은 **거짓 통과**다. 그러니 거짓 통과를 만들어 넣어 봐야 한다.
-가장 중요한 변이는 세 번째다 — 원본 없이 종료코드 0 을 돌려주는 검사를 만든다.
-그 변이를 잡지 못하면 이 검사는 아무것도 지키지 않는다.
+이 검사가 막으려는 것은 **거짓 통과**입니다. 그러니 거짓 통과를 만들어 넣어 봐야 합니다.
+가장 중요한 변이는 세 번째입니다. 원본 없이 종료코드 0 을 돌려주는 검사를 만듭니다.
+그 변이를 잡지 못하면 이 검사는 아무것도 지키지 않습니다.
 """
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def c_self_dropped_from_ci(tmp):
 
 def c_blind_spot_note_erased(tmp):
     """'이 검사가 못 하는 것' 설명을 지운 꼴."""
-    # docstring 쪽만 집는다. 같은 글자가 점검 코드의 문자열에도 들어 있다
+    # docstring 쪽만 집습니다. 같은 글자가 점검 코드의 문자열에도 들어 있습니다
     patch_text(tmp, "tests/check_ci_coverage.py",
                "**이 검사가 못 하는 것.** 자기 자신도 목록에 세므로",
                "**참고.** 자기 자신도 목록에 세므로")
@@ -95,9 +95,9 @@ def c_blind_spot_note_erased(tmp):
 def c_name_only_in_comment(tmp):
     """CI 에서 검사를 지우고 **그 이름을 주석에만** 남긴 꼴.
 
-    낱말이 있는지로 세면 통과한다. 실제로 그렇게 뚫렸다 - pypdf 설치 단계에
-    이유를 적으면서 verify_step1.py 를 주석에 쓰자 CI 안에 있는 것으로 읽혔다.
-    주석은 돌지 않는다.
+    낱말이 있는지로 세면 통과합니다. 실제로 그렇게 뚫렸습니다 - pypdf 설치 단계에
+    이유를 적으면서 verify_step1.py 를 주석에 쓰자 CI 안에 있는 것으로 읽혔습니다.
+    주석은 돌지 않습니다.
     """
     patch_text(tmp, CI, "python -I tests/check_tables.py",
                "true  # python -I tests/check_tables.py 를 돌릴 자리다")
@@ -106,7 +106,7 @@ def c_name_only_in_comment(tmp):
 def c_name_only_in_step_name(tmp):
     """CI 에서 검사를 지우고 그 이름을 `name:` 에만 남긴 꼴.
 
-    `name:` 은 사람이 읽는 이름이라 돌지 않는다.
+    `name:` 은 사람이 읽는 이름이라 돌지 않습니다.
     """
     patch_text(tmp, CI, "run: python -I tests/check_tables.py",
                "run: true" + chr(10) + 

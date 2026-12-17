@@ -1,6 +1,6 @@
-"""시기 층화 2×2 의 Mantel-Haenszel 합산. 표준 라이브러리만 쓴다.
+"""시기 층화 2×2 의 Mantel-Haenszel 합산. 표준 라이브러리만 씁니다.
 
-`SPEC_민감도.md` 2.2 절의 식을 그대로 구현한다.
+`SPEC_민감도.md` 2.2 절의 식을 그대로 구현합니다.
 
 층 i 의 2×2 를 (a, b, c, d), nᵢ = aᵢ+bᵢ+cᵢ+dᵢ 라 할 때
 
@@ -13,18 +13,18 @@ ln(OR_MH) 의 분산은 Robins-Breslow-Greenland (1986) 식.
     Var = Σ(PᵢRᵢ)/(2(ΣR)²) + Σ(PᵢSᵢ+QᵢRᵢ)/(2·ΣR·ΣS) + Σ(QᵢSᵢ)/(2(ΣS)²)
 
 층간 동질성은 Breslow-Day (1980). 층마다 주변합을 고정하고 공통 교차비 ψ = OR_MH 아래의
-기대 a 를 구해 비교한다. 기대값 Aᵢ 는 아래 이차식의 해다.
+기대 a 를 구해 비교합니다. 기대값 Aᵢ 는 아래 이차식의 해입니다.
 
     (ψ−1)A² − [ψ(n₁．+n．₁) + (n−n₁．−n．₁)]A + ψ·n₁．·n．₁ = 0
     Var(Aᵢ) = [1/Aᵢ + 1/(n₁．−Aᵢ) + 1/(n．₁−Aᵢ) + 1/(n−n₁．−n．₁+Aᵢ)]⁻¹
     X² = Σ (aᵢ−Aᵢ)²/Var(Aᵢ) ,  자유도 = 층 수 − 1
 
-정보가 없는 층(약물 신고가 0, 또는 이상반응 신고가 0)은 R·S 에 0 을 더하므로 버린다.
-버린 층은 `n_strata_used` 와 `dropped` 로 함께 보고한다. 조용히 빼지 않는다.
+정보가 없는 층(약물 신고가 0, 또는 이상반응 신고가 0)은 R·S 에 0 을 더하므로 버립니다.
+버린 층은 `n_strata_used` 와 `dropped` 로 함께 보고합니다. 조용히 빼지 않습니다.
 
-Breslow-Day 의 자유도는 **통계량에 실제로 들어간 층 수 − 1** 이다. 기대칸이 0 에 붙어
-분산이 발산하는 층은 통계량에 넣지 못하므로 자유도에서도 뺀다. 이 자료에서는 그런 층이
-없지만, 넣어 두면 통계량은 그대로인데 자유도만 커져 p 가 과대평가된다.
+Breslow-Day 의 자유도는 **통계량에 실제로 들어간 층 수 − 1** 입니다. 기대칸이 0 에 붙어
+분산이 발산하는 층은 통계량에 넣지 못하므로 자유도에서도 뺍니다. 이 자료에서는 그런 층이
+없지만, 넣어 두면 통계량은 그대로인데 자유도만 커져 p 가 과대평가됩니다.
 
 참고
     Mantel N, Haenszel W. J Natl Cancer Inst. 1959;22(4):719-48.
@@ -84,7 +84,7 @@ def mh_odds_ratio(cells: list[tuple[int, int, int, int]]) -> dict:
            "a_total": a_total, "sum_r": sum_r, "sum_s": sum_s,
            "or_mh": None, "se_ln": None, "lower": None, "upper": None}
     if sum_r <= 0 or sum_s <= 0:
-        # 한쪽이 0 이면 교차비가 0 또는 무한이다. 구간을 만들지 않는다
+        # 한쪽이 0 이면 교차비가 0 또는 무한입니다. 구간을 만들지 않습니다
         return out
 
     or_mh = sum_r / sum_s
@@ -133,9 +133,9 @@ def breslow_day(cells: list[tuple[int, int, int, int]], or_mh: float) -> dict:
         A = _expected_a(n1_, n_1, n, or_mh)
         terms = [A, n1_ - A, n_1 - A, n - n1_ - n_1 + A]
         if min(terms) <= 1e-9:
-            # 기대칸이 0 에 붙으면 분산이 발산해 이 층은 통계량에 넣을 수 없다.
-            # 자유도도 올리지 않는다. 올리면 통계량은 그대로인데 자유도만 커져
-            # p 가 실제보다 크게 나온다(동질성을 과하게 인정한다).
+            # 기대칸이 0 에 붙으면 분산이 발산해 이 층은 통계량에 넣을 수 없습니다.
+            # 자유도도 올리지 않습니다. 올리면 통계량은 그대로인데 자유도만 커져
+            # p 가 실제보다 크게 나옵니다(동질성을 과하게 인정한다).
             exp.append(A)
             continue
         var = 1.0 / sum(1.0 / x for x in terms)
@@ -148,10 +148,10 @@ def breslow_day(cells: list[tuple[int, int, int, int]], or_mh: float) -> dict:
 
 
 def chi2_sf(x: float, df: int) -> float:
-    """카이제곱 상위 꼬리 확률. df 가 1 이상인 정수일 때만 쓴다.
+    """카이제곱 상위 꼬리 확률. df 가 1 이상인 정수일 때만 씁니다.
 
-    정규화 상불완전감마 Q(df/2, x/2) 를 연분수·급수로 계산한다.
-    `src/disproportionality.py` 의 것과 같은 방식이고, 자유도 1 이외도 받는다.
+    정규화 상불완전감마 Q(df/2, x/2) 를 연분수·급수로 계산합니다.
+    `src/disproportionality.py` 의 것과 같은 방식이고, 자유도 1 이외도 받습니다.
     """
     if df <= 0:
         return float("nan")
@@ -159,7 +159,7 @@ def chi2_sf(x: float, df: int) -> float:
         return 1.0
     s, y = df / 2.0, x / 2.0
     if y < s + 1.0:
-        # 급수 전개: P(s,y) 를 구해 1 에서 뺀다
+        # 급수 전개: P(s,y) 를 구해 1 에서 뺍니다
         term = 1.0 / s
         total = term
         for k in range(1, 1000):
@@ -168,7 +168,7 @@ def chi2_sf(x: float, df: int) -> float:
             if abs(term) < abs(total) * 1e-16:
                 break
         return 1.0 - total * math.exp(-y + s * math.log(y) - math.lgamma(s))
-    # 연분수 (Lentz): Q(s,y) 를 바로 구한다
+    # 연분수 (Lentz): Q(s,y) 를 바로 구합니다
     tiny = 1e-300
     b = y + 1.0 - s
     c = 1.0 / tiny

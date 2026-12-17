@@ -1,18 +1,18 @@
-"""월별 신고 추이 — 자료 절벽과 대량 제출을 그림에 표시한다 (SPEC_변화 5절).
+"""월별 신고 추이 — 자료 절벽과 대량 제출을 그림에 표시합니다 (SPEC_변화 5절).
 
     python src/make_figure_timeline.py
 
 산출: figures/fig15_timeline.png
 
 **이 그림이 보여야 하는 것.** 추이선 자체보다, 그 추이를 **그대로 읽으면 안 되는 구간**이
-어디인지가 먼저 보여야 한다. 그래서 세 가지를 선 위에 얹는다.
+어디인지가 먼저 보여야 합니다. 그래서 세 가지를 선 위에 얹습니다.
 
-1. 자료가 끊기는 달 뒤쪽을 통째로 회색으로 덮는다. 0 으로 내려가는 선을 그리지 않는다 -
-   0 은 "신고가 없었다" 가 아니라 "아직 적재되지 않았다" 이기 때문이다.
-2. 대량 제출로 걸린 달에 표를 단다.
-3. 게임을 만든 달을 세로로 긋는다.
+1. 자료가 끊기는 달 뒤쪽을 통째로 회색으로 덮습니다. 0 으로 내려가는 선을 그리지 않습니다 -
+   0 은 "신고가 없었다" 가 아니라 "아직 적재되지 않았다" 이기 때문입니다.
+2. 대량 제출로 걸린 달에 표를 답니다.
+3. 게임을 만든 달을 세로로 긋습니다.
 
-수치는 results/timeline.json 에서 읽는다. 손으로 옮기지 않는다.
+수치는 results/timeline.json 에서 읽습니다. 손으로 옮기지 않습니다.
 """
 from __future__ import annotations
 
@@ -52,8 +52,8 @@ def main() -> int:
     cov, drugs = d["coverage"], d["drugs"]
     last = cov["last_month_with_reports"]
 
-    # 축은 **추출일의 달까지** 늘린다. 자료가 없는 달은 JSON 에 키가 없어서,
-    # 있는 달만 그리면 절벽이 보이지 않는다 - 그 빈자리가 이 그림의 요점이다
+    # 축은 **추출일의 달까지** 늘립니다. 자료가 없는 달은 JSON 에 키가 없어서,
+    # 있는 달만 그리면 절벽이 보이지 않습니다 - 그 빈자리가 이 그림의 요점입니다
     end = cov["api_last_updated"][:4] + cov["api_last_updated"][5:7]
     months, m = [], "202501"
     while m <= end:
@@ -69,7 +69,7 @@ def main() -> int:
                          "savefig.dpi": 150, "savefig.facecolor": "white"})
     fig, ax = plt.subplots(figsize=(12.4, 5.8))
 
-    # 1. 적재되지 않은 구간은 덮는다. 0 으로 떨어지는 선을 그리지 않는다
+    # 1. 적재되지 않은 구간은 덮습니다. 0 으로 떨어지는 선을 그리지 않습니다
     if i_last < len(months) - 1:
         ax.axvspan(i_last + 0.5, len(months) - 0.5, color="#eeeeee", zorder=0)
         ax.text((i_last + 0.5 + len(months) - 0.5) / 2, 0.97,
@@ -114,7 +114,7 @@ def main() -> int:
     ax.set_xticks(xs[::2])
     ax.set_xticklabels([f"{m[2:4]}.{m[4:]}" for m in months[::2]], fontsize=8.8)
     ax.set_ylabel("월별 신고 건수")
-    # 대량 제출 표가 제목에 닿지 않도록 위를 비워 둔다
+    # 대량 제출 표가 제목에 닿지 않도록 위를 비워 둡니다
     peak = max(max(v for v in drugs[k]["received_by_month"].values()) for k in drugs)
     ax.set_ylim(0, peak * 1.26)
     ax.set_title("게임을 만든 뒤 6개월 동안의 자발신고 추이",

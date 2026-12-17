@@ -1,23 +1,23 @@
-"""WE GO RUSH 의 상태 전이를 순서도 그림으로 그린다.
+"""WE GO RUSH 의 상태 전이를 순서도 그림으로 그립니다.
 
     python src/make_figure_gameflow.py
 
 산출 (figures/)
     fig10_game_flow.png     상태 8개의 전이와 Y/N 분기
 
-그리는 내용의 출처는 배포된 `We_Go_Rush.exe` 하나다. PyInstaller 보관 목록을 풀어
-주 스크립트의 코드 객체를 파이썬 3.10 에서 역어셈블하고, 거기서 읽은 분기와 상수를 옮겼다.
-실행 파일은 저장소에 없으므로 이 그림은 손으로 적은 좌표로 그린다. 내용을 고칠 때는
-`docs/게임내용.md` 1.2 절의 상태 전이 표와 이 파일을 함께 고친다.
+그리는 내용의 출처는 배포된 `We_Go_Rush.exe` 하나입니다. PyInstaller 보관 목록을 풀어
+주 스크립트의 코드 객체를 파이썬 3.10 에서 역어셈블하고, 거기서 읽은 분기와 상수를 옮겼습니다.
+실행 파일은 저장소에 없으므로 이 그림은 손으로 적은 좌표로 그립니다. 내용을 고칠 때는
+`docs/게임내용.md` 1.2 절의 상태 전이 표와 이 파일을 함께 고칩니다.
 
 표기 규칙
     * 모서리가 둥근 사각형은 상태, 각진 사각형은 처리, 마름모는 분기,
-      양 끝이 둥근 것은 시작과 끝이다.
-    * 분기에서 나가는 선에는 Y 와 N 을 모두 적는다. 한쪽만 적어 두지 않는다.
-    * 색은 뜻을 지지 않는다. 흑백으로 인쇄해도 모양만으로 읽힌다.
-    * 여러 분기가 같은 끝으로 갈 때는 오른쪽 세로 선 하나로 모은다.
-      화살촉은 모은 선의 끝에만 붙인다.
-    * 마름모는 위아래로 좁아진다. 두 줄짜리 조건은 높이를 1.7 로 두어야 글이 넘치지 않는다.
+      양 끝이 둥근 것은 시작과 끝입니다.
+    * 분기에서 나가는 선에는 Y 와 N 을 모두 적습니다. 한쪽만 적어 두지 않습니다.
+    * 색은 뜻을 지지 않습니다. 흑백으로 인쇄해도 모양만으로 읽힙니다.
+    * 여러 분기가 같은 끝으로 갈 때는 오른쪽 세로 선 하나로 모읍니다.
+      화살촉은 모은 선의 끝에만 붙입니다.
+    * 마름모는 위아래로 좁아집니다. 두 줄짜리 조건은 높이를 1.7 로 두어야 글이 넘치지 않습니다.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[1]
 FIGS = ROOT / "figures"
 
-# Malgun Gothic 에 U+2212(MINUS SIGN) 글리프가 없다. 글에는 ASCII 하이픈만 쓴다.
+# Malgun Gothic 에 U+2212(MINUS SIGN) 글리프가 없습니다. 글에는 ASCII 하이픈만 씁니다.
 KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "AppleGothic", "DejaVu Sans"]
 
 SURFACE = "#ffffff"
@@ -57,13 +57,13 @@ RESTART_Y2 = -4.6       # 배드엔드 쪽
 
 nodes: dict[str, dict] = {}
 
-# 상태 노드와 실행 파일의 state 문자열을 잇는다. data/sources/wegorush_flow.json 과 맞춘다.
+# 상태 노드와 실행 파일의 state 문자열을 잇습니다. data/sources/wegorush_flow.json 과 맞춥니다.
 STATE_OF = {
     "START": "start", "STORY": "story", "GAME": "game", "QUIZ": "quiz",
     "STORY2": "story2", "SPECIAL": "special", "ENDING": "ending", "OVER": "game_over",
 }
 
-# 그린 간선. 그림을 글자로 읽지 않고 그대로 대조하려고 남긴다 (src/verify_gameflow.py).
+# 그린 간선. 그림을 글자로 읽지 않고 그대로 대조하려고 남깁니다 (src/verify_gameflow.py).
 EDGES: list[dict] = []
 
 
@@ -203,7 +203,7 @@ def build(ax):
                                 (BACK3, nodes["GAME"]["y"] + 0.36),
                                 (left("GAME")[0], nodes["GAME"]["y"] + 0.36)], "2장을 다 넘김", off=(0, 0.28))
 
-    # --- 다시 시작. 두 끝이 같은 세로 선으로 모인다 ---
+    # --- 다시 시작. 두 끝이 같은 세로 선으로 모입니다 ---
     edge(ax, "ENDING", "START",
          [bot("ENDING"), (nodes["ENDING"]["x"], RESTART_Y), (RESTART, RESTART_Y)],
          "3장을 다 넘김", seg=1, off=(0, 0.28), head=False)

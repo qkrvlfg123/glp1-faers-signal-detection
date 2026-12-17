@@ -1,21 +1,21 @@
-"""openFDA 에서 약물 x 이상반응 2x2 집계에 필요한 신고 건수를 수집한다.
+"""openFDA 에서 약물 x 이상반응 2x2 집계에 필요한 신고 건수를 수집합니다.
 
-    python src/fetch_counts.py                 # 캐시에 없는 질의만 네트워크로 받는다
+    python src/fetch_counts.py                 # 캐시에 없는 질의만 네트워크로 받습니다
     python src/fetch_counts.py --offline       # 캐시만 사용. 빠진 질의가 있으면 중단
-    python src/fetch_counts.py --dry-run       # 질의 문자열만 출력하고 호출하지 않는다
+    python src/fetch_counts.py --dry-run       # 질의 문자열만 출력하고 호출하지 않습니다
 
-받는 건수는 네 종류뿐이다 (SPEC 3절).
+받는 건수는 네 종류뿐입니다 (SPEC 3절).
     N        전체 신고 건수
     n(D)     약물 D 가 적힌 신고
     n(E)     이상반응군 E 가 적힌 신고
     n(D&E)   둘 다 적힌 신고
-b, c, d 칸은 analyze.py 가 뺄셈으로 만든다. 같은 수를 두 번 받지 않기 위해서다.
+b, c, d 칸은 analyze.py 가 뺄셈으로 만듭니다. 같은 수를 두 번 받지 않기 위해서입니다.
 
 분석 종류 (SPEC 6절)
     primary               FAERS 전체
     recent                신고일 2023-01-01 이후
     nonglp1_background    비교군(아래 행)에서 GLP-1 4종 신고를 제외.
-                          위 행(a, b)은 primary 와 같고 아래 행만 다시 받는다.
+                          위 행(a, b)은 primary 와 같고 아래 행만 다시 받습니다.
 
 산출: results/counts.json  (건수 + 그 건수를 받은 질의 문자열 + 수집 메타)
 """
@@ -69,7 +69,7 @@ def build_queries() -> dict:
         for d in C.DRUGS:
             p[f"DE:{d['key']}:{o['group']}"] = q_and(drug_q(d), event_q(o))
 
-    # ---- recent : 같은 구성에 신고일 제한만 더한다
+    # ---- recent : 같은 구성에 신고일 제한만 더합니다
     r = q["recent"]
     r["N"] = RECENT_SPAN
     for d in C.DRUGS:
@@ -79,7 +79,7 @@ def build_queries() -> dict:
         for d in C.DRUGS:
             r[f"DE:{d['key']}:{o['group']}"] = q_and(RECENT_SPAN, drug_q(d), event_q(o))
 
-    # ---- nonglp1_background : 아래 행만 다시 받는다 (위 행은 primary 재사용)
+    # ---- nonglp1_background : 아래 행만 다시 받습니다 (위 행은 primary 재사용)
     g = q["nonglp1_background"]
     g["N_noglp1"] = q_and(ALL_SPAN, NO_GLP1)
     for o in C.ALL_OUTCOMES:
@@ -150,8 +150,8 @@ def main() -> int:
 def _collection_window(queries: dict) -> dict:
     """이 파일이 쓰는 질의들의 응답이 언제 받아진 것인지.
 
-    캐시 폴더 전체를 세지 않는다. 폴더에는 다른 스크립트(data_checks.py)의 응답도 들어 있어서,
-    그쪽이 늘어나면 이 파일이 바뀌어 재실행 비교가 깨진다.
+    캐시 폴더 전체를 세지 않습니다. 폴더에는 다른 스크립트(data_checks.py)의 응답도 들어 있어서,
+    그쪽이 늘어나면 이 파일이 바뀌어 재실행 비교가 깨집니다.
     """
     from openfda_client import cache_key
     stamps, n = [], 0

@@ -2,8 +2,8 @@
 
     python src/verify_sensitivity.py
 
-**적힌 값을 읽지 않는다.** 뺀 날은 규칙에서 다시 고르고, ROR 은 저장된 칸 수에서 다시
-계산하고, 비교 상대는 `results/signals.csv` 에서 다시 읽는다.
+**적힌 값을 읽지 않습니다.** 뺀 날은 규칙에서 다시 고르고, ROR 은 저장된 칸 수에서 다시
+계산하고, 비교 상대는 `results/signals.csv` 에서 다시 읽습니다.
 """
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def main() -> int:
 
     print()
     print("## 뺀 날")
-    # 1. 걸러낸 달의 일별 자료에서 규칙을 다시 적용한다
+    # 1. 걸러낸 달의 일별 자료에서 규칙을 다시 적용합니다
     got = {d["date"] for d in s["excluded_days"]}
     check("뺀 날이 전부 대량 제출로 걸린 달 안에 있다",
           all(any(b["month"] == d["date"][:6] for v in tl["drugs"].values()
@@ -86,7 +86,7 @@ def main() -> int:
 
     print()
     print("## 제외가 실제로 먹었는지")
-    # 3. 약물 분모가 1단계보다 작아야 한다
+    # 3. 약물 분모가 1단계보다 작아야 합니다
     for key, before, after in s["drug_totals"]:
         check(f"{key} 분모가 1단계보다 줄었다", after < before, f"{before} -> {after}")
     sema = next(t for t in s["drug_totals"] if t[0] == "semaglutide")
@@ -98,7 +98,7 @@ def main() -> int:
 
     print()
     print("## 계산")
-    # 4. ROR 을 저장된 칸 수에서 다시 계산한다
+    # 4. ROR 을 저장된 칸 수에서 다시 계산합니다
     bad = []
     for r in rows:
         cells = D.cells_from_totals(r["a"], r["n_drug"], r["n_event"], r["n_total"])
@@ -109,7 +109,7 @@ def main() -> int:
     check(f"결과 {len(C.DRUGS)}x{len(C.ALL_OUTCOMES)} 쌍이 모두 있다",
           len(rows) == len(C.DRUGS) * len(C.ALL_OUTCOMES), str(len(rows)))
 
-    # 5. 비교 상대를 signals.csv 에서 다시 읽는다
+    # 5. 비교 상대를 signals.csv 에서 다시 읽습니다
     pri = {(r["drug"], r["outcome"]): r for r in csv.DictReader(
         SIGNALS.open(encoding="utf-8")) if r["analysis"] == "primary"}
     mism = [f"{r['drug']}/{r['outcome']}" for r in rows
@@ -123,7 +123,7 @@ def main() -> int:
     before_order = sorted(al, key=lambda k: -al[k]["ror_before"])
     after_order = sorted(al, key=lambda k: -al[k]["ror"])
     same = before_order == after_order
-    # 맞는 말이 있는지만 보면, 틀린 말이 **같이** 있어도 통과한다. 양쪽을 본다
+    # 맞는 말이 있는지만 보면, 틀린 말이 **같이** 있어도 통과합니다. 양쪽을 봅니다
     says_same = "순위가 그대로" in doc or "순위는 그대로" in doc
     says_diff = "순위가 바뀌" in doc or "순위가 깨" in doc
     check("탈모 순위가 1단계와 같은지를 문서가 사실대로 적는다",
@@ -136,9 +136,9 @@ def main() -> int:
     negs = [r for r in rows if r["outcome"].startswith("ctrl_neg")]
     check("음성 대조가 자료에 있다", len(negs) > 0, "없다")
     broke = [f"{r['drug']}/{r['outcome']}" for r in negs if r["status"] != "no_signal"]
-    # 음성 대조가 깨지는 것 자체는 막을 수 없다. **숨기지 않는 것**을 본다
+    # 음성 대조가 깨지는 것 자체는 막을 수 없습니다. **숨기지 않는 것**을 봅니다
     if broke:
-        # 낱말이 아니라 **깨진 값 하나하나**가 문서에 적혀 있는지 본다
+        # 낱말이 아니라 **깨진 값 하나하나**가 문서에 적혀 있는지 봅니다
         missing = [f"{r['drug']}/{r['outcome']} {r['ror']:.2f}"
                    for r in negs if r["status"] != "no_signal"
                    and f"{r['ror']:.2f}" not in doc]
@@ -146,12 +146,12 @@ def main() -> int:
         check("음성 대조가 모두 음성으로 남았다고 적지 않는다",
               "음성 대조가 모두" not in doc and "대조는 모두 음성" not in doc,
               "깨졌는데 모두 남았다고 적혀 있다")
-        # 낱말이 아니라 **깨진 값**이 한계에 적혀 있는지 본다. "음성 대조" 는
-        # README 의 다른 자리에도 나오므로 그것만 보면 그냥 통과한다
+        # 낱말이 아니라 **깨진 값**이 한계에 적혀 있는지 봅니다. "음성 대조" 는
+        # README 의 다른 자리에도 나오므로 그것만 보면 그냥 통과합니다
         rm = (ROOT / "README.md").read_text(encoding="utf-8")
         broke_rows = [r for r in negs if r["status"] != "no_signal"]
         # 값이 README **어딘가에** 있는지만 보면 뚫린다 — 0절 요약에 같은 값을
-        # 쓰자 이 검사가 저절로 헐거워졌다. **그 한계 항목 안에서** 본다
+        # 쓰자 이 검사가 저절로 헐거워졌습니다. **그 한계 항목 안에서** 봅니다
         br = chr(10) * 2
         i = rm.find("대량 제출을 빼면 음성 대조가 깨집니다")
         if i < 0:
@@ -159,8 +159,8 @@ def main() -> int:
         else:
             j, k = rm.rfind(br, 0, i), rm.find(br, i)
             item = rm[(j if j >= 0 else 0):(k if k >= 0 else len(rm))]
-        # 가장 높은 것 하나만 보면, 그 값이 다른 한계에 있을 때 그냥 통과한다.
-        # **깨진 칸 전부**의 값을 그 항목 안에서 요구한다
+        # 가장 높은 것 하나만 보면, 그 값이 다른 한계에 있을 때 그냥 통과합니다.
+        # **깨진 칸 전부**의 값을 그 항목 안에서 요구합니다
         gone = [f"{r['drug']}/{r['outcome']} {r['ror']:.2f}" for r in broke_rows
                 if f"{r['ror']:.2f}" not in item]
         check("깨진 음성 대조의 값이 하나도 빠짐없이 README 한계 항목 안에 있다",

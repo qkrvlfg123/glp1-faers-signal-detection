@@ -1,14 +1,14 @@
-"""시기 층별 2×2 집계를 openFDA 에서 받는다. 3단계 (`SPEC_민감도.md`).
+"""시기 층별 2×2 집계를 openFDA 에서 받습니다. 3단계 (`SPEC_민감도.md`).
 
-    python src/fetch_strata.py                # 캐시에 없는 질의만 받는다
+    python src/fetch_strata.py                # 캐시에 없는 질의만 받습니다
     python src/fetch_strata.py --offline      # 캐시만 사용. 빠진 질의가 있으면 중단
     python src/fetch_strata.py --dry-run      # 질의 문자열만 출력
 
-1단계와 같은 네 종류를 층마다 받는다 (N, n(D), n(E), n(D&E)).
-층 조건은 `receivedate:[from TO to]` 이고 경계는 `config.STRATA` 에 고정돼 있다.
+1단계와 같은 네 종류를 층마다 받습니다 (N, n(D), n(E), n(D&E)).
+층 조건은 `receivedate:[from TO to]` 이고 경계는 `config.STRATA` 에 고정돼 있습니다.
 
 질의 수 = 층 4 × (1 + 약물 4 + 이상반응 17 + 약물 4 × 이상반응 17) = 360.
-openFDA 는 API 키 없이 하루 1,000건이라 층을 더 쪼개지 않는다.
+openFDA 는 API 키 없이 하루 1,000건이라 층을 더 쪼개지 않습니다.
 
 산출: results/strata_counts.json (건수 + 질의 문자열 + 수집 메타)
 """

@@ -1,4 +1,4 @@
-"""프로젝트가 어디서 시작해 어디까지 갔는지. `src/make_figure_gameflow.py` 의 서식을 쓴다.
+"""프로젝트가 어디서 시작해 어디까지 갔는지. `src/make_figure_gameflow.py` 의 서식을 씁니다.
 
     python src/make_figure_arc.py
 
@@ -6,15 +6,15 @@
     fig13_project_arc.png      파이게임 과제에서 시작해 단계마다 늘어난 것과 걸린 것
     fig14_reporting_shift.png  네 약물의 보고 수 — 전체와 2023년 이후
 
-**fig13 이 보여야 하는 것.** 시작은 파이게임으로 만든 팀 과제이고, 거기서 한 단계씩
-**질문을 바꿔 가며** 나아갔다. 단계마다 (1) 무엇을 더했고 (2) 그래서 **무엇이 걸렸는지**를
-같이 적는다. 걸린 것이 없는 단계는 그 단계를 왜 했는지 말하지 못한다.
+**fig13 이 보여야 하는 것** 시작은 파이게임으로 만든 팀 과제이고, 거기서 한 단계씩
+**질문을 바꿔 가며** 나아갔습니다. 단계마다 (1) 무엇을 더했고 (2) 그래서 **무엇이 걸렸는지**를
+같이 적습니다. 걸린 것이 없는 단계는 그 단계를 왜 했는지 말하지 못합니다.
 
-**fig14 가 보여야 하는 것.** 게임을 만들 때 주제는 위고비였다. 그 사이 터제파타이드
-보고가 늘어 지금은 FAERS 보고 수가 세마글루타이드보다 많다. **보고 수는 사용량이 아니다**
-— 그 말을 그림 안에 적는다.
+**fig14 가 보여야 하는 것** 게임을 만들 때 주제는 위고비였습니다. 그 사이 터제파타이드
+보고가 늘어 지금은 FAERS 보고 수가 세마글루타이드보다 많습니다. **보고 수는 사용량이 아닙니다**
+— 그 말을 그림 안에 적습니다.
 
-수치는 `results/counts.json` 에서 읽는다. 손으로 옮기지 않는다.
+수치는 `results/counts.json` 에서 읽습니다. 손으로 옮기지 않습니다.
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ from matplotlib.patches import FancyBboxPatch                # noqa: E402
 FIGS = ROOT / "figures"
 COUNTS = ROOT / "results" / "counts.json"
 
-# Malgun Gothic 에 U+2212(MINUS SIGN) 글리프가 없다. 글에는 ASCII 하이픈만 쓴다.
+# Malgun Gothic 에 U+2212(MINUS SIGN) 글리프가 없습니다. 글에는 ASCII 하이픈만 씁니다.
 KO_FONTS = ["Malgun Gothic", "NanumGothic", "Noto Sans KR", "AppleGothic", "DejaVu Sans"]
 
 SURFACE = "#ffffff"
@@ -66,7 +66,7 @@ def setup() -> None:
 
 # ---------------------------------------------------------------- fig13 전개도
 
-# (제목, 한 일, 걸린 것)  — 걸린 것이 없는 단계는 넣지 않는다
+# (제목, 한 일, 걸린 것)  — 걸린 것이 없는 단계는 넣지 않습니다
 STEPS = [
     ("1. 게임 제작 (팀 과제)",
      "파이게임으로 위고비 복약·오남용을 다루는 레이싱 게임이다.\n"
@@ -137,7 +137,7 @@ def fig13() -> None:
                         xytext=(x_step + w_step / 2, y - h / 2 - 0.02), zorder=1,
                         arrowprops=dict(arrowstyle="-|>", color=LINE, linewidth=1.3,
                                         shrinkA=0, shrinkB=0, mutation_scale=13))
-        # 팀 과제와 그 뒤를 가르는 선. 1단계까지가 팀이 함께 만든 것이다
+        # 팀 과제와 그 뒤를 가르는 선. 1단계까지가 팀이 함께 만든 것입니다
         if i == 0:
             # 상자 사이 빈 틈(1.72 - h)의 한가운데. 더 내리면 아래 상자에 묻힌다
             yd = y - h / 2 - (1.72 - h) / 2
@@ -204,7 +204,7 @@ def fig14(counts: dict) -> None:
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", color="#e8e8e8", zorder=0)
 
-    # 축 이름 아래에 둔다. 같은 높이에 두면 'FAERS 보고 수' 와 겹친다
+    # 축 이름 아래에 둡니다. 같은 높이에 두면 'FAERS 보고 수' 와 겹칩니다
     fig.text(0.012, -0.03,
              "보고 수는 사용량이 아니다. 출시 시기, 제조사의 보고 관행, 관심도가 섞여 있다. "
              "이 그림은 어느 약이 더 위험한지를 말하지 않는다.",

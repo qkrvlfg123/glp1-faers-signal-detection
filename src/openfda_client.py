@@ -1,30 +1,30 @@
 """openFDA Drug Adverse Event API 클라이언트 — 신고 건수 조회와 응답 캐시.
 
-표준 라이브러리만 쓴다.
+표준 라이브러리만 씁니다.
 
-세는 값은 질의에 걸린 **신고 건수**(`meta.results.total`) 하나다.
-openFDA 는 결과가 0건이면 HTTP 404 를 준다. 이것은 오류가 아니라 "0건"이므로 0 으로 바꿔 돌려준다.
-오류와 0건을 구분하기 위해 캐시 파일에 `http_status` 를 같이 남긴다.
+세는 값은 질의에 걸린 **신고 건수**(`meta.results.total`) 하나입니다.
+openFDA 는 결과가 0건이면 HTTP 404 를 줍니다. 이것은 오류가 아니라 "0건"이므로 0 으로 바꿔 돌려줍니다.
+오류와 0건을 구분하기 위해 캐시 파일에 `http_status` 를 같이 남깁니다.
 
 날짜 집계
 --------
-`count=<날짜필드>` 는 값 집계와 다르게 움직인다. `limit` 를 같이 보내면 403 이고, 결과의
-키가 `term` 이 아니라 `time` 이다. `date_counts()` 가 그 둘을 처리한다. `terms()` 는
-그대로 둔다 - 캐시 키를 바꾸면 받아 둔 질의가 전부 무효가 되기 때문이다.
+`count=<날짜필드>` 는 값 집계와 다르게 움직입니다. `limit` 를 같이 보내면 403 이고, 결과의
+키가 `term` 이 아니라 `time` 입니다. `date_counts()` 가 그 둘을 처리합니다. `terms()` 는
+그대로 둡니다 - 캐시 키를 바꾸면 받아 둔 질의가 전부 무효가 되기 때문입니다.
 
 캐시
 ----
-질의 문자열의 sha256 앞 16자를 파일명으로 `data/cache/<hash>.json` 에 저장한다.
-한 번 받은 질의는 다시 네트워크를 타지 않는다. 그래서
+질의 문자열의 sha256 앞 16자를 파일명으로 `data/cache/<hash>.json` 에 저장합니다.
+한 번 받은 질의는 다시 네트워크를 타지 않습니다. 그래서
 
-* 두 번째 실행은 네트워크 없이 끝나고, 같은 수치가 나온다.
-* FAERS 는 매일 누적되므로, 캐시를 지우고 다시 받으면 수치가 달라진다.
-  수집일을 캐시와 `results/metadata.json` 양쪽에 남겨 어느 시점의 DB 인지 알 수 있게 한다.
+* 두 번째 실행은 네트워크 없이 끝나고, 같은 수치가 나옵니다.
+* FAERS 는 매일 누적되므로, 캐시를 지우고 다시 받으면 수치가 달라집니다.
+  수집일을 캐시와 `results/metadata.json` 양쪽에 남겨 어느 시점의 DB 인지 알 수 있게 합니다.
 
 호출 제한
 --------
-API 키 없이 분당 240회 · 일 1,000회. 호출 사이에 `MIN_INTERVAL` 초를 둔다.
-429/5xx 는 지수적으로 기다렸다가 최대 `MAX_RETRY` 회 다시 시도한다.
+API 키 없이 분당 240회 · 일 1,000회. 호출 사이에 `MIN_INTERVAL` 초를 둡니다.
+429/5xx 는 지수적으로 기다렸다가 최대 `MAX_RETRY` 회 다시 시도합니다.
 """
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ class OpenFDAClient:
     def terms(self, search: str, field: str, limit: int = 25) -> list[dict]:
         """`search` 안에서 `field` 값별 신고 건수. [{"term":..., "count":...}, ...]
 
-        데이터 점검용이다. 2x2 집계에는 쓰지 않는다.
+        데이터 점검용입니다. 2x2 집계에는 쓰지 않습니다.
         """
         key = f"{search} ||count={field} ||limit={limit}"
         rec = self._load(key)
@@ -103,13 +103,13 @@ class OpenFDAClient:
     def date_counts(self, search: str, field: str = "receivedate") -> list[dict]:
         """`search` 안에서 날짜 필드별 신고 건수. [{"date":"20260423","count":N}, ...]
 
-        날짜 집계는 값 집계와 두 군데가 다르다. 직접 던져 보고 알았다 (SPEC_변화 4절).
+        날짜 집계는 값 집계와 두 군데가 다릅니다. 직접 던져 보고 알았습니다 (SPEC_변화 4절).
 
-        * **`limit` 를 같이 보내면 HTTP 403 이다.** 빼야 한다. 빼도 전 기간을 다 준다.
-        * 결과의 키가 `term` 이 아니라 **`time`** 이다.
+        * **`limit` 를 같이 보내면 HTTP 403 입니다.** 빼야 합니다. 빼도 전 기간을 다 줍니다.
+        * 결과의 키가 `term` 이 아니라 **`time`** 입니다.
 
-        그래서 `terms()` 를 고치지 않고 따로 둔다. `terms()` 의 캐시 키를 바꾸면 이미
-        받아 둔 질의가 전부 무효가 된다.
+        그래서 `terms()` 를 고치지 않고 따로 둡니다. `terms()` 의 캐시 키를 바꾸면 이미
+        받아 둔 질의가 전부 무효가 됩니다.
         """
         key = f"{search} ||date_count={field}"
         rec = self._load(key)

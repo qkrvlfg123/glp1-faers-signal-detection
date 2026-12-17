@@ -1,6 +1,6 @@
 """불균형분석(disproportionality analysis) 지표 — ROR · PRR · IC.
 
-표준 라이브러리만 쓴다. 입력은 2×2 표의 네 칸, 출력은 지표와 95% 구간, 신호 판정.
+표준 라이브러리만 씁니다. 입력은 2×2 표의 네 칸, 출력은 지표와 95% 구간, 신호 판정.
 
 2×2 표 (SPEC 3절)
 
@@ -18,11 +18,11 @@ ROR (reporting odds ratio) — van Puijenbroek et al., Pharmacoepidemiol Drug Sa
 PRR (proportional reporting ratio) — Evans et al., Pharmacoepidemiol Drug Saf 2001;10:483-6.
     PRR = (a/(a+b)) / (c/(c+d))
     SE(ln PRR) = sqrt(1/a - 1/(a+b) + 1/c - 1/(c+d))
-    신호 기준 PRR >= 2, a >= 3, 카이제곱(Yates 보정) >= 4 가 같은 논문에서 제시된 조합이다.
+    신호 기준 PRR >= 2, a >= 3, 카이제곱(Yates 보정) >= 4 가 같은 논문에서 제시된 조합입니다.
 
 IC (information component, BCPNN) — Bate et al., Eur J Clin Pharmacol 1998;54:315-21.
     사전분포를 둔 상호정보량. 아래는 MCMC 없이 쓰는 근사형(Bate 1998 부록,
-    R 패키지 PhViD 의 BCPNN 구현과 같은 식)이다. 기호는 n11=a, n1.=a+b, n.1=a+c, N=a+b+c+d.
+    R 패키지 PhViD 의 BCPNN 구현과 같은 식)입니다. 기호는 n11=a, n1.=a+b, n.1=a+c, N=a+b+c+d.
 
         alpha = beta = 2,  alpha1 = beta1 = 1,  gamma11 = 1
         gamma = gamma11 * (N+alpha)*(N+beta) / ((n1.+alpha1)*(n.1+beta1))
@@ -35,21 +35,21 @@ IC (information component, BCPNN) — Bate et al., Eur J Clin Pharmacol 1998;54:
 
         95% 구간 = IC +- 1.96*sqrt(V(IC))
 
-    사전분포가 들어가므로 a 가 작을 때 ROR·PRR 보다 1(=IC 0) 쪽으로 끌어당겨진다.
-    신고가 적은 칸에서 과대한 값이 나오는 것을 억제하는 성질이고, 세 지표를 같이 보는 이유다.
+    사전분포가 들어가므로 a 가 작을 때 ROR·PRR 보다 1(=IC 0) 쪽으로 끌어당겨집니다.
+    신고가 적은 칸에서 과대한 값이 나오는 것을 억제하는 성질이고, 세 지표를 같이 보는 이유입니다.
 
-카이제곱은 Yates 연속성 보정을 쓴다.
+카이제곱은 Yates 연속성 보정을 씁니다.
     chi2 = sum over 4 cells of (|O-E| - 0.5)^2 / E,  자유도 1
     p = P(chi2_1 > x) = erfc(sqrt(x/2))
 
-주의: 어느 지표도 인과를 뜻하지 않는다. "다른 약 신고에 비해 이 조합이 더 자주 신고됐다"까지다.
+주의: 어느 지표도 인과를 뜻하지 않습니다. "다른 약 신고에 비해 이 조합이 더 자주 신고됐다"까지입니다.
 """
 from __future__ import annotations
 
 import math
 
-# SPEC 4절의 임계값. config 와 같은 값을 쓰지만 이 모듈은 config 에 의존하지 않는다
-# (테스트가 임계값을 직접 넘겨 확인할 수 있게 하기 위해서다).
+# SPEC 4절의 임계값. config 와 같은 값을 쓰지만 이 모듈은 config 에 의존하지 않습니다
+# (테스트가 임계값을 직접 넘겨 확인할 수 있게 하기 위해서입니다).
 DEFAULT_MIN_CASES = 3
 DEFAULT_ROR_LOWER_CUT = 1.0
 DEFAULT_PRR_CUT = 2.0
@@ -202,7 +202,7 @@ def evaluate(a: int, b: int, c: int, d: int, *,
 
 
 def cells_from_totals(n_drug_event: int, n_drug: int, n_event: int, n_total: int) -> tuple:
-    """API 가 주는 네 건수에서 2×2 칸을 만든다 (SPEC 3절).
+    """API 가 주는 네 건수에서 2×2 칸을 만듭니다 (SPEC 3절).
 
     a = n(D & E), b = n(D) - a, c = n(E) - a, d = N - a - b - c
     """

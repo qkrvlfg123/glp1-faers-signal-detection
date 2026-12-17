@@ -1,16 +1,16 @@
-"""민감도 분석 — 대량 제출을 빼고 1단계를 다시 계산한다 (SPEC_변화 7절).
+"""민감도 분석 — 대량 제출을 빼고 1단계를 다시 계산합니다 (SPEC_변화 7절).
 
     python src/sensitivity_bulk.py
     python src/sensitivity_bulk.py --offline
 
-**왜.** 7단계에서 찾은 덩어리(사흘에 몰려 들어온 신고)가 1단계의 ROR 안에 들어 있다.
-한계에 적어 두는 것과 빼 보는 것은 다르다. 빼고도 결론이 버티는지 본다.
+**왜.** 7단계에서 찾은 덩어리(사흘에 몰려 들어온 신고)가 1단계의 ROR 안에 들어 있습니다.
+한계에 적어 두는 것과 빼 보는 것은 다릅니다. 빼고도 결론이 버티는지 봅니다.
 
-**빼는 규칙은 SPEC_변화 7.1 에 먼저 적었다.** 걸러낸 달 안에서 그 달 전체의 10% 이상을
-차지하는 날을 뺀다. 달째로 빼지 않는다 - 사흘 밖의 신고는 평소와 다르지 않다.
+**빼는 규칙은 SPEC_변화 7.1 에 먼저 적었습니다.** 걸러낸 달 안에서 그 달 전체의 10% 이상을
+차지하는 날을 뺍니다. 달째로 빼지 않습니다 - 사흘 밖의 신고는 평소와 다르지 않습니다.
 
-**모든 질의에서 같은 날을 뺀다** (7.2). 한 약에서만 빼면 그 약의 분모만 줄어 비교가
-뒤틀린다. 2x2 의 네 칸이 같은 시간 범위 위에 있어야 한다.
+**모든 질의에서 같은 날을 뺍니다** (7.2). 한 약에서만 빼면 그 약의 분모만 줄어 비교가
+뒤틀립니다. 2x2 의 네 칸이 같은 시간 범위 위에 있어야 합니다.
 
 산출: results/sensitivity_bulk.json
 """
@@ -40,7 +40,7 @@ TIMELINE = ROOT / "results" / "timeline.json"
 SIGNALS = ROOT / "results" / "signals.csv"
 OUT = ROOT / "results" / "sensitivity_bulk.json"
 
-# SPEC_변화 7.1 — 계산 전에 정했다. 걸러낸 달 안에서 이 비율 이상인 날을 뺀다
+# SPEC_변화 7.1 — 계산 전에 정했습니다. 걸러낸 달 안에서 이 비율 이상인 날을 뺍니다
 DAY_SHARE = 0.10
 
 
@@ -49,10 +49,10 @@ def q_or_field(field: str, values: list[str]) -> str:
 
 
 def excluded_days(cl: OpenFDAClient, tl: dict) -> list[dict]:
-    """걸러낸 달의 일별 자료를 다시 받아 10% 규칙으로 뺄 날을 고른다.
+    """걸러낸 달의 일별 자료를 다시 받아 10% 규칙으로 뺄 날을 고릅니다.
 
-    timeline.json 에 적힌 상위 사흘을 그냥 쓰지 않는다. 상위 사흘에는 평범한 날도
-    섞인다 - 리라글루타이드 2026-02 는 19일 436건 말고 13·24일이 각 8건이다.
+    timeline.json 에 적힌 상위 사흘을 그냥 쓰지 않습니다. 상위 사흘에는 평범한 날도
+    섞입니다 - 리라글루타이드 2026-02 는 19일 436건 말고 13·24일이 각 8건입니다.
     """
     out: list[dict] = []
     for key, v in tl["drugs"].items():
@@ -67,7 +67,7 @@ def excluded_days(cl: OpenFDAClient, tl: dict) -> list[dict]:
                 if d["count"] / total >= DAY_SHARE:
                     out.append({"date": d["date"], "drug": key, "count": d["count"],
                                 "month": m, "share_of_month": round(d["count"] / total, 4)})
-    # 같은 날이 두 약에서 걸릴 수 있다. 날짜 하나로 합친다
+    # 같은 날이 두 약에서 걸릴 수 있습니다. 날짜 하나로 합친다
     seen, uniq = set(), []
     for d in sorted(out, key=lambda x: x["date"]):
         if d["date"] in seen:
@@ -149,7 +149,7 @@ def main() -> int:
             rows.append(row)
 
     # 약물별 분모가 얼마나 줄었는지. 같은 날을 똑같이 뺐는데도 한 약만 크게 줄면,
-    # 그 약에 덩어리가 있었다는 뜻이다 - 이 분석이 무엇을 고쳤는지를 보여 주는 수다
+    # 그 약에 덩어리가 있었다는 뜻입니다 - 이 분석이 무엇을 고쳤는지를 보여 주는 수입니다
     drug_totals = []
     for d in C.DRUGS:
         bef = next((int(r["b"]) + int(r["a"]) for (dk, _), r in primary.items()

@@ -1,8 +1,8 @@
-"""results/counts.json 의 건수로 2x2 표를 만들고 ROR / PRR / IC 를 계산한다.
+"""results/counts.json 의 건수로 2x2 표를 만들고 ROR / PRR / IC 를 계산합니다.
 
     python src/analyze.py
 
-네트워크를 쓰지 않는다. 입력은 results/counts.json 하나다.
+네트워크를 쓰지 않습니다. 입력은 results/counts.json 하나입니다.
 
 산출
     results/signals.json              모든 분석 x 약물 x 이상반응군의 칸과 지표 전체
@@ -12,8 +12,8 @@
     results/metadata.json             수집·실행 메타와 계산 검산 결과
 
 검산
-    표준 라이브러리로 구현한 카이제곱 p 값을 scipy 와 맞춰 본다.
-    scipy 가 없으면 건너뛰고 그 사실을 metadata 에 남긴다.
+    표준 라이브러리로 구현한 카이제곱 p 값을 scipy 와 맞춰 봅니다.
+    scipy 가 없으면 건너뛰고 그 사실을 metadata 에 남깁니다.
 """
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def cells_for(analysis: str, counts: dict, drug_key: str, group: str) -> tuple:
             n_total=c["N"])
 
     if analysis == "nonglp1_background":
-        # 위 행은 primary 와 같고, 아래 행은 GLP-1 4종이 없는 신고만으로 다시 만든다.
+        # 위 행은 primary 와 같고, 아래 행은 GLP-1 4종이 없는 신고만으로 다시 만듭니다.
         p = counts["primary"]["counts"]
         g = counts["nonglp1_background"]["counts"]
         a = p[f"DE:{drug_key}:{group}"]
@@ -165,9 +165,9 @@ def build_summary(rows: list[dict], payload: dict) -> dict:
 def shift_diagnostic(rows: list[dict]) -> dict:
     """민감도 분석이 ROR 전체를 끌어올렸는지 보는 진단값.
 
-    음성 대조는 약리학적으로 무관하므로 분석 조건을 바꿔도 ROR 1 근처에 있어야 한다.
+    음성 대조는 약리학적으로 무관하므로 분석 조건을 바꿔도 ROR 1 근처에 있어야 합니다.
     음성 대조의 ROR 까지 함께 올라가면, 그 조건에서 올라간 다른 항목도
-    실제 위험이 커진 것이 아니라 신고 구성이 달라진 결과로 읽어야 한다.
+    실제 위험이 커진 것이 아니라 신고 구성이 달라진 결과로 읽어야 합니다.
     """
     idx = {(r["analysis"], r["drug"], r["outcome"]): r for r in rows}
     out = {}
@@ -190,9 +190,9 @@ def shift_diagnostic(rows: list[dict]) -> dict:
             per_drug[d["key"]] = {
                 "label_ko": d["label_ko"],
                 "n_compared": len(ratios),
-                # statistics.median 을 쓴다. 짝수 개일 때 ratios[len//2] 는 중앙값이 아니라
-                # 위쪽 값이고, 문서에는 "중앙값"으로 적히기 때문이다.
-                # analyze_strata.py 와 diagnose_comparator.py 도 같은 함수를 쓴다.
+                # statistics.median 을 씁니다. 짝수 개일 때 ratios[len//2] 는 중앙값이 아니라
+                # 위쪽 값이고, 문서에는 "중앙값"으로 적히기 때문입니다.
+                # analyze_strata.py 와 diagnose_comparator.py 도 같은 함수를 씁니다.
                 "median_ror_ratio": statistics.median(ratios) if ratios else None,
                 "min_ror_ratio": ratios[0] if ratios else None,
                 "max_ror_ratio": ratios[-1] if ratios else None,
@@ -280,9 +280,9 @@ def write_outputs(res: dict) -> None:
         for r in res["changes"]:
             w.writerow([fmt(r[k]) for k in ch_cols])
 
-    # 수집 메타 중 "이번 실행에서 네트워크를 몇 번 탔는지"는 실행마다 달라지므로 빼 둔다.
-    # (그 값은 results/counts.json 에 그대로 남아 있다.) 덕분에 metadata.json 은
-    # 같은 캐시로 다시 돌리면 바이트까지 같아진다 - src/check_rerun.py 가 그것을 확인한다.
+    # 수집 메타 중 "이번 실행에서 네트워크를 몇 번 탔는지"는 실행마다 달라지므로 빼 둡니다.
+    # (그 값은 results/counts.json 에 그대로 남아 있습니다.) 덕분에 metadata.json 은
+    # 같은 캐시로 다시 돌리면 바이트까지 같아진다 - src/check_rerun.py 가 그것을 확인합니다.
     collection = {k: v for k, v in res["counts_metadata"].items()
                   if k not in ("n_http_this_run", "n_from_cache_this_run")}
     meta = {

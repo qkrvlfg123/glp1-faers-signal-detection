@@ -6,9 +6,9 @@
 
 **이 그림이 보여야 하는 것.** 띠가 약마다 다른 높이·다른 너비로 깔린다는 것, 그리고
 위장관 증상은 어느 약에서도 띠를 벗어나지만 **세마글루타이드에서는 띠가 넓어 많은 것이
-안에 들어온다**는 것이다. 띠 안에 들어온 것은 '없다' 가 아니라 '가리지 못한다' 다.
+안에 들어옵니다**는 것입니다. 띠 안에 들어온 것은 '없다' 가 아니라 '가리지 못한다'입니다.
 
-수치는 results/negative_controls.json 에서 읽는다. 손으로 옮기지 않는다.
+수치는 results/negative_controls.json 에서 읽습니다. 손으로 옮기지 않습니다.
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def main() -> int:
         ax.set_ylabel("ROR (로그 축)", fontsize=10.2, color=INK)
     axes[0, 0].set_ylim(0.09, 160)
     # 로그 축의 기본 눈금표는 음수 기호에 U+2212 를 쓰는데 한글 글꼴에 그 글자가 없어
-    # 10^-1 이 깨져 나온다. 눈금을 직접 적는다
+    # 10^-1 이 깨져 나옵니다. 눈금을 직접 적습니다
     for ax in axes.ravel():
         ax.set_yticks([0.1, 1, 10, 100])
         ax.set_yticklabels(["0.1", "1", "10", "100"], fontsize=9.4)
@@ -127,7 +127,7 @@ def main() -> int:
            "그 약의 띠가 가장 넓기 때문이다. "
            "**띠 안에 들어온 것은 '일어나지 않는다' 가 아니라 '이 방법으로는 바탕과 "
            "가리지 못한다' 는 뜻이다.**")
-    # wrap=True 는 그림 너비를 넘겨 잘린다. 직접 접는다
+    # wrap=True 는 그림 너비를 넘겨 잘립니다. 직접 접는다
     fig.text(0.012, -0.115, textwrap.fill(cap, 118), fontsize=9.2, color=INK2,
              ha="left", va="top")
     fig.tight_layout()

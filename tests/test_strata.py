@@ -1,4 +1,4 @@
-"""시기 층화 보정(3단계)의 회귀 테스트. 표준 라이브러리만 쓴다.
+"""시기 층화 보정(3단계)의 회귀 테스트. 표준 라이브러리만 씁니다.
 
     python tests/test_strata.py
     python -m pytest tests
@@ -9,7 +9,7 @@
    (층이 하나면 보통 교차비, 층별 교차비가 같으면 그 값, 그때 Breslow-Day 는 0)
 2. Breslow-Day 의 기대값이 주변합을 지키고 합산 교차비를 그대로 재현하는지
 3. 저장된 `strata_mh.csv` 가 `strata_counts.json` 에서 다시 계산되는지
-4. 층 합계가 1단계의 a 와 같은지 (C5 — 층이 신고를 빠뜨리지 않았다)
+4. 층 합계가 1단계의 a 와 같은지 (C5 — 층이 신고를 빠뜨리지 않았습니다)
 5. C1~C5 판정이 저장된 행에서 다시 계산되는지
 6. 몬테카를로 검산(`mh_validation.json`)이 SPEC 의 허용 범위 안인지
 7. SPEC 문서의 층 경계와 `config.STRATA` 가 같은지
@@ -215,7 +215,7 @@ def test_failure_is_recorded_not_hidden():
     passed = [k for k, v in crit.items() if v["ok"]]
     failed = [k for k, v in crit.items() if not v["ok"]]
     assert summary()["all_criteria_passed"] == (not failed)
-    # 이 자료에서는 C1·C2 가 미달이다. 통과로 바뀌면 자료나 코드가 달라진 것이므로 확인이 필요하다
+    # 이 자료에서는 C1·C2 가 미달입니다. 통과로 바뀌면 자료나 코드가 달라진 것이므로 확인이 필요합니다
     assert set(failed) == {"C1_neg_controls_no_signal_mh",
                            "C2_neg_control_shift_within_10pct"}, (passed, failed)
 

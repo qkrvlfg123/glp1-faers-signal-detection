@@ -1,28 +1,28 @@
-"""`We_Go_Rush.exe` 에서 상태 기계와 상수를 기계로 뽑아 출처 파일로 저장한다.
+"""`We_Go_Rush.exe` 에서 상태 기계와 상수를 기계로 뽑아 출처 파일로 저장합니다.
 
     py -3.10 src/build_gameflow_source.py <We_Go_Rush.exe 경로>
 
 산출
     data/sources/wegorush_flow.json
 
-`build_step1_source.py` 가 논문 PDF 에 대해 하는 일을 실행 파일에 대해 한다.
+`build_step1_source.py` 가 논문 PDF 에 대해 하는 일을 실행 파일에 대해 합니다.
 손으로 읽은 값을 문서에 바로 적지 않고, **기계가 뽑은 값과 그 근거(원본 줄 번호)** 를
-먼저 파일로 남긴다. 문서와 그림은 그 파일과 대조한다(`src/verify_gameflow.py`).
+먼저 파일로 남깁니다. 문서와 그림은 그 파일과 대조합니다(`src/verify_gameflow.py`).
 
-읽기만 한다. 실행 파일을 **실행하지 않는다.**
+읽기만 합니다. 실행 파일을 **실행하지 않습니다.**
 
-    1. 파일 끝의 PyInstaller 쿠키(MEI...)를 찾아 보관 목록을 읽는다.
-    2. 목록의 항목을 zlib 로 풀어 주 스크립트와 자원 이름을 꺼낸다.
-    3. 주 스크립트는 marshal 로 직렬화된 코드 객체다. 이것을 읽으려면
-       **빌드에 쓰인 파이썬과 같은 3.10 이어야 한다.** 다른 버전에서는 종료코드 2 로 멈춘다.
-    4. 바이트코드를 훑어 상수·퀴즈 정답·`state` 대입을 줄 번호와 함께 모은다.
+    1. 파일 끝의 PyInstaller 쿠키(MEI...)를 찾아 보관 목록을 읽습니다.
+    2. 목록의 항목을 zlib 로 풀어 주 스크립트와 자원 이름을 꺼냅니다.
+    3. 주 스크립트는 marshal 로 직렬화된 코드 객체입니다. 이것을 읽으려면
+       **빌드에 쓰인 파이썬과 같은 3.10 이어야 합니다.** 다른 버전에서는 종료코드 2 로 멈춥니다.
+    4. 바이트코드를 훑어 상수·퀴즈 정답·`state` 대입을 줄 번호와 함께 모읍니다.
 
-뽑는 값은 기계가 확정할 수 있는 것만이다. 전이의 **뜻**(어떤 조건에서 어디로 가는지)은
+뽑는 값은 기계가 확정할 수 있는 것만입니다. 전이의 **뜻**(어떤 조건에서 어디로 가는지)은
 사람이 읽어 `docs/게임내용.md` 1.2 절 표에 적고, 그 표가 가리키는 상태가 여기 모인
-`state_assignments` 안에 실제로 있는지를 대조 도구가 확인한다.
+`state_assignments` 안에 실제로 있는지를 대조 도구가 확인합니다.
 
-실행 파일은 139 MB 라 저장소에 없다. 그래서 이 스크립트는 CI 에서 돌지 않는다.
-파일을 가진 사람이 손으로 돌리고, 결과 JSON 만 커밋한다.
+실행 파일은 139 MB 라 저장소에 없습니다. 그래서 이 스크립트는 CI 에서 돌지 않습니다.
+파일을 가진 사람이 손으로 돌리고, 결과 JSON 만 커밋합니다.
 
 종료코드 0 = 생성, 1 = 뽑기 실패, 2 = 파일 없음 또는 파이썬 버전 불일치.
 """
@@ -125,10 +125,10 @@ def extract(code) -> dict:
                 if name == "state" and isinstance(val, str):
                     found["state_assignments"].append({"state": val, "src_line": prev_line})
 
-            # --- 속도 증가분. 네 명령이 모두 맞아야 한다.
+            # --- 속도 증가분. 네 명령이 모두 맞아야 합니다.
             #     LOAD obstacle_speed / LOAD_CONST 수 / INPLACE_ADD / STORE obstacle_speed
             #     느슨하게 "LOAD_CONST 실수 뒤의 INPLACE_ADD" 로 잡으면 바로 앞에 있는
-            #     idle_time += 0.2 를 집는다. 실제로 한 번 틀렸다 (트러블슈팅 21번).
+            #     idle_time += 0.2 를 집습니다. 실제로 한 번 틀렸습니다 (트러블슈팅 21번).
             win.append((ins, line))
             if len(win) > 4:
                 win.pop(0)
@@ -242,9 +242,9 @@ def main() -> int:
         "assets_in_code": found["assets_in_code"],
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    # newline 을 LF 로 고정한다. 윈도의 기본값은 CRLF 라, 같은 실행 파일로 다시 만들어도
-    # 줄바꿈만 달라진다. .gitattributes 가 LF 로 정규화해 git 은 조용하지만, 파일 자체의
-    # sha256 은 달라져 "같은 입력이면 같은 바이트" 가 깨진다. sort_keys 도 같은 이유다.
+    # newline 을 LF 로 고정합니다. 윈도의 기본값은 CRLF 라, 같은 실행 파일로 다시 만들어도
+    # 줄바꿈만 달라집니다. .gitattributes 가 LF 로 정규화해 git 은 조용하지만, 파일 자체의
+    # sha256 은 달라져 "같은 입력이면 같은 바이트" 가 깨집니다. sort_keys 도 같은 이유입니다.
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                    encoding="utf-8", newline="\n")
     print(f"썼다: {OUT.relative_to(ROOT)}")

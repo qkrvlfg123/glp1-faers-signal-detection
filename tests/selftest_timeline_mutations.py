@@ -1,11 +1,11 @@
-"""7단계 점검의 역방향 시험 — 일부러 어긋나게 바꿔 `verify_timeline.py` 가 잡는지 본다.
+"""7단계 점검의 역방향 시험 — 일부러 어긋나게 바꿔 `verify_timeline.py` 가 잡는지 봅니다.
 
     python tests/selftest_timeline_mutations.py
 
-점검이 통과했다는 것만으로는 아무것도 모른다. **틀린 자료를 줬을 때 틀렸다고 하는지**를
-봐야 점검이 일을 한다는 것을 안다.
+점검이 통과했다는 것만으로는 아무것도 모릅니다. **틀린 자료를 줬을 때 틀렸다고 하는지**를
+봐야 점검이 일을 한다는 것을 압니다.
 
-깨뜨리는 것은 `results/timeline.json` 과 `docs/변화.md` 의 사본이다. 원본은 건드리지 않는다.
+깨뜨리는 것은 `results/timeline.json` 과 `docs/변화.md` 의 사본입니다. 원본은 건드리지 않습니다.
 """
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def patch_text(tmp: Path, rel: str, old: str, new: str) -> None:
 
 def t_last_month_moved(tmp):
     """자료의 끝을 추출일까지 늘려 적은 꼴. 그러면 '10월에 신고가 0' 이
-    현상으로 읽힌다 — 이 단계가 막으려던 바로 그 오류다."""
+    현상으로 읽힙니다. 이 단계가 막으려던 바로 그 오류입니다."""
     patch_json(tmp, TL, lambda o: o["coverage"].update(
         {"last_month_with_reports": "202610"}))
 
@@ -68,7 +68,7 @@ def t_gap_hidden(tmp):
 
 def t_cliff_is_gradual(tmp):
     """절벽 직전 달까지 신고가 쪼그라든 것처럼 바꾼 꼴.
-    그러면 적재 문제가 아니라 실제 감소로 보인다."""
+    그러면 적재 문제가 아니라 실제 감소로 보입니다."""
     def fn(o):
         allm = o["coverage"]["all_reports_by_month"]
         allm["202609"] = 900
@@ -77,7 +77,7 @@ def t_cliff_is_gradual(tmp):
 
 def t_cliff_only_one_drug(tmp):
     """끊긴 달 뒤에 전체 신고가 남아 있는 꼴.
-    그러면 절벽이 전역이라는 근거가 사라진다."""
+    그러면 절벽이 전역이라는 근거가 사라집니다."""
     patch_json(tmp, TL, lambda o: o["coverage"]["all_reports_by_month"]
                .update({"202610": 50000}))
 
@@ -98,7 +98,7 @@ def t_bulk_share_wrong(tmp):
 
 def t_bulk_dropped(tmp):
     """걸린 대량 제출 하나를 목록에서 뺀 꼴. 집중도 표는 그대로 두므로
-    규칙에서 다시 만들면 빠진 것이 드러나야 한다."""
+    규칙에서 다시 만들면 빠진 것이 드러나야 합니다."""
     def fn(o):
         o["drugs"]["semaglutide"]["bulk_submissions"] = \
             o["drugs"]["semaglutide"]["bulk_submissions"][1:]
@@ -129,7 +129,7 @@ def t_all_bulk_erased(tmp):
 
 def t_followup_erased(tmp):
     """최종 수신일을 최초와 같게 만든 꼴.
-    그러면 '최근 구간은 아직 차오르는 중' 이라는 근거가 사라진다."""
+    그러면 '최근 구간은 아직 차오르는 중' 이라는 근거가 사라집니다."""
     def fn(o):
         d = o["drugs"]["semaglutide"]
         d["receipt_by_month"] = dict(d["received_by_month"])
@@ -150,7 +150,7 @@ def t_cause_asserted(tmp):
 
 def t_bulk_row_dropped(tmp):
     """걸러내기는 했는데 **문서에 적지 않은** 꼴. 가장 흔한 실수다 -
-    분석은 찾았는데 글에는 안 쓰는 것."""
+    분석은 찾았는데 글에는 안 쓰는 것입니다."""
     row = ("| 세마글루타이드 | 2026-04 | 11,202 | **75.4%** | "
            "23일 3,665 · 26일 3,174 · 28일 1,608 |" + chr(10))
     patch_text(tmp, DOC, row, "")

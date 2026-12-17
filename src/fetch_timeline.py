@@ -1,17 +1,17 @@
-"""월별 신고 추이를 모으고, 그대로 믿으면 안 되는 구간을 찾아낸다 (SPEC_변화 3절).
+"""월별 신고 추이를 모으고, 그대로 믿으면 안 되는 구간을 찾아냅니다 (SPEC_변화 3절).
 
     python src/fetch_timeline.py
-    python src/fetch_timeline.py --offline      # 캐시만 쓴다
+    python src/fetch_timeline.py --offline      # 캐시만 씁니다
 
-세 가지를 **코드가 자료에서 찾아낸다.** 설정에 손으로 적지 않는다.
+세 가지를 **코드가 자료에서 찾아냅니다.** 설정에 손으로 적지 않습니다.
 
-1. **자료 상한** — `meta.last_updated` 는 추출일이지 자료의 끝이 아니다. 신고가 실제로
-   존재하는 마지막 달을 찾는다. 약물을 걸지 않은 전체 신고로 찾아야 "이 약만 끊겼다" 와
-   구별된다.
+1. **자료 상한** — `meta.last_updated` 는 추출일이지 자료의 끝이 아닙니다. 신고가 실제로
+   존재하는 마지막 달을 찾습니다. 약물을 걸지 않은 전체 신고로 찾아야 "이 약만 끊겼다" 와
+   구별됩니다.
 2. **대량 제출 구간** — 한 달 신고의 절반 이상이 사흘 안에 들어온 달. 이런 덩어리가 섞이면
-   분모가 흔들린다.
+   분모가 흔들립니다.
 3. **최초 수신일 대 최종 수신일** — `receivedate` 와 `receiptdate` 의 차이. 최근 달일수록
-   최종이 크면 후속 보고가 아직 들어오는 중이다.
+   최종이 크면 후속 보고가 아직 들어오는 중입니다.
 
 산출: results/timeline.json
 """
@@ -38,11 +38,11 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE_DIR = ROOT / "data" / "cache"
 OUT = ROOT / "results" / "timeline.json"
 
-# 이 달부터 본다. 게임을 만든 2026년 5~6월을 가운데 두려고 넉넉히 잡았다
+# 이 달부터 봅니다. 게임을 만든 2026년 5~6월을 가운데 두려고 넉넉히 잡았습니다
 FROM_MONTH = "202501"
 
-# 한 달 신고의 이 비율 이상이 아래 일수 안에 들어오면 '대량 제출' 로 본다.
-# 자료를 보고 정한 값이 아니라, 보기 전에 정한 값이다 (SPEC_변화 6절)
+# 한 달 신고의 이 비율 이상이 아래 일수 안에 들어오면 '대량 제출' 로 봅니다.
+# 자료를 보고 정한 값이 아니라, 보기 전에 정한 값입니다 (SPEC_변화 6절)
 BULK_SHARE = 0.50
 BULK_DAYS = 3
 MIN_MONTH_N = 500      # 신고가 적은 달은 사흘에 몰려도 의미가 없다
@@ -100,7 +100,7 @@ def main() -> int:
     drugs = {d["key"]: d for d in config.DRUGS}
     keys = ["semaglutide", "tirzepatide", "liraglutide", "dulaglutide"]
 
-    # --- 1. 전체 신고. 자료 상한은 약물을 걸지 않고 찾아야 한다 -------------
+    # --- 1. 전체 신고. 자료 상한은 약물을 걸지 않고 찾아야 합니다 -------------
     all_dates = cl.date_counts("", "receivedate")
     all_month = to_month(all_dates)
     months = sorted(m for m in all_month if m >= FROM_MONTH)
@@ -115,8 +115,8 @@ def main() -> int:
         rcpt = cl.date_counts(q, "receiptdate")
         rm, cm = to_month(recv), to_month(rcpt)
         bulk = [b for m in months if (b := bulk_days(recv, m))]
-        # 걸러내기 **전**의 집중도를 모든 달에 대해 남긴다. 이것이 없으면 점검이
-        # "걸린 달이 맞는지" 만 보고 "안 걸린 달이 정말 안 걸려야 하는지" 를 못 본다
+        # 걸러내기 **전**의 집중도를 모든 달에 대해 남깁니다. 이것이 없으면 점검이
+        # "걸린 달이 맞는지" 만 보고 "안 걸린 달이 정말 안 걸려야 하는지" 를 못 봅니다
         conc = {m: c["top_share"] for m in months if (c := concentration(recv, m))}
         per_drug[k] = {
             "term": term,
@@ -138,7 +138,7 @@ def main() -> int:
                           "min_month_n": MIN_MONTH_N},
         },
         "coverage": {
-            # 추출일과 자료의 끝은 다르다. 이 차이를 숫자로 남긴다
+            # 추출일과 자료의 끝은 다릅니다. 이 차이를 숫자로 남깁니다
             "api_last_updated": cl.last_updated,
             "last_month_with_reports": last_with_data,
             "months_short_of_last_updated": _gap(cl.last_updated, last_with_data),

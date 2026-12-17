@@ -4,11 +4,11 @@
 
 산출: figures/fig16_sensitivity.png
 
-**이 그림이 보여야 하는 것.** "결론이 버텼다" 가 아니라 **무엇이 얼마나 움직였는지**다.
+**이 그림이 보여야 하는 것.** "결론이 버텼다" 가 아니라 **무엇이 얼마나 움직였는지**입니다.
 그래서 안 움직인 것과 움직인 것을 한 축에 같이 놓고, **음성 대조가 선을 넘은 것**을
-눈에 띄게 둔다. 음성 대조가 넘었다는 것은 이 보정 자체의 한계.
+눈에 띄게 둡니다. 음성 대조가 넘었다는 것은 이 보정 자체의 한계.
 
-수치는 results/sensitivity_bulk.json 에서 읽는다. 손으로 옮기지 않는다.
+수치는 results/sensitivity_bulk.json 에서 읽습니다. 손으로 옮기지 않습니다.
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def main() -> int:
                     edgecolors="white", linewidths=0.6, zorder=4 if flipped else 3)
         if flipped:
             flips.append(r)
-    # 뒤집힌 점이 서로 가까워 라벨이 겹친다. 위아래로 갈라 단다
+    # 뒤집힌 점이 서로 가까워 라벨이 겹칩니다. 위아래로 갈라 답니다
     ko4 = {"semaglutide": "세마", "tirzepatide": "터제",
            "liraglutide": "리라", "dulaglutide": "둘라"}
     for i, r in enumerate(sorted(flips, key=lambda x: x["ror_before"])):
@@ -93,7 +93,7 @@ def main() -> int:
         r = al[k]
         axR.plot([r["ror_before"], r["ror"]], [y, y], color="#cccccc",
                  linewidth=1.4, zorder=2)
-        # 두 값이 거의 같아 점이 포개진다. 전은 큰 빈 동그라미로 둘러 보이게 한다
+        # 두 값이 거의 같아 점이 포개집니다. 전은 큰 빈 동그라미로 둘러 보이게 합니다
         axR.scatter(r["ror_before"], y, s=170, facecolors="none", edgecolors=INK2,
                     linewidths=1.3, zorder=3, label="빼기 전" if y == 0 else None)
         axR.scatter(r["ror"], y, s=52, color=BLUE, zorder=4,

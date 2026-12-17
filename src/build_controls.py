@@ -1,18 +1,18 @@
-"""음성 대조를 고친다 (SPEC_대조).
+"""음성 대조를 고칩니다 (SPEC_대조).
 
     python src/build_controls.py [--offline]
 
 산출: results/negative_controls.json
 
-1~6단계는 음성 대조 두 개를 "약리학적 관련 없음" 이라고만 적고 썼다. 여기서 그 전제를
-자료로 시험한다. 두 가지를 본다.
+1~6단계는 음성 대조 두 개를 "약리학적 관련 없음" 이라고만 적고 썼습니다. 여기서 그 전제를
+자료로 시험합니다. 두 가지를 봅니다.
 
-* **약점 A** — 같은 성분이 당뇨용·비만용으로 다른 상품명으로 팔린다. 성분으로 세면
-  두 집단이 한 덩어리가 된다. 상품명으로 쪼개 교통사고·저혈당을 견준다.
-* **약점 B** — 한 약의 음성 대조가 전부 같은 방향으로 쏠린다. 그러면 1.0 을 기준으로
-  읽는 것이 틀린다. 그 약의 **바탕값**으로 쓴다.
+* **약점 A** — 같은 성분이 당뇨용·비만용으로 다른 상품명으로 팔립니다. 성분으로 세면
+  두 집단이 한 덩어리가 됩니다. 상품명으로 쪼개 교통사고·저혈당을 견줍니다.
+* **약점 B** — 한 약의 음성 대조가 전부 같은 방향으로 쏠립니다. 그러면 1.0 을 기준으로
+  읽는 것이 틀립니다. 그 약의 **바탕값**으로 씁니다.
 
-**1단계의 ROR 값을 고치지 않는다.** 읽는 법을 고친다.
+**1단계의 ROR 값을 고치지 않습니다.** 읽는 법을 고칩니다.
 """
 from __future__ import annotations
 
@@ -41,11 +41,11 @@ SIGNALS = ROOT / "results" / "signals.csv"
 
 PRODUCT_FIELD = "patient.drug.medicinalproduct.exact"
 
-# SPEC_대조 2.2 — 계산 전에 정한 값이다
+# SPEC_대조 2.2 — 계산 전에 정한 값입니다
 MIN_EVENT_TOTAL = 2000
 MIN_CELL_A = 3
 
-# SPEC_대조 2.1 — 빼는 경로. 대조마다 어느 줄에도 걸리지 않는 것을 적어 둔다
+# SPEC_대조 2.1 — 빼는 경로. 대조마다 어느 줄에도 걸리지 않는 것을 적어 둡니다
 PATHWAYS = {
     "저혈당·의식 저하": "당뇨 적응증에서 저혈당이 판단·운전을 해칠 수 있다",
     "구토·역류": "GLP-1 의 구토가 치아를 침식시킬 수 있다",
@@ -55,7 +55,7 @@ PATHWAYS = {
     "정신과": "자살 생각 논란이 따로 있다",
 }
 
-# 쓸 대조 후보. `excluded_by` 가 있으면 기준에서 걸린 것이고, 바탕에 넣지 않는다
+# 쓸 대조 후보. `excluded_by` 가 있으면 기준에서 걸린 것이고, 바탕에 넣지 않습니다
 CANDIDATES = [
     {"pt": "SINUSITIS", "ko": "부비동염"},
     {"pt": "NASOPHARYNGITIS", "ko": "비인두염"},
@@ -69,15 +69,15 @@ CANDIDATES = [
     {"pt": "SUNBURN", "ko": "일광화상"},
     {"pt": "SEASONAL ALLERGY", "ko": "계절성 알레르기"},
     {"pt": "ONYCHOMYCOSIS", "ko": "손발톱 진균증"},
-    # 아래 둘은 1~6단계가 쓰던 것이다. 기준에서 걸리지만 **지우지 않는다** —
-    # 빼면 무엇이 달라지는지 보이지 않는다 (SPEC_대조 5)
+    # 아래 둘은 1~6단계가 쓰던 것입니다. 기준에서 걸리지만 **지우지 않습니다** —
+    # 빼면 무엇이 달라지는지 보이지 않습니다 (SPEC_대조 5)
     {"pt": "ROAD TRAFFIC ACCIDENT", "ko": "교통사고",
      "excluded_by": "저혈당·의식 저하",
      "note": "1~6단계의 음성 대조. 외상이므로 저혈당 경로에 걸린다"},
     {"pt": "TOOTH FRACTURE", "ko": "치아 파절",
      "excluded_by": "구토·역류",
      "note": "1~6단계의 음성 대조. 구토가 치아를 침식시키는 경로에 걸린다"},
-    # 경로가 실제로 있는지 보려고 일부러 넣는 것이다. 바탕에 넣지 않는다
+    # 경로가 실제로 있는지 보려고 일부러 넣는 것입니다. 바탕에 넣지 않습니다
     {"pt": "FALL", "ko": "낙상", "excluded_by": "저혈당·의식 저하",
      "note": "외상 경로가 실제로 있는지 보려고 넣었다"},
     {"pt": "WRIST FRACTURE", "ko": "손목 골절", "excluded_by": "저혈당·의식 저하",
@@ -169,7 +169,7 @@ def main() -> int:
             if a < MIN_CELL_A:
                 fails.append(f"{ko_of[k]} a={a} < {MIN_CELL_A}")
         rec["fails_size"] = fails
-        # 바탕에 넣는 것은 경로에도 안 걸리고 크기 기준도 넘은 것뿐이다
+        # 바탕에 넣는 것은 경로에도 안 걸리고 크기 기준도 넘은 것뿐입니다
         rec["in_baseline"] = not cand.get("excluded_by") and not fails
         controls.append(rec)
         mark = "[바탕]" if rec["in_baseline"] else "[제외]"
@@ -195,7 +195,7 @@ def main() -> int:
         print(f"  {ko_of[k]:<10} 대조 {b['n']}개  중앙값 {b['median']:.2f}  "
               f"범위 {b['min']:.2f} ~ {b['max']:.2f}")
 
-    # ------------------------------------------- 관심 결과를 바탕과 견준다
+    # ------------------------------------------- 관심 결과를 바탕과 견줍니다
     print()
     print(f"## {FOCUS} 를 바탕과 견준다 (SPEC_대조 4)")
     n_focus = cl.count(rx_q(FOCUS_PT))
@@ -214,7 +214,7 @@ def main() -> int:
               f"바탕 {b['min']:.2f}~{b['max']:.2f}  "
               f"중앙값 대비 {focus[k]['ratio_to_median']:>5.2f}배  -> {verdict}")
 
-    # ------------------------------- 결과 14개를 모두 바탕과 견준다 (9단계 확장)
+    # ------------------------------- 결과 14개를 모두 바탕과 견줍니다 (9단계 확장)
     print()
     print("## 결과 14개를 모두 바탕과 견준다")
     pri = {}
@@ -231,7 +231,7 @@ def main() -> int:
             r = pri.get((k, g))
             if not r:
                 continue
-            # **적힌 ROR 을 읽지 않는다.** 2x2 칸에서 다시 계산한다
+            # **적힌 ROR 을 읽지 않습니다.** 2x2 칸에서 다시 계산합니다
             res = D.evaluate(int(r["a"]), int(r["b"]), int(r["c"]), int(r["d"]))
             b = baseline[k]
             v = ("범위 밖 (위)" if res["ror"] > b["max"] else
@@ -244,8 +244,8 @@ def main() -> int:
                       "범위 밖 (아래)" if res["ror"] < vals[0] else "범위 안")
                 if vv != v:
                     flips.append(drop["ko"])
-            # 경계에서 얼마나 떨어졌는지. 1.0 에 가까우면 아슬아슬한 판정이다.
-            # 대조를 하나 빼도 안 뒤집힌다고 해서 든든한 것은 아니다
+            # 경계에서 얼마나 떨어졌는지. 1.0 에 가까우면 아슬아슬한 판정입니다.
+            # 대조를 하나 빼도 안 뒤집힌다고 해서 든든한 것은 아닙니다
             if v == "범위 밖 (위)":
                 margin = res["ror"] / b["max"]
             elif v == "범위 밖 (아래)":
@@ -302,7 +302,7 @@ def main() -> int:
                  if r["thin"] and not r["fragile"])
     print(f"  대조 하나에 뒤집히는 칸 {fragile_n}개, "
           f"경계에서 20% 안쪽인 칸 {thin_n}개")
-    # 바탕이 넓으면 방법이 둔해진다. 약마다 얼마나 둔한지 적어 둔다
+    # 바탕이 넓으면 방법이 둔해집니다. 약마다 얼마나 둔한지 적어 둡니다
     width = {k: baseline[k]["max"] / baseline[k]["min"] for k in keys}
     print("  바탕의 너비 (최대/최소) — 넓을수록 '범위 안' 이 쉽게 나온다")
     for k in keys:
@@ -311,7 +311,7 @@ def main() -> int:
         print(f"    {ko_of[k]:<10} {width[k]:>6.1f}배   범위 안 {inside}/"
               f"{len(C.OUTCOMES)}개")
 
-    # ------------------------------------- 견고성: 대조를 하나씩 빼 본다
+    # ------------------------------------- 견고성: 대조를 하나씩 빼 봅니다
     print()
     print("## 견고성 — 대조를 하나씩 빼도 판정이 그대로인지")
     robust = {}
@@ -349,7 +349,7 @@ def main() -> int:
               "  ".join(f"{e['ko']} {rec['events'][e['pt']]['ror']:>5.2f}"
                         for e in BRAND_EVENTS))
 
-    # 성분 안에서 당뇨 대 비만을 짝지어 본다
+    # 성분 안에서 당뇨 대 비만을 짝지어 봅니다
     pairs = []
     for d in C.DRUGS:
         sub = d["substance"]
@@ -361,7 +361,7 @@ def main() -> int:
                           "why": "비만 적응증 상품명이 없다" if not ob
                                  else "당뇨 적응증 상품명이 없다"})
             continue
-        # 성분 안에서 가장 신고가 많은 상품명끼리 견준다
+        # 성분 안에서 가장 신고가 많은 상품명끼리 견줍니다
         a1 = max(dm, key=lambda x: x["n_reports"])
         a2 = max(ob, key=lambda x: x["n_reports"])
         rec = {"substance": sub, "label_ko": d["label_ko"], "comparable": True,

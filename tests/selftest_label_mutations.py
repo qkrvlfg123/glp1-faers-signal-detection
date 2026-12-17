@@ -1,20 +1,20 @@
-"""허가사항 대조의 역방향 시험 — `verify_label.py` 가 실제로 잡는지 본다.
+"""허가사항 대조의 역방향 시험 — `verify_label.py` 가 실제로 잡는지 봅니다.
 
     python tests/selftest_label_mutations.py
 
 **이 자리에 역방향이 없었던 이유.** `verify_label.py` 는 허가사항 원문(미국 SPL XML,
-의약품안전나라 조항 XML)을 읽는데 그 원문은 저장소에 없다. 내 저작물이 아니고,
-저장소는 **해시와 인용문만** 넣는다. 원본이 없으면 검사는 종료코드 2 로 끝나므로,
-그냥 돌리는 역방향 시험은 '원본 없음' 만 되풀이하고 아무것도 시험하지 못한다.
+의약품안전나라 조항 XML)을 읽는데 그 원문은 저장소에 없습니다. 내 저작물이 아니고,
+저장소는 **해시와 인용문만** 넣습니다. 원본이 없으면 검사는 종료코드 2 로 끝나므로,
+그냥 돌리는 역방향 시험은 '원본 없음' 만 되풀이하고 아무것도 시험하지 못합니다.
 
-**그래서 원문을 합성한다.** 저장된 JSON 의 인용문·표·낱말 횟수로 **그 JSON 을 만족하는
-가짜 원문**을 임시 폴더에 만들고, JSON 의 해시를 그 가짜 원문의 해시로 바꾼다. 그러면
-검사가 끝까지 돌아간다. 거기서부터 한쪽을 어긋나게 만들어 잡는지 본다.
+**그래서 원문을 합성합니다.** 저장된 JSON 의 인용문·표·낱말 횟수로 **그 JSON 을 만족하는
+가짜 원문**을 임시 폴더에 만들고, JSON 의 해시를 그 가짜 원문의 해시로 바꿉니다. 그러면
+검사가 끝까지 돌아갑니다. 거기서부터 한쪽을 어긋나게 만들어 잡는지 봅니다.
 
-**합성 원문이 증명하지 못하는 것.** 저장된 인용문이 **진짜** 허가사항과 같은지는 여기서
-확인되지 않는다. 그것은 원문을 손에 들고 `verify_label.py` 를 돌려야 하고, CI 가 하지
-못한다는 사실은 `check_ci_coverage.py` 가 따로 지킨다. 여기서 보는 것은 **검사가 어긋남을
-잡는 능력**이다. 둘은 다른 질문이다.
+**합성 원문이 증명하지 못하는 것** 저장된 인용문이 **진짜** 허가사항과 같은지는 여기서
+확인되지 않습니다. 그것은 원문을 손에 들고 `verify_label.py` 를 돌려야 하고, CI 가 하지
+못한다는 사실은 `check_ci_coverage.py` 가 따로 지킵니다. 여기서 보는 것은 **검사가 어긋남을
+잡는 능력**입니다. 둘은 다른 질문입니다.
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def us_parts(d: dict) -> list[str]:
     parts += [f"{r['term']} {r['placebo_pct']} {r['dose_2_4mg_pct']} "
               f"{r['dose_7_2mg_pct']}" for r in us.get("table_ar_hair_loss", [])]
     parts.append(f"Revised: {us['revised']}")
-    # 낱말 횟수를 맞춘다. 인용문 안에 이미 들어 있는 만큼을 빼고 채운다
+    # 낱말 횟수를 맞춥니다. 인용문 안에 이미 들어 있는 만큼을 빼고 채웁니다
     have = " ".join(parts).lower()
     for term, want in us["term_counts"].items():
         need = want - have.count(term)
@@ -165,8 +165,8 @@ def l_hair_loss_pct_changed(tmp, work, us_xml, kr_dir):
 def l_absent_term_actually_present(tmp, work, us_xml, kr_dir):
     """'기재 없음' 이라고 적어 둔 낱말을 원문에 넣은 꼴.
 
-    이것이 가장 중요한 변이다. 탈모 판정을 한 번 뒤집은 바로 그 꼴이다 —
-    없다고 적어 두었는데 실제로는 있었다.
+    이것이 가장 중요한 변입니다. 탈모 판정을 한 번 뒤집은 바로 그 꼴입니다 —
+    없다고 적어 두었는데 실제로는 있었습니다.
     """
     d = read_json(work)
     term = d["us"]["absent_terms"][0]
@@ -195,8 +195,8 @@ def l_revised_date_changed(tmp, work, us_xml, kr_dir):
 def l_ae_term_not_listed(tmp, work, us_xml, kr_dir):
     """한국 이상반응 항에 등재됐다고 적어 둔 용어를 원문에서 뺀 꼴."""
     d = read_json(work)
-    # 인용문 안에도 든 용어를 고르면, 지워도 인용문 쪽에 남아 통과한다.
-    # 실제로 '모발 손실' 로 썼다가 놓쳤다. 그 파일에서 단독으로만 쓰인 용어를 고른다
+    # 인용문 안에도 든 용어를 고르면, 지워도 인용문 쪽에 남아 통과합니다.
+    # 실제로 '모발 손실' 로 썼다가 놓쳤습니다. 그 파일에서 단독으로만 쓰인 용어를 고른다
     kr = d["kr"]
     pool = " ".join(q["quote"] for q in kr["quotes"].values()
                     if q["file"] == "NB")
@@ -273,7 +273,7 @@ def main() -> int:
         code, out = run(work0, us0, kr0)
         if code != 0:
             print("[실패] 합성 원문만으로 통과하지 못한다. 합성이 모자라다.")
-            # 걸러서 비면 아무것도 말하지 않는다. 걸러진 줄이 없으면 통째로 보여 준다
+            # 걸러서 비면 아무것도 말하지 않습니다. 걸러진 줄이 없으면 통째로 보여 줍니다
             picked = [l for l in out.splitlines()
                       if "FAIL" in l or "Error" in l]
             print((chr(10).join(picked) if picked else out)[-2000:])

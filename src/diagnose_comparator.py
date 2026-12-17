@@ -1,16 +1,16 @@
-"""시기 보정이 실패한 이유를 좁히는 진단. 신고자 유형으로 층화해 대조 항목만 본다.
+"""시기 보정이 실패한 이유를 좁히는 진단. 신고자 유형으로 층화해 대조 항목만 봅니다.
 
-    python src/diagnose_comparator.py             # 캐시에 없는 질의만 받는다
+    python src/diagnose_comparator.py             # 캐시에 없는 질의만 받습니다
     python src/diagnose_comparator.py --offline   # 캐시만 사용
 
-`SPEC_민감도.md` 7절. 시기 층화로는 음성 대조가 1 로 돌아오지 않았다.
-남은 가설은 비교군과 GLP-1 신고가 **신고자 유형**에서 다르다는 것이다.
+`SPEC_민감도.md` 7절. 시기 층화로는 음성 대조가 1 로 돌아오지 않았습니다.
+남은 가설은 비교군과 GLP-1 신고가 **신고자 유형**에서 다르다는 것입니다.
 
-층은 둘이다 (`primarysource.qualification`).
+층은 둘입니다 (`primarysource.qualification`).
     consumer      5          소비자·환자 본인
     professional  1, 2, 3    의사·약사·기타 의료전문가
 
-대조 항목(양성 1개, 음성 2개)만 본다. 주된 분석을 다시 하는 것이 아니다.
+대조 항목(양성 1개, 음성 2개)만 봅니다. 주된 분석을 다시 하는 것이 아닙니다.
 질의 40개. 산출: results/comparator_diagnosis.json
 """
 from __future__ import annotations
@@ -112,9 +112,9 @@ def main() -> int:
 
     neg = [r for r in rows if r["kind"] == "negative"]
     med_qual, med_time = med("or_mh_qual"), med("or_mh_time")
-    # 두 쪽 모두 같은 판정 기준(status == "signal")으로 센다. 한쪽만 구간 하한으로
-    # 세면 건수 하한(MIN_CASES)을 못 넘은 칸이 한쪽에서만 신호로 잡혀 D2 가 어긋난다.
-    # 지금 자료에서는 두 방식의 값이 같다(시기 층화 1칸).
+    # 두 쪽 모두 같은 판정 기준(status == "signal")으로 셉니다. 한쪽만 구간 하한으로
+    # 세면 건수 하한(MIN_CASES)을 못 넘은 칸이 한쪽에서만 신호로 잡혀 D2 가 어긋납니다.
+    # 지금 자료에서는 두 방식의 값이 같습니다(시기 층화 1칸).
     n_sig_qual = sum(1 for r in neg if r["status_qual"] == "signal")
     n_sig_time = sum(1 for r in neg
                      if time_mh[(r["drug"], r["outcome"])]["status_mh"] == "signal")
@@ -143,8 +143,8 @@ def main() -> int:
     print(f"  시기 층화     {med_time:.4f}")
     print(f"  신고자 층화   {med_qual:.4f}")
     print(f"\n음성 대조 거짓 신호   시기 {n_sig_time}칸 -> 신고자 {n_sig_qual}칸")
-    # 확인되는 것은 두 층화 방식의 비교까지다. 신고자 구성이 교란의 전부라는 뜻도,
-    # 이 층화로 보정이 된다는 뜻도 아니다 (0.874 는 아직 ±10% 밖이다)
+    # 확인되는 것은 두 층화 방식의 비교까지입니다. 신고자 구성이 교란의 전부라는 뜻도,
+    # 이 층화로 보정이 된다는 뜻도 아닙니다 (0.874 는 아직 ±10% 밖이다)
     for name, v in out["criteria"].items():
         print(f"  [{'지지' if v['ok'] else '미지지'}] {name}   {v['기준']}")
     print("\n" + ("가설 지지: 신고자 층화가 시기 층화보다 음성 대조를 1 에 가깝게 만든다"
