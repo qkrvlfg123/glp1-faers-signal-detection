@@ -466,7 +466,7 @@ API 에서 받는 건수는 네 가지뿐입니다: `N`(전체), `n(D)`, `n(E)`,
 | 그림의 출처와 쓰임 | 그림 18장이 전부 `src/make_figure*.py` 의 산출로 적혀 있고 전부 문서에서 쓰이는지 기계가 봅니다. **아무도 쓰지 않는 그림 하나**를 이것으로 찾았습니다 (fig8) | **4개 일치** (`tests/check_figures.py`), 역방향 4/4 — 그중 하나는 **손대지 않은 상태를 걸지 않는지** 봅니다 |
 | 표의 뼈대 | 구분선·칸 수·빈 머리글을 기계가 봅니다. 표 가운데에 문단을 끼워 **표가 쪼개진 것** 하나를 이것으로 찾았습니다 | **표 160개 전부 온전** (`tests/check_tables.py`), 역방향 12/12 — 그중 셋은 **온전한 표를 건드리지 않는지** 봅니다 ([D55](DECISIONS.md)) |
 | 문서 문체 | 의문형 종결과 용언 명사형 종결을 기계가 봅니다 | **걸린 줄 없음** (`tests/check_style.py`), 역방향 18/18 (잡아야 할 10개 + 잡으면 안 되는 8개). 과거형 축약 `갔나`·`봤나` 가 빠져나가고 있어 낱말 목록을 **받침 ㅆ + '나'** 규칙으로 바꿨습니다 ([D52](DECISIONS.md)) |
-| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **115개 전부 일치** (`src/verify_gameflow.py`), 역방향 78/78 잡힘 |
+| 게임 내용의 출처 | 실행 파일·허가사항·문헌에서 뽑은 출처 파일과 문서·순서도를 대조 | **116개 전부 일치** (`src/verify_gameflow.py`), 역방향 78/78 잡힘 |
 | 허가사항 인용의 정확성 | 저장한 인용문 30개가 원문 안에 글자 그대로 있는지 | **30/30 그대로** (미국 14 · 한국 16) + 증량 표 9줄 + 이상반응 등재 용어 6개 + 탈모 용량-반응 표, 미국 SPL 19판·개정 06/2026 (`src/verify_label.py`, **원문 필요 · CI 밖**). **검사가 어긋남을 잡는지는 합성 원문으로 CI 에서 봅니다. 역방향 13가지** ([D58](DECISIONS.md)) |
 | STEP 1 표 밖의 수치 | BMI 구간 분포·목표 달성 비율·체성분 인용문을 PDF 로 재대조하고, 무작위배정 기준 비율을 다시 계산 | **전부 일치** (`src/verify_step1.py`, **PDF 필요 · CI 밖**). **합성 논문으로 역방향 13가지** ([D58](DECISIONS.md)) |
 | 파생 사슬의 근거 | 사슬이 가리키는 인용문·문헌·계산 결과 이름이 실제로 있는지, 기전마다 근거가 달려 있는지 | **6개 사슬 전부 연결됨**, 문헌 9편 (`src/verify_gameflow.py`) |
@@ -759,10 +759,10 @@ python -I tests/selftest_label_mutations.py    # 허가사항 대조 역방향 1
 python -I tests/selftest_step1_mutations.py    # STEP 1 표 대조 역방향 13가지 (합성 논문)
 python -I tests/selftest_tables_mutations.py   # 표 검사의 역방향 12가지
 python src/validate_mh.py                      # 합산식 검산 M1~M5 (numpy·scipy 필요, -I 없이)
-python -I src/check_rerun.py                   # 같은 환경에서 재실행 바이트 일치
+python -I src/check_rerun.py                   # 같은 환경에서 재실행 바이트 일치 (다른 환경이면 종료코드 2)
 python src/check_portable.py                   # 다른 환경에서 값 일치 (git 저장소 필요)
-python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 115개 (-I 없이)
-python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 64개 (-I 없이)
+python src/verify_gameflow.py                  # 게임 출처·근거·순서도 대조 116개 (-I 없이)
+python tests/selftest_gameflow_mutations.py    # 위 대조의 역방향 시험 78개 (-I 없이)
 python -I tests/check_style.py                 # 문서·주석 문체 검사
 python -I tests/check_style.py --selftest      # 그 검사의 역방향 시험 14개
 python -I src/verify_label.py <미국 SPL xml> <한국 조항 xml 폴더>   # 인용문 30개 재대조 (원문 필요)
@@ -785,7 +785,8 @@ py -3.10 src/verify_patched_game.py <원본 exe> <결과 exe> --selftest
 
 같은 기계에서 두 번 돌리면 결과 파일 14개의 **바이트가 같습니다**(`src/check_rerun.py`).
 다른 운영체제·다른 파이썬에서 돌리면 바이트는 같지 않습니다. 측정해 보면 달라지는 자리는
-세 곳뿐이고, 모두 수치가 아닙니다.
+세 가지뿐입니다. 꼬리 p 값의 끝자리, 파이썬 버전 기록, 그리고 scipy 와의 최대 차이를
+기록한 칸입니다. 건수·ROR·PRR·IC·구간과 신호 판정은 그대로 같습니다.
 
 실제로 측정한 결과입니다. 개발 환경(Windows·python 3.14.5)에서 커밋한 산출물을
 CI(ubuntu·python 3.12.16)에서 다시 만들어 값 21,676개를 대조했습니다.

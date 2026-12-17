@@ -17,13 +17,26 @@ counts.json 은 "이번 실행에서 네트워크를 몇 번 탔는지"를 메�
 그래서 counts.json 은 데이터 부분(`analyses`)만 비교하고, 달라진 메타 키는 이름을 적어 보여 줍니다.
 나머지 파일은 바이트가 완전히 같아야 통과합니다.
 
-종료코드 0 = 일치, 1 = 불일치.
+기준 환경
+    바이트 일치는 **저장소 results/ 를 만든 그 환경 안에서만** 성립합니다 (DECISIONS.md D27).
+    파이썬·libm·scipy 가 바뀌면 꼬리 p 값이 마지막 자리에서 갈리고 버전 문자열도 달라집니다.
+    그래서 먼저 results/metadata.json 의 `analysis_run.python` 과 지금 돌리는 파이썬을
+    맞춰 봅니다.
+        같으면  예전처럼 바이트가 같아야 통과합니다.
+        다르면  비교는 그대로 하되, 달라진 자리마다 성격을 가립니다. 끝자리 차이(상대오차
+                1e-12 이하)와 환경 유래 자리만 남으면 "여기서는 못 본다" 로 끝냅니다.
+                그 밖의 차이가 하나라도 있으면 불일치입니다.
+    환경이 다를 때 값이 같은지는 src/check_portable.py 가 봅니다.
+
+종료코드 0 = 일치, 1 = 불일치, 2 = 기준 환경이 아니라 바이트 비교를 못 했다.
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -54,10 +67,117 @@ VOLATILE_META = {
     "n_http_this_run": "이번 실행에서 네트워크를 탄 횟수",
     "n_from_cache_this_run": "이번 실행에서 캐시를 쓴 횟수",
 }
+# 환경이 바뀌면 달라지는 자리. 바이트 비교가 성립하지 않는 환경(아래 baseline_python 참고)
+# 에서만 이유를 붙여 보여 줍니다. 같은 환경이면 이 자리도 같아야 합니다.
+ENV_DEPENDENT = {
+    "analysis_run.python": "결과를 만든 파이썬 버전",
+    "crosscheck_chi2_p_vs_scipy.worst_at":
+        "scipy 와 가장 많이 벌어진 줄. 그 차이가 4e-15 라 여러 줄이 같은 값으로 묶이고, "
+        "먼저 걸린 줄이 적힙니다. scipy·libm 이 바뀌면 묶이는 줄이 달라집니다",
+}
+# 끝자리 차이로 볼 상대오차. check_portable 의 일반 실수 기준과 같은 값입니다.
+ULP_TOL = 1e-12
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def baseline_python() -> str | None:
+    """저장소 results/ 를 만든 실행의 파이썬 버전. metadata.json 에 적혀 있습니다."""
+    p = ROOT / "results" / "metadata.json"
+    if not p.is_file():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))["analysis_run"]["python"]
+    except Exception:
+        return None
+
+
+def walk(obj, path: str = ""):
+    """JSON 을 (경로, 홑값) 으로 펼칩니다. 목록은 자리번호로 들어갑니다.
+    목록을 통째로 두면 줄 하나의 끝자리 차이가 배열 전체의 차이로 잡혀, 성격을
+    가릴 수 없고 출력도 감당이 안 됩니다. 순서가 바뀌면 자리마다 차이로 드러납니다."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from walk(v, f"{path}.{k}" if path else str(k))
+    elif isinstance(obj, list):
+        yield f"{path}[].길이", len(obj)
+        for i, v in enumerate(obj):
+            yield from walk(v, f"{path}[{i}]")
+    else:
+        yield path, obj
+
+
+def near(a, b) -> bool:
+    """둘 다 수이고 상대오차가 끝자리 수준이면 참."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return False
+    if not (isinstance(a, (int, float)) and isinstance(b, (int, float))):
+        return False
+    if a == b:
+        return True
+    scale = max(abs(a), abs(b))
+    return scale > 0 and abs(a - b) / scale <= ULP_TOL
+
+
+def diffs_of(old: Path, new: Path) -> list[tuple[str, object, object]]:
+    """같지 않은 자리를 (경로, 저장소값, 재실행값) 으로 모읍니다.
+    JSON 은 키 경로로, CSV 는 '줄:열이름' 으로 짚습니다. 읽지 못하면 빈 목록을
+    돌려주어 호출한 쪽이 '성격을 가리지 못했다' 로 다루게 합니다."""
+    try:
+        if old.suffix == ".json":
+            a = dict(walk(json.loads(old.read_text(encoding="utf-8"))))
+            b = dict(walk(json.loads(new.read_text(encoding="utf-8"))))
+            return [(k, a.get(k), b.get(k)) for k in sorted(set(a) | set(b))
+                    if a.get(k) != b.get(k)]
+        ra = list(csv.DictReader(old.open(encoding="utf-8")))
+        rb = list(csv.DictReader(new.open(encoding="utf-8")))
+        if len(ra) != len(rb):
+            return [("줄 수", len(ra), len(rb))]
+        out = []
+        for i, (x, y) in enumerate(zip(ra, rb), 2):
+            for k in x:
+                if x[k] != y.get(k):
+                    out.append((f"{i}줄:{k}", x[k], y.get(k)))
+        return out
+    except Exception:
+        return []
+
+
+def as_num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return v
+
+
+def short(v, n: int = 60) -> str:
+    s = str(v)
+    return s if len(s) <= n else s[:n] + "…"
+
+
+def env_reason(path: str) -> str | None:
+    """경로가 환경 유래 자리이거나 그 아래이면 이유를 돌려줍니다."""
+    key = path.split(":")[-1] if ":" in path else path
+    for p, why in ENV_DEPENDENT.items():
+        if key == p or key.startswith(p + ".") or key.startswith(p + "["):
+            return why
+    return None
+
+
+def classify(ds: list[tuple[str, object, object]]) -> tuple[list, list]:
+    """차이를 (환경 유래·끝자리, 그 밖) 으로 가릅니다."""
+    env, real = [], []
+    for path, a, b in ds:
+        why = env_reason(path)
+        if why:
+            env.append((path, a, b, why))
+        elif near(as_num(a), as_num(b)):
+            env.append((path, a, b, "끝자리"))
+        else:
+            real.append((path, a, b))
+    return env, real
 
 
 # 저장소의 results/ 를 만든 실행과 일부러 다른 값. 같은 값이면 순서 의존을 못 잡습니다
@@ -76,6 +196,19 @@ def run(cmd: list[str], cwd: Path) -> None:
 
 def main() -> int:
     ok = True
+    # 바이트 비교는 **저장소 결과를 만든 그 환경**에서만 성립합니다 (DECISIONS.md D27).
+    # 다른 환경이면 꼬리 p 값이 libm 끝자리에서 갈리고 버전 문자열도 달라집니다.
+    # 그 경우를 "재실행 결과가 다르다" 로 적으면 분석이 재현되지 않는다는 말로 읽힙니다.
+    # 그래서 환경부터 보고, 다르면 종료코드 2 로 "여기서는 못 본다" 를 돌려줍니다.
+    base_py, here_py = baseline_python(), platform.python_version()
+    same_env = base_py == here_py
+    if not same_env:
+        print(f"[기준 환경이 아니다] 저장소 결과는 파이썬 {base_py} 에서 나왔고 "
+              f"여기는 {here_py} 입니다.")
+        print("  바이트 일치는 같은 환경 안에서만 성립합니다 (DECISIONS.md D27).")
+        print("  환경이 다를 때 값이 같은지는 src/check_portable.py 가 봅니다.")
+        print("  아래는 무엇이 달랐는지 성격을 가려 적은 것입니다.\n")
+    unexplained = []
     with tempfile.TemporaryDirectory(prefix="glp1_rerun_") as tmpdir:
         tmp = Path(tmpdir)
         shutil.copytree(ROOT / "src", tmp / "src")
@@ -106,6 +239,23 @@ def main() -> int:
             same = ha == hb
             ok &= same
             print(f"  [{'일치' if same else '불일치'}] {name}  {ha[:16]} / {hb[:16]}")
+            if same or same_env:
+                continue
+            # 환경이 다를 때만, 그 차이가 환경으로 설명되는지 가려 적습니다.
+            ds = diffs_of(a, b)
+            if not ds:
+                unexplained.append(f"{name}: 성격을 가리지 못했다")
+                print("      차이의 성격을 가리지 못했다")
+                continue
+            env, real = classify(ds)
+            for path, x, y, why in env[:3]:
+                print(f"      [환경 유래] {path}: {short(x)} -> {short(y)}  ({why})")
+            if len(env) > 3:
+                print(f"      [환경 유래] 그 밖 {len(env) - 3}곳도 같은 성격이다")
+            for path, x, y in real[:5]:
+                print(f"      [환경으로 설명 안 됨] {path}: {short(x)} -> {short(y)}")
+            if real:
+                unexplained.append(f"{name}: {len(real)}곳")
 
         print("\n## 문항표 (results/ 밖)")
         for rel in DOC_EQUAL:
@@ -136,8 +286,19 @@ def main() -> int:
             if k not in VOLATILE_META:
                 ok = False
 
-    print("\n" + ("재실행 일치 확인" if ok else "재실행 결과가 다르다"))
-    return 0 if ok else 1
+    if ok:
+        print("\n재실행 일치 확인")
+        return 0
+    if same_env:
+        print("\n재실행 결과가 다르다 (같은 환경인데 달랐다)")
+        return 1
+    if unexplained:
+        print("\n재실행 결과가 다르다 — 환경으로 설명되지 않는 차이가 있다: "
+              + ", ".join(unexplained))
+        return 1
+    print("\n이 환경에서는 바이트 비교를 못 한다 — 달라진 자리가 모두 환경 유래다.")
+    print("값이 같은지는 src/check_portable.py 로 보라.")
+    return 2
 
 
 if __name__ == "__main__":

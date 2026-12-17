@@ -330,7 +330,15 @@ def prepare(tmp: Path) -> None:
         shutil.rmtree(junk, ignore_errors=True)
 
 
-def run_case(name: str, mutate, runner) -> tuple[bool, str]:
+def run_case(name: str, mutate, runner) -> tuple[bool | None, str]:
+    """돌려주는 값: True 는 잡힘, False 는 놓침, None 은 이 환경에서 못 봤다는 뜻입니다.
+
+    None 이 필요한 이유. `src/check_rerun.py` 는 저장소 결과를 만든 환경이 아니면
+    바이트 비교를 못 하고 종료코드 2 를 돌려줍니다. 그때도 파일마다 `[불일치]` 가
+    찍히므로, 표지만 보면 **변경을 넣지 않아도** 잡힌 것으로 셉니다. 실제로 이 환경
+    (다른 파이썬) 에서 두 사례가 그렇게 공짜로 통과하고 있었습니다. 끝자리 차이로
+    잡은 것을 잡았다고 셀 수는 없어서, 못 본 것은 못 봤다고 적습니다.
+    """
     label, script, *extra = runner
     with tempfile.TemporaryDirectory(prefix="glp1_selftest_") as tmpdir:
         tmp = Path(tmpdir)
@@ -346,6 +354,10 @@ def run_case(name: str, mutate, runner) -> tuple[bool, str]:
         out = r.stdout + "\n" + r.stderr
         if r.returncode == 0:
             return False, f"[{label}] 통과해 버렸다"
+        if r.returncode == 2:
+            why = next((l.strip() for l in out.splitlines()
+                        if l.startswith("[기준 환경이 아니다]")), "기준을 읽지 못했다")
+            return None, f"[{label}] 이 환경에서는 못 봤다 — {why[:96]}"
         if not reported_failure(out):
             # 종료코드는 0 이 아니지만 어긋남을 보고한 것이 아닙니다. 검사가 죽은 것입니다
             return False, f"[{label}] 검사가 실행되지 못했다 — {first_failure(out)}"
@@ -393,18 +405,26 @@ def main() -> int:
              if (ROOT / "README.md").exists() or not c[0].startswith("README")]
 
     print(f"역방향 시험 {len(cases)}개\n")
-    missed = []
+    missed, unchecked = [], []
     for i, (name, mutate, runner) in enumerate(cases, 1):
         caught, detail = run_case(name, mutate, runner)
-        mark = "잡힘" if caught else "놓침"
+        mark = "잡힘" if caught else ("못 봄" if caught is None else "놓침")
         print(f"  {i:2d}. [{mark}] {name}\n          {detail}")
-        if not caught:
+        if caught is None:
+            unchecked.append(name)
+        elif not caught:
             missed.append(name)
 
-    print(f"\n잡힘 {len(cases) - len(missed)} / {len(cases)}")
+    print(f"\n잡힘 {len(cases) - len(missed) - len(unchecked)} / "
+          f"{len(cases) - len(unchecked)}"
+          + (f" (못 본 {len(unchecked)}개는 셈에서 뺐다)" if unchecked else ""))
     if missed:
         print("놓친 사례:")
         for m in missed:
+            print(f"  - {m}")
+    if unchecked:
+        print("이 환경에서 못 본 사례 (저장소 결과를 만든 환경에서 다시 돌려야 한다):")
+        for m in unchecked:
             print(f"  - {m}")
 
     print()
@@ -420,7 +440,10 @@ def main() -> int:
     print("\n이 시험이 덮지 않는 범위:")
     for n in NOT_COVERED:
         print(f"  - {n}")
-    return 1 if (missed or changed) else 0
+    if missed or changed:
+        return 1
+    # 못 본 사례가 있으면 0 으로 끝내지 않습니다. 건너뛴 대조는 없는 것과 같습니다.
+    return 2 if unchecked else 0
 
 
 if __name__ == "__main__":
