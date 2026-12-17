@@ -454,7 +454,7 @@ def main() -> int:
         k = text.find(br, i)
         return text[(j if j >= 0 else 0):(k if k >= 0 else len(text))]
 
-    it37 = lim_item(rm, "읽는 법을 고쳤다")
+    it37 = lim_item(rm, "읽는 법을 고쳤습니다")
     check("README 한계가 바탕 보정을 적고 그 항목에서 문서로 이어 준다",
           bool(it37) and "[docs/대조.md](docs/대조.md)" in it37,
           "바탕 보정 한계에 문서 연결이 없다")

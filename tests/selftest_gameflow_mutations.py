@@ -541,7 +541,7 @@ def a_readme_concl_label_dropped(tmp):
 def a_readme_concl_signal_hidden(tmp):
     """결론에서 신호가 선 값을 지운 꼴."""
     patch_text(tmp, "README.md",
-               "터제파타이드는 ROR 2.53 으로 세 지표를 모두 채운다**",
+               "터제파타이드는 ROR 2.53 으로 세 지표를 모두 채웁니다**",
                "터제파타이드도 크게 다르지 않다**")
 
 

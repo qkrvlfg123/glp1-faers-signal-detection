@@ -264,7 +264,7 @@ def o_concentration_hidden(tmp):
     """갈리는 칸이 한 약에 몰렸다는 말을 지운 꼴.
     방법이 그 약에서 무디다는 뜻이므로 지우면 유리해진다."""
     patch_text(tmp, DOC,
-               "개가 **모두 세마글루타이드**이고 **모두 한 방향**이다",
+               "개가 **모두 세마글루타이드**이고 **모두 한 방향**입니다",
                "개는 약마다 흩어져 있고 방향도 제각각이다")
 
 
@@ -406,7 +406,7 @@ def r_doc_retraction_erased(tmp):
 
 def r_probe_pointer_erased(tmp):
     """문서에서 출처 파일을 가리키는 줄을 지운 꼴."""
-    patch_text(tmp, "docs/데이터점검.md", "한 번만 읽은 수다", "같이 계산된 수다")
+    patch_text(tmp, "docs/데이터점검.md", "한 번만 읽은 수입니다", "같이 계산된 수다")
 
 
 CASES = [
